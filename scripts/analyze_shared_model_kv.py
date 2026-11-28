@@ -20,7 +20,7 @@ def shared_choice(plan, forecasts, gets, puts, reads, writes, live):
     best_net = 0.0
     for row in forecasts:
         bucket, prediction, confidence = int(row["bucket"]), float(row["predicted_gets"]), float(row["confidence"])
-        if bucket in live or gets[bucket] < plan["threshold"] or puts[bucket] or prediction < plan["threshold"] or confidence < .5:
+        if bucket in live or gets[bucket] < plan["threshold"] or puts[bucket] or prediction < plan.get("forecast_min_gets", plan["threshold"]) or confidence < .5:
             continue
         home = bucket % plan["nodes"]
         before = costs.copy()
@@ -177,6 +177,8 @@ def main():
                             ("--copy-threshold", plan["threshold"]), ("--read-cost-ms", plan["read_cost_ms"]),
                             ("--write-cost-ms", plan["write_cost_ms"]), ("--copy-cost-ms", plan["copy_cost_ms"])):
             if float(command[command.index(flag) + 1]) != value: raise ValueError("different rule parameter across methods")
+        if "forecast_min_gets" in plan and float(command[command.index("--forecast-min-gets") + 1]) != plan["forecast_min_gets"]:
+            raise ValueError("different forecast gate across methods")
     controls = [r for r in rows if r["model"] == "no-action"]
     result = {"status": "passed", "models_plus_control": len(settings["models"]) + 1, "runs": len(rows),
         "receiver_matched_rpcs": rpcs, "controller_windows_independently_recomputed": decision_count,
@@ -215,7 +217,9 @@ def main():
     ax.barh(y, [r["offline_prediction_charge_ms"] / 1000 for r in table],
             left=[r["actual_rdma_batch_ms"] / 1000 for r in table], color="#C8863E", label="Separately measured offline prediction")
     ax.set_yticks(y, [r["model"] for r in table]); ax.invert_yaxis()
-    ax.set(xlabel="Stage accounting (s), NOT measured online end-to-end inference", title="One shared rule; single-run timings are not a stable ranking")
+    ax.set(xlabel="Stage accounting (s), NOT measured online end-to-end inference",
+           title="One shared rule; exploratory repeated replay" if settings["repeat"] > 1
+                 else "One shared rule; single-run timings are not a stable ranking")
     ax.legend(loc="lower right"); ax.spines[["top", "right"]].set_visible(False)
     fig.text(.02, .02, f"{settings['repeat']} run(s)/method; synthetic workload; two VMs share one host.\nDescriptive pilot only; input/output adapters differ; no universal SOTA or statistically stable ranking.", fontsize=9)
     fig.tight_layout(rect=(0, .07, 1, 1)); fig.savefig(output / "shared_rule_comparison.png", dpi=180); plt.close(fig)

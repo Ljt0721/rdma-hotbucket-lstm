@@ -44,3 +44,36 @@ def test_graceful_close_must_follow_last_business_sequence(tmp_path, monkeypatch
     log.write_text("kv_session_close node=0 sequence=1\n")
     with pytest.raises(ValueError, match="inconsistent graceful"):
         runner.audit_graceful_close(tmp_path, 1)
+
+
+def test_payback_gate_keeps_observed_severity_but_not_a_second_forecast_gate(monkeypatch):
+    analysis, _ = modules(monkeypatch)
+    plan = dict(nodes=2, buckets=2, threshold=20, read_cost_ms=1, write_cost_ms=1, copy_cost_ms=5, horizon=3)
+    forecasts = [dict(bucket=0, predicted_gets=19, confidence=1)]
+    assert analysis.shared_choice(plan, forecasts, [40, 0], [0, 0], [40, 0], [0, 0], {}) is None
+    plan["forecast_min_gets"] = 0
+    assert analysis.shared_choice(plan, forecasts, [40, 0], [0, 0], [40, 0], [0, 0], {})["net"] > 0
+    assert analysis.shared_choice(plan, forecasts, [10, 0], [0, 0], [10, 0], [0, 0], {}) is None
+
+
+def test_ablation_preserves_parent_forecast_bytes(tmp_path, monkeypatch):
+    import json
+    modules(monkeypatch)
+    ablation = importlib.import_module("make_payback_ablation")
+    parent = tmp_path / "parent"
+    (parent / "inputs").mkdir(parents=True)
+    folder = parent / "forecasts/recent-window"
+    folder.mkdir(parents=True)
+    plan = parent / "inputs/plan.json"
+    plan.write_text(json.dumps(dict(models=["recent-window"], threshold=20)))
+    forecast = folder / "forecasts.csv"
+    forecast.write_bytes(b"window,bucket,predicted_gets,confidence,prediction_ms\r\n6,0,30,1,.1\r\n")
+    original = forecast.read_bytes()
+    metadata = dict(plan_sha256=ablation.sha256(plan), forecasts_sha256=ablation.sha256(forecast))
+    (folder / "metadata.json").write_text(json.dumps(metadata))
+    output = tmp_path / "ablation"
+    monkeypatch.setattr("sys.argv", ["make_payback_ablation", "--parent", str(parent), "--output-dir", str(output)])
+    ablation.main()
+    assert forecast.read_bytes() == original == (output / "forecasts/recent-window/forecasts.csv").read_bytes()
+    assert "forecast_min_gets" not in json.loads(plan.read_text())
+    assert json.loads((output / "inputs/plan.json").read_text())["forecast_min_gets"] == 0

@@ -216,6 +216,10 @@ void TestSharedForecastRule() {
     Require(chosen.apply && chosen.target == 1 && chosen.net_ms == 55, "shared rule fixed critical-path benefit");
     Require(!ChooseSharedCopy(config, {{0, 40, .49}}, gets, puts, reads, writes, none).apply, "shared confidence gate");
     Require(!ChooseSharedCopy(config, {{0, 19, 1}}, gets, puts, reads, writes, none).apply, "shared severe-demand gate");
+    config.forecast_min_gets = 0;
+    Require(ChooseSharedCopy(config, {{0, 19, 1}}, gets, puts, reads, writes, none).apply, "positive payoff may justify below-severe future demand");
+    Require(!ChooseSharedCopy(config, {{0, 0, 1}}, gets, puts, reads, writes, none).apply, "zero forecast cannot repay copying");
+    config.forecast_min_gets = -1;
     Require(!ChooseSharedCopy(config, {{0, 40, 1}}, gets, {1, 0}, reads, writes, none).apply, "shared write exclusion");
     Require(!ChooseSharedCopy(config, {{0, 40, 1}}, gets, puts, reads, writes, {true, false}).apply, "shared replica limit");
     Require(!ChooseSharedCopy(config, {{0, 40, 1}}, gets, puts, {40, 100}, writes, none).apply, "copy cannot move bottleneck to busy target");

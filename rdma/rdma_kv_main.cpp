@@ -54,6 +54,7 @@ Options Parse(int argc, char** argv) {
         else if (name == "--read-cost-ms") q.rule.read_ms = std::stod(value);
         else if (name == "--write-cost-ms") q.rule.write_ms = std::stod(value);
         else if (name == "--copy-cost-ms") q.rule.copy_ms = std::stod(value);
+        else if (name == "--forecast-min-gets") q.rule.forecast_min_gets = std::stod(value);
         else throw std::invalid_argument("unknown option: " + name);
     }
     if (!q.nodes || q.nodes > 64 || !q.buckets || q.buckets > 65536 || q.node >= q.nodes ||

@@ -77,7 +77,8 @@ def services(args, directory):
             log = path.open("w", encoding="utf-8")
             command = [f"{args.remote_root}/build/hotbucket_rdma_kv", "server", "--port",
                        str(args.port_base + node), "--node-id", str(node), "--nodes", str(args.nodes),
-                       "--buckets", "16"]
+                       "--buckets", str(getattr(args, "buckets", 16))]
+            command = transport_command(args, command)
             shell = "printf 'experiment_server_pid=%s\\n' \"$$\"; exec " + shlex.join(command)
             process = subprocess.Popen(ssh(args.memory_host, shell), stdout=log, stderr=subprocess.STDOUT)
             processes.append((process, log, path))
@@ -104,6 +105,15 @@ def services(args, directory):
                     process.kill()
                     process.wait(timeout=5)
             log.close()
+
+
+def transport_command(args, command):
+    mode = getattr(args, "cq_wait", None)
+    if mode is None:
+        return command
+    if mode not in ("sleep", "event"):
+        raise ValueError("unknown completion wait mode")
+    return ["env", f"HOTBUCKET_CQ_WAIT={mode}", *command]
 
 
 def peak_get_overlap(calls):

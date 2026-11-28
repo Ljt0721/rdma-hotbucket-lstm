@@ -4,6 +4,7 @@
 
 #include <arpa/inet.h>
 #include <endian.h>
+#include <fcntl.h>
 #include <infiniband/verbs.h>
 #include <netinet/in.h>
 #include <poll.h>
@@ -13,6 +14,7 @@
 #include <chrono>
 #include <cerrno>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <iostream>
 #include <limits>
@@ -135,6 +137,8 @@ struct ConnectionResources {
     ibv_pd* pd{};
     ibv_cq* send_cq{};
     ibv_cq* receive_cq{};
+    ibv_comp_channel* send_events{};
+    ibv_comp_channel* receive_events{};
     ibv_mr* data_mr{};
     ibv_mr* send_control_mr{};
     ibv_mr* receive_control_mr{};
@@ -145,6 +149,15 @@ struct ConnectionResources {
     ~ConnectionResources() {
         if (id != nullptr && id->qp != nullptr) {
             rdma_destroy_qp(id);
+        }
+        // Every event obtained from a channel must be acknowledged before CQ destruction.
+        for (auto* events : {send_events, receive_events}) {
+            if (events == nullptr) continue;
+            ibv_cq* completed = nullptr;
+            void* context = nullptr;
+            while (ibv_get_cq_event(events, &completed, &context) == 0) {
+                ibv_ack_cq_events(completed, 1);
+            }
         }
         if (receive_control_mr != nullptr) {
             ibv_dereg_mr(receive_control_mr);
@@ -161,6 +174,8 @@ struct ConnectionResources {
         if (send_cq != nullptr) {
             ibv_destroy_cq(send_cq);
         }
+        if (receive_events != nullptr) ibv_destroy_comp_channel(receive_events);
+        if (send_events != nullptr) ibv_destroy_comp_channel(send_events);
         if (pd != nullptr) {
             ibv_dealloc_pd(pd);
         }
@@ -276,8 +291,25 @@ void CreateQueuePair(ConnectionResources& resources,
     if (resources.pd == nullptr) {
         throw std::runtime_error("ibv_alloc_pd failed");
     }
-    resources.send_cq = ibv_create_cq(resources.id->verbs, 8, nullptr, nullptr, 0);
-    resources.receive_cq = ibv_create_cq(resources.id->verbs, 8, nullptr, nullptr, 0);
+    const std::string wait_mode = std::getenv("HOTBUCKET_CQ_WAIT") == nullptr
+        ? "sleep" : std::getenv("HOTBUCKET_CQ_WAIT");
+    if (wait_mode != "sleep" && wait_mode != "event") {
+        throw std::invalid_argument("HOTBUCKET_CQ_WAIT must be sleep or event");
+    }
+    if (wait_mode == "event") {
+        for (auto** events : {&resources.send_events, &resources.receive_events}) {
+            *events = ibv_create_comp_channel(resources.id->verbs);
+            if (*events == nullptr) throw std::runtime_error("ibv_create_comp_channel failed");
+            const auto flags = fcntl((*events)->fd, F_GETFL);
+            if (flags < 0 || fcntl((*events)->fd, F_SETFL, flags | O_NONBLOCK) < 0) {
+                // Do not leave a blocking channel for exception-time destruction.
+                ibv_destroy_comp_channel(*events); *events = nullptr;
+                throw std::runtime_error("cannot make completion channel nonblocking");
+            }
+        }
+    }
+    resources.send_cq = ibv_create_cq(resources.id->verbs, 8, nullptr, resources.send_events, 0);
+    resources.receive_cq = ibv_create_cq(resources.id->verbs, 8, nullptr, resources.receive_events, 0);
     if (resources.send_cq == nullptr || resources.receive_cq == nullptr) {
         throw std::runtime_error("ibv_create_cq failed");
     }
@@ -353,7 +385,20 @@ ibv_wc WaitCompletion(rdma_event_channel* channel,
                       ibv_wc_opcode expected_opcode) {
     const auto deadline = std::chrono::steady_clock::now() +
                           std::chrono::milliseconds(kCompletionTimeoutMs);
+    bool armed = false;
     while (std::chrono::steady_clock::now() < deadline) {
+        if (cq->channel != nullptr) {
+            ibv_cq* notified = nullptr;
+            void* context = nullptr;
+            while (ibv_get_cq_event(cq->channel, &notified, &context) == 0) {
+                ibv_ack_cq_events(notified, 1);
+                armed = false;
+                if (notified != cq) throw std::runtime_error("wrong completion notification queue");
+            }
+            if (errno != EAGAIN && errno != EWOULDBLOCK) {
+                throw std::runtime_error("cannot drain completion event channel");
+            }
+        }
         ibv_wc completion{};
         const int count = ibv_poll_cq(cq, 1, &completion);
         if (count < 0) {
@@ -374,8 +419,29 @@ ibv_wc WaitCompletion(rdma_event_channel* channel,
             }
             return completion;
         }
-        ThrowIfConnectionClosed(channel);
-        std::this_thread::sleep_for(std::chrono::microseconds(50));
+        if (cq->channel == nullptr) {
+            ThrowIfConnectionClosed(channel);
+            std::this_thread::sleep_for(std::chrono::microseconds(50));
+        } else if (!armed) {
+            // Arm before polling again: a CQE arriving between poll and sleep cannot be lost.
+            Check(ibv_req_notify_cq(cq, 0), "ibv_req_notify_cq");
+            armed = true;
+        } else {
+            pollfd descriptors[2]{{cq->channel->fd, POLLIN, 0}, {channel->fd, POLLIN, 0}};
+            const auto left = std::chrono::duration_cast<std::chrono::milliseconds>(
+                deadline - std::chrono::steady_clock::now()).count();
+            const int result = poll(descriptors, 2, static_cast<int>(std::max<std::int64_t>(1, left)));
+            if (result < 0 && errno == EINTR) continue;
+            if (result < 0) throw std::runtime_error("poll(completion channel) failed");
+            if (descriptors[0].revents & (POLLERR | POLLHUP | POLLNVAL)) {
+                throw std::runtime_error("completion channel unavailable");
+            }
+            // Prefer the CQ on the next iteration if completion and disconnect arrive together.
+            if (descriptors[1].revents && !(descriptors[0].revents & POLLIN)) {
+                ThrowIfConnectionClosed(channel);
+            }
+            armed = false;
+        }
     }
     throw std::runtime_error("replication completion queue timeout");
 }

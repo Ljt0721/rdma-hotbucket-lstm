@@ -12,7 +12,7 @@ import subprocess
 import tarfile
 
 from run_paper_baselines import ROOT, remote, sha256, ssh, write_csv
-from run_remote_kv import services, read_csv, audit_run
+from run_remote_kv import services, read_csv, audit_run, transport_command
 
 
 def validate_forecasts(path, counts, plan):
@@ -64,6 +64,7 @@ def main():
     parser.add_argument("--client-host", default="rdma-client")
     parser.add_argument("--memory-ip", default="192.168.64.128")
     parser.add_argument("--port-base", type=int, default=7860)
+    parser.add_argument("--cq-wait", choices=("sleep", "event"))
     args = parser.parse_args()
     if args.repeat < 1: parser.error("positive repetition count required")
     plan = json.loads((args.inputs / "plan.json").read_text())
@@ -90,7 +91,7 @@ def main():
     with tarfile.open(root / "inputs.tar.gz", "w:gz") as bundle:
         bundle.add(inputs, arcname="inputs")
     settings = {"status": "running", "repeat": args.repeat, "models": models, "plan": plan,
-        "remote_root": args.remote_root, "port_base": args.port_base,
+        "remote_root": args.remote_root, "port_base": args.port_base, "cq_wait": args.cq_wait,
         "inference": "Offline frozen past-only predictions; separately accounted actual export call costs. NOT live VM model inference.",
         "scope": "One synthetic workload, shared-host Soft-RoCE, exploratory randomized model order. Not an independent-workload SOTA or production-speedup claim.",
         "source_sha256": {str(path.relative_to(ROOT)): sha256(path) for path in [Path(__file__).resolve(),
@@ -121,6 +122,8 @@ def main():
                 "--read-cost-ms", str(plan["read_cost_ms"]), "--write-cost-ms", str(plan["write_cost_ms"]),
                 "--copy-cost-ms", str(plan["copy_cost_ms"])]
             if policy == "shared-forecast": command.extend(["--forecast-file", remote_inputs + f"/inputs/predictions/{model}/forecasts.csv"])
+            if "forecast_min_gets" in plan: command.extend(["--forecast-min-gets", str(plan["forecast_min_gets"])])
+            command = transport_command(args, command)
             (directory / "command.json").write_text(json.dumps(command, indent=2))
             with services(args, directory):
                 try:

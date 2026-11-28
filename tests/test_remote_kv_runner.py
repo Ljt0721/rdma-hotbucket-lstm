@@ -95,3 +95,13 @@ def test_overlap_audit_checks_per_node_session_safety(monkeypatch):
     calls[1]["node"] = 0
     with pytest.raises(ValueError, match="one outstanding"):
         m.peak_get_overlap(calls)
+
+
+def test_wait_mode_is_explicit_and_old_runner_stays_unchanged(monkeypatch):
+    from types import SimpleNamespace
+    m = module(monkeypatch)
+    command = ["binary", "server"]
+    assert m.transport_command(SimpleNamespace(), command) == command
+    assert m.transport_command(SimpleNamespace(cq_wait="event"), command) == ["env", "HOTBUCKET_CQ_WAIT=event", *command]
+    with pytest.raises(ValueError, match="wait mode"):
+        m.transport_command(SimpleNamespace(cq_wait="invalid"), command)
