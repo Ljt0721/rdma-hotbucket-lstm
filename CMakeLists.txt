@@ -7,12 +7,17 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(hotbucket_core
     src/cluster.cpp
+    src/counterfactual.cpp
+    src/crud_store.cpp
     src/entity_memory.cpp
     src/policies.cpp
     src/replica_bundle.cpp
+    src/remote_kv.cpp
     src/workload.cpp
 )
 target_include_directories(hotbucket_core PUBLIC include)
+find_package(Threads REQUIRED)
+target_link_libraries(hotbucket_core PUBLIC Threads::Threads)
 
 if(MSVC)
     target_compile_options(hotbucket_core PRIVATE /W4)
@@ -53,6 +58,9 @@ if(HOTBUCKET_ENABLE_RDMA)
     target_compile_options(
         hotbucket_rdma_replica PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow
     )
+    add_executable(hotbucket_rdma_kv rdma/rdma_kv_main.cpp)
+    target_link_libraries(hotbucket_rdma_kv PRIVATE hotbucket_rdma_transport)
+    target_compile_options(hotbucket_rdma_kv PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 
     add_executable(hotbucket_rdma_sim src/main.cpp)
     target_compile_definitions(hotbucket_rdma_sim PRIVATE HOTBUCKET_HAS_RDMA=1)
@@ -67,4 +75,7 @@ if(BUILD_TESTING)
     add_executable(hotbucket_tests tests/test_main.cpp)
     target_link_libraries(hotbucket_tests PRIVATE hotbucket_core)
     add_test(NAME hotbucket_tests COMMAND hotbucket_tests)
+    add_executable(hotbucket_remote_kv_tests tests/test_remote_kv.cpp)
+    target_link_libraries(hotbucket_remote_kv_tests PRIVATE hotbucket_core)
+    add_test(NAME hotbucket_remote_kv_tests COMMAND hotbucket_remote_kv_tests)
 endif()

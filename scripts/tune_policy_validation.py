@@ -67,9 +67,11 @@ def run_policy(
     probability: float,
     predicted_get_ratio: float,
     inference_cost_ms: float,
+    minimum_predicted_utility_ms: float,
     bucket_size_mib: float,
     copy_bandwidth_mib_per_ms: float,
     metadata_cost_ms: float,
+    hybrid_mode: str,
 ) -> Dict[str, float]:
     source_windows = int(trace["windows"])
     windows = int(source_windows * evaluation_end_fraction)
@@ -106,6 +108,8 @@ def run_policy(
                 "--lstm-min-probability", str(probability),
                 "--lstm-min-predicted-get-ratio", str(predicted_get_ratio),
                 "--lstm-inference-cost-ms", str(inference_cost_ms),
+                "--lstm-hybrid-mode", hybrid_mode,
+                "--lstm-min-predicted-utility-ms", str(minimum_predicted_utility_ms),
             ]
         )
     try:
@@ -153,63 +157,75 @@ def tune(args: argparse.Namespace) -> Dict[str, object]:
                 0.0,
                 0.0,
                 0.0,
+                0.0,
                 args.bucket_size_mib,
                 args.copy_bandwidth_mib_per_ms,
                 args.metadata_cost_ms,
+                args.hybrid_mode,
             )
 
     trials: List[Dict[str, object]] = []
     for probability in args.probabilities:
         for predicted_get_ratio in args.predicted_get_ratios:
-            completion = []
-            copies = []
-            improvements_no_action = []
-            improvements_recent = []
-            trial_name = "p{:02d}-g{:03d}".format(
-                round(probability * 100), round(predicted_get_ratio * 100)
-            )
-            for trace in traces:
-                trace_id = trace["trace_id"]
-                result = run_policy(
-                    root,
-                    args.executable.resolve(),
-                    args.prediction_file.resolve(),
-                    trace,
-                    "lstm",
-                    output_dir / "runs" / trial_name / "{}.csv".format(trace_id),
-                    args.evaluation_start_fraction,
-                    args.evaluation_end_fraction,
-                    probability,
-                    predicted_get_ratio,
-                    args.inference_cost_ms,
-                    args.bucket_size_mib,
-                    args.copy_bandwidth_mib_per_ms,
-                    args.metadata_cost_ms,
+            for utility_margin in args.utility_margins:
+                completion = []
+                copies = []
+                improvements_no_action = []
+                improvements_recent = []
+                trial_name = "p{:02d}-g{:03d}-u{:05d}".format(
+                    round(probability * 100),
+                    round(predicted_get_ratio * 100),
+                    round(utility_margin),
                 )
-                no_action = baselines[trace_id]["no-action"]["completion_ms"]
-                recent = baselines[trace_id]["recent-window"]["completion_ms"]
-                completion.append(result["completion_ms"])
-                copies.append(result["copies"])
-                improvements_no_action.append(
-                    (no_action - result["completion_ms"]) / no_action * 100.0
-                )
-                improvements_recent.append(
-                    (recent - result["completion_ms"]) / recent * 100.0
-                )
-            row: Dict[str, object] = {
-                "minimum_probability": probability,
-                "minimum_predicted_get_ratio": predicted_get_ratio,
-                "mean_completion_ms": statistics.fmean(completion),
-                "mean_improvement_vs_no_action_pct": statistics.fmean(
-                    improvements_no_action
-                ),
-                "mean_improvement_vs_recent_pct": statistics.fmean(improvements_recent),
-                "mean_copies": statistics.fmean(copies),
-                "wins_vs_recent": sum(value > 0.0 for value in improvements_recent),
-                "traces": len(traces),
-            }
-            trials.append(row)
-            print(json.dumps(row))
+                for trace in traces:
+                    trace_id = trace["trace_id"]
+                    result = run_policy(
+                        root,
+                        args.executable.resolve(),
+                        args.prediction_file.resolve(),
+                        trace,
+                        "lstm",
+                        output_dir / "runs" / trial_name / "{}.csv".format(trace_id),
+                        args.evaluation_start_fraction,
+                        args.evaluation_end_fraction,
+                        probability,
+                        predicted_get_ratio,
+                        args.inference_cost_ms,
+                        utility_margin,
+                        args.bucket_size_mib,
+                        args.copy_bandwidth_mib_per_ms,
+                        args.metadata_cost_ms,
+                        args.hybrid_mode,
+                    )
+                    no_action = baselines[trace_id]["no-action"]["completion_ms"]
+                    recent = baselines[trace_id]["recent-window"]["completion_ms"]
+                    completion.append(result["completion_ms"])
+                    copies.append(result["copies"])
+                    improvements_no_action.append(
+                        (no_action - result["completion_ms"]) / no_action * 100.0
+                    )
+                    improvements_recent.append(
+                        (recent - result["completion_ms"]) / recent * 100.0
+                    )
+                row: Dict[str, object] = {
+                    "minimum_probability": probability,
+                    "minimum_predicted_get_ratio": predicted_get_ratio,
+                    "minimum_predicted_utility_ms": utility_margin,
+                    "mean_completion_ms": statistics.fmean(completion),
+                    "mean_improvement_vs_no_action_pct": statistics.fmean(
+                        improvements_no_action
+                    ),
+                    "mean_improvement_vs_recent_pct": statistics.fmean(
+                        improvements_recent
+                    ),
+                    "mean_copies": statistics.fmean(copies),
+                    "wins_vs_recent": sum(
+                        value > 0.0 for value in improvements_recent
+                    ),
+                    "traces": len(traces),
+                }
+                trials.append(row)
+                print(json.dumps(row))
 
     trials.sort(key=lambda row: float(row["mean_completion_ms"]))
     fields = tuple(trials[0].keys())
@@ -271,9 +287,17 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--evaluation-start-fraction", type=float, default=0.70)
     parser.add_argument("--evaluation-end-fraction", type=float, default=0.85)
     parser.add_argument("--inference-cost-ms", type=float, default=0.9567)
+    parser.add_argument(
+        "--utility-margins", nargs="+", type=float, default=(0.0,)
+    )
     parser.add_argument("--bucket-size-mib", type=float, default=4.0)
     parser.add_argument("--copy-bandwidth-mib-per-ms", type=float, default=1.5)
     parser.add_argument("--metadata-cost-ms", type=float, default=0.08)
+    parser.add_argument(
+        "--hybrid-mode",
+        choices=("none", "candidate", "veto", "residual"),
+        default="none",
+    )
     parser.add_argument("--rdma-calibration", type=Path)
     parser.add_argument(
         "--calibration-percentile", choices=("p50", "p95"), default="p50"

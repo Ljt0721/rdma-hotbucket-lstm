@@ -36,6 +36,7 @@ const initialSettings = {
 const policyLabels = {
   "no-action": "No action",
   reactive: "Reactive",
+  kvswitch: "KVSwitch-style",
   "recent-window": "Recent window",
   lstm: "Cost-aware LSTM",
 };
@@ -400,6 +401,53 @@ function KvStorePanel({ store, keyValue, onKeyChange, onQuery, onCreateTank, rec
   );
 }
 
+function PolicyComparison({ comparison, state, onRun, disabled }) {
+  return (
+    <section className="panel comparison-panel">
+      <div className="section-heading">
+        <div><Activity size={18} /><h2>Same-trace policy comparison</h2></div>
+        <button type="button" className="compare-button" onClick={onRun} disabled={disabled || state === "running"}>
+          <Play size={14} /> {state === "running" ? "Running five policies" : "Run comparison"}
+        </button>
+      </div>
+      {comparison ? (
+        <>
+          <div className="comparison-trace">
+            <strong>Frozen input</strong>
+            <span>
+              seed {comparison.trace.seed} · {comparison.trace.entities.toLocaleString()} initial entities · create {comparison.trace.creates.toLocaleString()} · delete {comparison.trace.deletes.toLocaleString()} · {comparison.trace.windows} windows · {comparison.trace.operationMix}
+            </span>
+          </div>
+          <div className="event-table-wrap">
+            <table>
+              <thead>
+                <tr><th>Policy</th><th>Actual CRUD time</th><th>Modeled total time</th><th>Overload windows</th><th>Peak node load</th><th>Copies</th></tr>
+              </thead>
+              <tbody>
+                {comparison.results.map((result) => (
+                  <tr key={result.policy} className={result.policy === "lstm" ? "comparison-focus" : ""}>
+                    <td>{policyLabels[result.policy] || result.policy}</td>
+                    <td>{formatNumber(result.crudActualMs, 2)} ms</td>
+                    <td>{formatNumber(result.totalCompletionMs, 2)} ms</td>
+                    <td className={result.overloadWindowRate > 0 ? "danger-text" : ""}>{formatNumber(result.overloadWindowRate * 100, 1)}%</td>
+                    <td>{formatNumber(result.maxNodeLoadRatio * 100, 1)}%</td>
+                    <td>{formatNumber(result.copies)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="comparison-note">{comparison.note}</p>
+        </>
+      ) : (
+        <div className="empty-state comparison-empty">
+          All policies will replay the same generated request sequence. Only the hotspot policy changes.
+        </div>
+      )}
+    </section>
+  );
+}
+
 function NumberField({ label, name, value, min, max, step = 1, onChange, disabled }) {
   return (
     <label className="field">
@@ -433,6 +481,9 @@ export default function App() {
   const [kvKey, setKvKey] = useState("1002");
   const [kvRecord, setKvRecord] = useState(null);
   const [kvMessage, setKvMessage] = useState("Query a durable entity record by key");
+  const [comparison, setComparison] = useState(null);
+  const [comparisonState, setComparisonState] = useState("idle");
+  const [modelInfo, setModelInfo] = useState(null);
   const sourceRef = useRef(null);
 
   useEffect(() => {
@@ -590,8 +641,17 @@ export default function App() {
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || `Create failed (${response.status})`);
       setKvRecord(payload.entity);
-      await refreshEntityStoreAndPlacement(id);
-      setKvMessage(`Created tank ${id}; future runs will load it from disk`);
+      if ((kvStore?.count || 0) <= 1000) {
+        await refreshEntityStoreAndPlacement(id);
+        setKvMessage(`Created tank ${id}; placement has been refreshed`);
+      } else {
+        setKvStore((current) => current ? { ...current, count: current.count + 1 } : current);
+        setSettings((current) => ({
+          ...current,
+          entities: Math.min(100000, current.entities + 1),
+        }));
+        setKvMessage(`Created tank ${id} in the durable log; placement refreshes on the next run`);
+      }
     } catch (error) {
       setKvMessage(error.message);
     }
@@ -609,6 +669,7 @@ export default function App() {
     setHistory([]);
     setLatest(null);
     setDebugLogs([]);
+    setModelInfo(null);
     setStatus("running");
     setMessage(settings.mode === "rdma" ? "Connecting to both VMs" : "Starting simulator");
 
@@ -629,6 +690,13 @@ export default function App() {
             : `Run ${payload.runId} started with the local simulator`,
         );
         appendDebug("INFO", `${payload.policy}, ${payload.nodes} nodes, ${payload.entities} entities`);
+        if (payload.lstmPrediction) {
+          setModelInfo(payload.lstmPrediction);
+          appendDebug(
+            "INFO",
+            `Frozen LSTM ${payload.lstmPrediction.checkpointHash} · threshold ${payload.lstmPrediction.minimumProbability}`,
+          );
+        }
         setMessage(`${policyLabels[payload.policy]} · ${payload.nodes} nodes · ${payload.entities} entities`);
       } else if (payload.type === "status" || payload.type === "rdma-status") {
         appendDebug("INFO", payload.message);
@@ -692,6 +760,25 @@ export default function App() {
         setMessage("Connection to the simulation service was closed");
       }
     };
+  }
+
+  async function runComparison() {
+    setComparisonState("running");
+    appendDebug("INFO", "Running all policies against one frozen request trace");
+    try {
+      const params = new URLSearchParams(
+        Object.entries(settings).map(([key, value]) => [key, String(value)]),
+      );
+      const response = await fetch(`/api/compare?${params.toString()}`);
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || `Comparison failed (${response.status})`);
+      setComparison(payload);
+      setComparisonState("complete");
+      appendDebug("INFO", `Policy comparison ${payload.runId} completed on the same trace`);
+    } catch (error) {
+      setComparisonState("error");
+      appendDebug("ERROR", error.message);
+    }
   }
 
   return (
@@ -780,6 +867,16 @@ export default function App() {
                 </button>
               ))}
             </div>
+            {settings.policy === "lstm" && (
+              <div className="model-status">
+                <strong>Frozen topology model</strong>
+                <span>
+                  {modelInfo
+                    ? `${modelInfo.checkpointHash} · gate ${modelInfo.minimumProbability}`
+                    : "One checkpoint is reused when Nodes or Buckets change"}
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="field-grid">
@@ -843,6 +940,13 @@ export default function App() {
               tone="amber"
             />
           </section>
+
+          <PolicyComparison
+            comparison={comparison}
+            state={comparisonState}
+            onRun={runComparison}
+            disabled={status === "running"}
+          />
 
           <KvStorePanel
             store={kvStore}

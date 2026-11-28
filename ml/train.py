@@ -1,4 +1,4 @@
-"""Train and evaluate the shared hot-bucket LSTM."""
+"""Train and evaluate a compact hot-bucket sequence model."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
 from ml.dataset import load_split
-from ml.model import HotBucketLSTM
+from ml.model import build_model
 
 
 def configure_logging(output_dir: Path) -> Tuple[logging.Logger, Path]:
@@ -135,7 +135,7 @@ def hotspot_aware_regression_loss(
 
 
 def evaluate(
-    model: HotBucketLSTM,
+    model: nn.Module,
     loader: DataLoader,
     classification_loss: nn.Module,
     regression_weight: float,
@@ -181,6 +181,41 @@ def evaluate(
     )
 
 
+def make_model_config(
+    args: argparse.Namespace, input_size: int, sequence_length: int
+) -> Dict[str, object]:
+    if args.architecture == "lstm":
+        return {
+            "input_size": input_size,
+            "hidden_size": args.hidden_size,
+            "num_layers": args.layers,
+            "dropout": args.dropout,
+        }
+    if args.architecture == "tcn":
+        return {
+            "input_size": input_size,
+            "channels": args.tcn_channels,
+            "levels": args.tcn_levels,
+            "kernel_size": args.tcn_kernel_size,
+            "dropout": args.dropout,
+        }
+    if args.architecture == "tsmixer":
+        return {
+            "input_size": input_size,
+            "sequence_length": sequence_length,
+            "hidden_size": args.mixer_hidden_size,
+            "blocks": args.mixer_blocks,
+            "dropout": args.dropout,
+        }
+    if args.architecture == "dlinear":
+        return {
+            "input_size": input_size,
+            "sequence_length": sequence_length,
+            "moving_average_kernel": args.dlinear_kernel_size,
+        }
+    raise ValueError("unsupported architecture: {}".format(args.architecture))
+
+
 def train(args: argparse.Namespace) -> Dict[str, object]:
     random.seed(args.seed)
     np.random.seed(args.seed)
@@ -201,12 +236,13 @@ def train(args: argparse.Namespace) -> Dict[str, object]:
         raise ValueError("training data has no severe-hotspot examples")
 
     device = choose_device(args.device)
-    model = HotBucketLSTM(
-        input_size=train_split["x"].shape[2],
-        hidden_size=args.hidden_size,
-        num_layers=args.layers,
-        dropout=args.dropout,
-    ).to(device)
+    model_config = make_model_config(
+        args,
+        input_size=int(train_split["x"].shape[2]),
+        sequence_length=int(train_split["x"].shape[1]),
+    )
+    model = build_model(args.architecture, model_config).to(device)
+    checkpoint_path = output_dir / "hotbucket_{}.pt".format(args.architecture)
     training_loader = make_loader(train_split, args.batch_size, shuffle=True)
     validation_loader = make_loader(validation_split, args.batch_size, shuffle=False)
     test_loader = make_loader(test_split, args.batch_size, shuffle=False)
@@ -227,7 +263,7 @@ def train(args: argparse.Namespace) -> Dict[str, object]:
         key: str(value) if isinstance(value, Path) else value
         for key, value in vars(args).items()
     }
-    logger.info("Hot-bucket LSTM training")
+    logger.info("Hot-bucket %s training", args.architecture.upper())
     logger.info(
         "device=%s parameters=%d train=%d validation=%d test=%d",
         device,
@@ -237,9 +273,12 @@ def train(args: argparse.Namespace) -> Dict[str, object]:
         len(test_loader.dataset),
     )
     logger.info(
-        "sequence=%d windows horizon=%d window features=%s",
+        "sequence=%d windows horizon=%d persistence=%d/%d current_hot=%s features=%s",
         metadata["sequence_length"],
         metadata["prediction_horizon_windows"],
+        metadata.get("minimum_persistent_hot_windows", 1),
+        metadata["prediction_horizon_windows"],
+        metadata.get("require_current_hotspot", False),
         ",".join(metadata["feature_names"]),
     )
     write_event(
@@ -247,6 +286,7 @@ def train(args: argparse.Namespace) -> Dict[str, object]:
         "run_started",
         settings=run_settings,
         device=str(device),
+        architecture=args.architecture,
         python=platform.python_version(),
         torch=torch.__version__,
         cuda_available=torch.cuda.is_available(),
@@ -356,19 +396,22 @@ def train(args: argparse.Namespace) -> Dict[str, object]:
             torch.save(
                 {
                     "model_state_dict": best_state,
-                    "model_config": {
-                        "input_size": int(train_split["x"].shape[2]),
-                        "hidden_size": args.hidden_size,
-                        "num_layers": args.layers,
-                        "dropout": args.dropout,
-                    },
+                    "architecture": args.architecture,
+                    "model_config": model_config,
                     "feature_names": metadata["feature_names"],
                     "feature_mean": metadata["feature_mean"],
                     "feature_std": metadata["feature_std"],
+                    "feature_transform": metadata.get("feature_transform"),
                     "sequence_length": metadata["sequence_length"],
                     "prediction_horizon_windows": metadata[
                         "prediction_horizon_windows"
                     ],
+                    "minimum_persistent_hot_windows": metadata.get(
+                        "minimum_persistent_hot_windows", 1
+                    ),
+                    "require_current_hotspot": metadata.get(
+                        "require_current_hotspot", False
+                    ),
                     "probability_threshold": 0.5,
                     "training_seed": args.seed,
                     "best_epoch": epoch,
@@ -379,7 +422,7 @@ def train(args: argparse.Namespace) -> Dict[str, object]:
                         else "unconditional GET share"
                     ),
                 },
-                output_dir / "hotbucket_lstm.pt",
+                checkpoint_path,
             )
             logger.info("  saved new best checkpoint (validation loss %.5f)", validation_loss)
             write_event(
@@ -447,18 +490,19 @@ def train(args: argparse.Namespace) -> Dict[str, object]:
         )
 
     checkpoint = {
+        "architecture": args.architecture,
         "model_state_dict": best_state,
-        "model_config": {
-            "input_size": int(train_split["x"].shape[2]),
-            "hidden_size": args.hidden_size,
-            "num_layers": args.layers,
-            "dropout": args.dropout,
-        },
+        "model_config": model_config,
         "feature_names": metadata["feature_names"],
         "feature_mean": metadata["feature_mean"],
         "feature_std": metadata["feature_std"],
+        "feature_transform": metadata.get("feature_transform"),
         "sequence_length": metadata["sequence_length"],
         "prediction_horizon_windows": metadata["prediction_horizon_windows"],
+        "minimum_persistent_hot_windows": metadata.get(
+            "minimum_persistent_hot_windows", 1
+        ),
+        "require_current_hotspot": metadata.get("require_current_hotspot", False),
         "probability_threshold": 0.5,
         "training_seed": args.seed,
         "best_epoch": best_epoch,
@@ -469,7 +513,7 @@ def train(args: argparse.Namespace) -> Dict[str, object]:
             else "unconditional GET share"
         ),
     }
-    torch.save(checkpoint, output_dir / "hotbucket_lstm.pt")
+    torch.save(checkpoint, checkpoint_path)
 
     with (output_dir / "training_history.csv").open(
         "w", newline="", encoding="utf-8"
@@ -510,6 +554,7 @@ def train(args: argparse.Namespace) -> Dict[str, object]:
             )
 
     result: Dict[str, object] = {
+        "architecture": args.architecture,
         "device": str(device),
         "epochs_completed": len(history),
         "best_epoch": best_epoch,
@@ -525,7 +570,7 @@ def train(args: argparse.Namespace) -> Dict[str, object]:
     write_event(event_path, "run_completed", result=result)
     logger.info("training complete")
     logger.info(json.dumps(result, indent=2))
-    logger.info("checkpoint=%s", args.output_dir / "hotbucket_lstm.pt")
+    logger.info("checkpoint=%s", checkpoint_path)
     return result
 
 
@@ -534,11 +579,22 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset-dir", type=Path, default=root / "data" / "training")
     parser.add_argument("--output-dir", type=Path, default=root / "models" / "lstm")
+    parser.add_argument(
+        "--architecture",
+        choices=("lstm", "tcn", "tsmixer", "dlinear"),
+        default="lstm",
+    )
     parser.add_argument("--epochs", type=int, default=40)
     parser.add_argument("--batch-size", type=int, default=128)
     parser.add_argument("--hidden-size", type=int, default=32)
     parser.add_argument("--layers", type=int, default=1)
     parser.add_argument("--dropout", type=float, default=0.0)
+    parser.add_argument("--tcn-channels", type=int, default=16)
+    parser.add_argument("--tcn-levels", type=int, default=2)
+    parser.add_argument("--tcn-kernel-size", type=int, default=3)
+    parser.add_argument("--mixer-hidden-size", type=int, default=16)
+    parser.add_argument("--mixer-blocks", type=int, default=2)
+    parser.add_argument("--dlinear-kernel-size", type=int, default=3)
     parser.add_argument("--learning-rate", type=float, default=1e-3)
     parser.add_argument("--regression-weight", type=float, default=0.25)
     parser.add_argument("--severe-regression-weight", type=float, default=1.0)

@@ -1,0 +1,235 @@
+#include "hotbucket/remote_kv.hpp"
+#include "hotbucket/shared_forecast_rule.hpp"
+
+#include <cstdlib>
+#include <atomic>
+#include <chrono>
+#include <condition_variable>
+#include <iostream>
+#include <memory>
+#include <mutex>
+#include <stdexcept>
+#include <string>
+
+using namespace hotbucket;
+namespace {
+void Require(bool value, const char* message) { if (!value) throw std::runtime_error(message); }
+std::vector<std::uint8_t> Bytes(const std::string& text) { return {text.begin(), text.end()}; }
+KvMessage Request(KvOp op, std::uint64_t key = 4) {
+    KvMessage q; q.op = op; q.key = key; q.bucket = static_cast<std::uint32_t>(key % 4); return q;
+}
+struct Endpoint : KvEndpoint {
+    std::shared_ptr<KvMemoryStore> store;
+    std::shared_ptr<bool> fail_drop;
+    Endpoint(std::shared_ptr<KvMemoryStore> s, std::shared_ptr<bool> f) : store(std::move(s)), fail_drop(std::move(f)) {}
+    KvMessage Call(const KvMessage& q) override {
+        if (*fail_drop && q.op == KvOp::DropReplica) throw std::runtime_error("injected disconnection");
+        return store->Execute(DecodeKvMessage(EncodeKvMessage(q)));
+    }
+};
+struct Fixture {
+    std::shared_ptr<KvMemoryStore> primary = std::make_shared<KvMemoryStore>(0, 2, 4);
+    std::shared_ptr<KvMemoryStore> replica = std::make_shared<KvMemoryStore>(1, 2, 4);
+    std::shared_ptr<bool> fail_drop = std::make_shared<bool>(false);
+    std::unique_ptr<RemoteKvCluster> client;
+    Fixture() {
+        std::vector<std::unique_ptr<KvEndpoint>> peers;
+        peers.push_back(std::make_unique<Endpoint>(primary, fail_drop));
+        peers.push_back(std::make_unique<Endpoint>(replica, fail_drop));
+        client = std::make_unique<RemoteKvCluster>(4, std::move(peers));
+    }
+};
+void TestCodec() {
+    auto q = Request(KvOp::Create); q.records.push_back({4, 17, Bytes("tank-state")});
+    const auto encoded = EncodeKvMessage(q);
+    auto decoded = DecodeKvMessage(encoded);
+    Require(decoded.records.size() == 1 && decoded.records[0].value == Bytes("tank-state"), "KV codec round trip");
+    for (std::size_t n = 0; n < encoded.size(); ++n) {
+        bool rejected = false;
+        try { DecodeKvMessage({encoded.begin(), encoded.begin() + static_cast<std::ptrdiff_t>(n)}); }
+        catch (const std::invalid_argument&) { rejected = true; }
+        Require(rejected, "all truncated KV frames must fail");
+    }
+    auto trailing = encoded; trailing.push_back(1);
+    bool rejected = false;
+    try { DecodeKvMessage(trailing); } catch (const std::invalid_argument&) { rejected = true; }
+    Require(rejected, "trailing data must fail");
+    auto changed = encoded; changed[0] ^= 1;
+    Require(KvChecksum(changed) != KvChecksum(encoded), "changed payload checksum");
+    q.records[0].value.resize(kKvMaxMessageBytes);
+    rejected = false;
+    try { EncodeKvMessage(q); } catch (const std::length_error&) { rejected = true; }
+    Require(rejected, "oversized messages must fail before transport");
+}
+void TestCrudAndCoherence() {
+    Fixture f;
+    Require(f.client->Create(4, Bytes("old")) == KvStatus::Ok, "create primary");
+    Require(f.client->Create(4, Bytes("duplicate")) == KvStatus::Exists, "duplicate create");
+    const auto first_version = f.client->Get(4).record.version;
+    f.client->Replicate(0, 1, 3);
+    bool replica_read = false;
+    for (int i = 0; i < 4; ++i) {
+        const auto read = f.client->Get(4);
+        replica_read |= read.replica;
+        Require(read.record.value == Bytes("old"), "snapshot must contain actual bytes");
+    }
+    Require(replica_read && f.replica->replica_count() == 1, "GET must reach replica");
+    for (int i = 0; i < 4; ++i) Require(f.client->Get(8).status == KvStatus::NotFound,
+                                       "missing key in a valid replica is a normal miss");
+    Require(f.client->Update(4, Bytes("new"), first_version) == KvStatus::Ok, "versioned update");
+    Require(f.replica->replica_count() == 0 && f.replica->used_bytes() == 0, "write must physically invalidate replica");
+    for (int i = 0; i < 4; ++i) {
+        const auto read = f.client->Get(4);
+        Require(!read.replica && read.record.value == Bytes("new"), "read-after-write must not return old replica");
+    }
+    Require(f.client->Update(4, Bytes("bad"), first_version) == KvStatus::Conflict, "stale expected version");
+    f.client->Replicate(0, 1, 3);
+    Require(f.client->Delete(4) == KvStatus::Ok, "delete");
+    Require(f.client->Get(4).status == KvStatus::NotFound && f.replica->replica_count() == 0, "delete must clear replica");
+    Require(f.client->Create(4, Bytes("reborn")) == KvStatus::Ok, "recreate");
+    Require(f.client->Get(4).record.version > first_version, "recreation must not reset versions");
+    Require(f.client->Delete(4, first_version) == KvStatus::Conflict, "ABA must not match old version");
+    Require(f.client->Update(8, Bytes("missing")) == KvStatus::NotFound, "missing UPDATE cannot create key");
+}
+void TestExpiryAndRejectedSnapshot() {
+    Fixture f;
+    f.client->Create(4, Bytes("payload"));
+    f.client->Replicate(0, 1, 2);
+    f.client->AdvanceWindow(1);
+    Require(f.replica->replica_count() == 1, "replica alive before TTL");
+    auto stale = Request(KvOp::GetReplica); stale.generation = 999;
+    Require(f.replica->Execute(stale).status == KvStatus::Conflict, "wrong replica generation");
+    f.client->AdvanceWindow(2);
+    Require(f.replica->replica_count() == 0 && f.replica->used_bytes() == 0, "physical expiry at TTL boundary");
+    stale.generation = 1;
+    Require(f.replica->Execute(stale).status == KvStatus::ReplicaUnavailable, "expired replica cannot serve GET");
+    auto invalid = Request(KvOp::InstallReplica); invalid.generation = 1; invalid.expires_after = 10;
+    invalid.records.push_back({4, 1, Bytes("stale")});
+    Require(f.replica->Execute(invalid).status == KvStatus::Conflict, "expired generation cannot be reinstalled");
+    invalid.generation = 2; invalid.records.push_back(invalid.records.front());
+    Require(f.replica->Execute(invalid).status == KvStatus::Invalid && f.replica->used_bytes() == 0,
+            "duplicate snapshot keys must be rejected atomically");
+    f.client->Replicate(0, 1, 2);
+    Require(f.replica->replica_count() == 1, "new generation can install after expiry");
+}
+void TestFailClosedAndCapacity() {
+    Fixture f;
+    f.client->Create(4, Bytes("old")); f.client->Replicate(0, 1, 3); *f.fail_drop = true;
+    bool rejected = false;
+    try { f.client->Update(4, Bytes("new")); } catch (const std::runtime_error&) { rejected = true; }
+    Require(rejected && !f.client->healthy(), "invalidation failure must poison coordinator");
+    Require(f.primary->Execute(Request(KvOp::GetPrimary)).records[0].value == Bytes("old"), "failed invalidation must precede primary mutation");
+    rejected = false;
+    try { f.client->Get(4); } catch (const std::runtime_error&) { rejected = true; }
+    Require(rejected, "poisoned coordinator must refuse later reads");
+    KvMemoryStore small(0, 2, 4, 3);
+    auto create = Request(KvOp::Create); create.records.push_back({4, 0, Bytes("old")});
+    Require(small.Execute(create).status == KvStatus::Ok, "bounded store create");
+    auto update = create; update.op = KvOp::Update; update.records[0].value = Bytes("too-long");
+    Require(small.Execute(update).status == KvStatus::TooLarge && small.used_bytes() == 3, "oversized UPDATE must be atomic");
+}
+struct ReadProbe {
+    std::mutex mutex;
+    std::condition_variable ready;
+    std::size_t arrived{};
+    std::atomic<int> active{0};
+    bool enabled = false, fail_first = false;
+};
+struct ConcurrentEndpoint : KvEndpoint {
+    KvMemoryStore store;
+    std::shared_ptr<ReadProbe> probe;
+    std::atomic<int> active{0};
+    ConcurrentEndpoint(std::size_t node, std::shared_ptr<ReadProbe> p) : store(node, 2, 4), probe(std::move(p)) {}
+    KvMessage Call(const KvMessage& q) override {
+        Require(active.fetch_add(1) == 0, "persistent session was called concurrently");
+        struct Exit { std::atomic<int>& n; ~Exit() { --n; } } exit{active};
+        if (probe->enabled && (q.op == KvOp::GetPrimary || q.op == KvOp::GetReplica)) {
+            ++probe->active;
+            Exit shared_exit{probe->active};
+            std::unique_lock<std::mutex> lock(probe->mutex);
+            ++probe->arrived; probe->ready.notify_all();
+            Require(probe->ready.wait_for(lock, std::chrono::seconds(3), [&] { return probe->arrived >= 2; }),
+                    "different nodes did not overlap");
+            if (probe->fail_first && q.key == 4) throw std::runtime_error("injected parallel read failure");
+        }
+        return store.Execute(q);
+    }
+};
+void TestParallelReadsAndFailureBarrier() {
+    const auto probe = std::make_shared<ReadProbe>();
+    std::vector<std::unique_ptr<KvEndpoint>> peers;
+    peers.push_back(std::make_unique<ConcurrentEndpoint>(0, probe));
+    peers.push_back(std::make_unique<ConcurrentEndpoint>(1, probe));
+    RemoteKvCluster cluster(4, std::move(peers));
+    Require(cluster.Create(4, Bytes("tank")) == KvStatus::Ok && cluster.Create(1, Bytes("drone")) == KvStatus::Ok,
+            "parallel fixture CREATE");
+    probe->enabled = true;
+    const auto values = cluster.GetMany({4, 1, 4, 1, 8});
+    Require(values.size() == 5 && values[0].record.value == Bytes("tank") && values[1].record.value == Bytes("drone") &&
+            values[2].record.key == 4 && values[3].record.key == 1 && values[4].status == KvStatus::NotFound,
+            "parallel reads must retain input order, duplicate keys and misses");
+    Require(probe->arrived == 5 && probe->active == 0, "all parallel workers must finish");
+    Require(cluster.GetMany({}).empty(), "empty read batch");
+    probe->enabled = false;
+    cluster.Replicate(0, 1, 3);
+    const auto replicas = cluster.GetMany({4, 4, 4, 4});
+    std::size_t replica_reads = 0;
+    for (const auto& read : replicas) { Require(read.record.value == Bytes("tank"), "parallel replica bytes"); replica_reads += read.replica; }
+    Require(replica_reads == 2, "parallel round-robin must preserve read splitting");
+    Require(cluster.Update(4, Bytes("updated")) == KvStatus::Ok, "write after completed read batch");
+    for (const auto& read : cluster.GetMany({4, 4, 4})) {
+        Require(!read.replica && read.record.value == Bytes("updated"), "post-write batch cannot read stale replica");
+    }
+    Require(cluster.Delete(4) == KvStatus::Ok, "delete after parallel reads");
+    for (const auto& read : cluster.GetMany({4, 4})) Require(read.status == KvStatus::NotFound, "post-delete parallel miss");
+    probe->arrived = 0; probe->enabled = true; probe->fail_first = true;
+    bool failed = false;
+    try { cluster.GetMany({4, 1}); } catch (const std::runtime_error&) { failed = true; }
+    Require(failed && !cluster.healthy() && probe->active == 0, "failed batch must join all workers and poison coordinator");
+    failed = false;
+    try { cluster.GetMany({1}); } catch (const std::runtime_error&) { failed = true; }
+    Require(failed, "poisoned parallel client must refuse reads");
+}
+struct InvalidGetEndpoint : KvEndpoint {
+    KvMessage response;
+    explicit InvalidGetEndpoint(KvMessage value) : response(std::move(value)) {}
+    KvMessage Call(const KvMessage&) override { return response; }
+};
+void TestParallelResponseValidation() {
+    for (int mode = 0; mode < 3; ++mode) {
+        KvMessage response;
+        if (mode == 1) response.records.push_back({999, 1, Bytes("wrong key")});
+        if (mode == 2) { response.status = KvStatus::NotFound; response.records.push_back({4, 1, Bytes("unexpected")}); }
+        std::vector<std::unique_ptr<KvEndpoint>> peers;
+        peers.push_back(std::make_unique<InvalidGetEndpoint>(response));
+        RemoteKvCluster cluster(4, std::move(peers));
+        bool failed = false;
+        try { cluster.GetMany({4}); } catch (const std::runtime_error&) { failed = true; }
+        Require(failed && !cluster.healthy(), "malformed parallel result must poison coordinator");
+    }
+}
+void TestSharedForecastRule() {
+    SharedRuleConfig config; config.nodes = 2; config.read_ms = 1; config.write_ms = 1; config.copy_ms = 5;
+    const std::vector<double> gets{40, 0}, puts{0, 0}, reads{40, 0}, writes{0, 0};
+    const std::vector<bool> none{false, false};
+    const auto chosen = ChooseSharedCopy(config, {{0, 40, 1}}, gets, puts, reads, writes, none);
+    Require(chosen.apply && chosen.target == 1 && chosen.net_ms == 55, "shared rule fixed critical-path benefit");
+    Require(!ChooseSharedCopy(config, {{0, 40, .49}}, gets, puts, reads, writes, none).apply, "shared confidence gate");
+    Require(!ChooseSharedCopy(config, {{0, 19, 1}}, gets, puts, reads, writes, none).apply, "shared severe-demand gate");
+    Require(!ChooseSharedCopy(config, {{0, 40, 1}}, gets, {1, 0}, reads, writes, none).apply, "shared write exclusion");
+    Require(!ChooseSharedCopy(config, {{0, 40, 1}}, gets, puts, reads, writes, {true, false}).apply, "shared replica limit");
+    Require(!ChooseSharedCopy(config, {{0, 40, 1}}, gets, puts, {40, 100}, writes, none).apply, "copy cannot move bottleneck to busy target");
+    config.copy_ms = 1000;
+    Require(!ChooseSharedCopy(config, {{0, 40, 1}}, gets, puts, reads, writes, none).apply, "shared cost gate");
+}
+}
+int main() {
+    try {
+        TestCodec(); TestCrudAndCoherence(); TestExpiryAndRejectedSnapshot(); TestFailClosedAndCapacity();
+        TestParallelReadsAndFailureBarrier();
+        TestParallelResponseValidation();
+        TestSharedForecastRule();
+        std::cout << "remote KV core tests passed\n";
+        return EXIT_SUCCESS;
+    } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return EXIT_FAILURE; }
+}

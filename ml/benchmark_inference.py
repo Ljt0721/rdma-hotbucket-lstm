@@ -13,7 +13,7 @@ import numpy as np
 import torch
 
 from ml.dataset import load_split
-from ml.model import HotBucketLSTM
+from ml.model import load_model_from_checkpoint
 
 
 def percentile(values: np.ndarray, quantile: float) -> float:
@@ -27,8 +27,7 @@ def benchmark(args: argparse.Namespace) -> Dict[str, object]:
     checkpoint = torch.load(
         args.checkpoint.resolve(), map_location=device, weights_only=False
     )
-    model = HotBucketLSTM(**checkpoint["model_config"])
-    model.load_state_dict(checkpoint["model_state_dict"])
+    model = load_model_from_checkpoint(checkpoint)
     model.to(device)
     model.eval()
     test = load_split(args.dataset_dir.resolve(), "test")
@@ -53,6 +52,7 @@ def benchmark(args: argparse.Namespace) -> Dict[str, object]:
     measured = np.asarray(durations, dtype=np.float64)
     result: Dict[str, object] = {
         "device": str(device),
+        "architecture": str(checkpoint.get("architecture", "lstm")),
         "cpu_threads": args.cpu_threads if device.type == "cpu" else None,
         "bucket_count": args.bucket_count,
         "sequence_length": int(x.shape[1]),

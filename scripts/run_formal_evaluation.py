@@ -209,6 +209,7 @@ def run_evaluation(args: argparse.Namespace) -> None:
         policies=list(POLICIES),
         minimum_lstm_probability=args.lstm_min_probability,
         minimum_lstm_predicted_get_ratio=args.lstm_min_predicted_get_ratio,
+        minimum_lstm_predicted_utility_ms=args.lstm_min_predicted_utility_ms,
         lstm_inference_cost_ms=args.lstm_inference_cost_ms,
         bucket_size_mib=args.bucket_size_mib,
         copy_bandwidth_mib_per_ms=args.copy_bandwidth_mib_per_ms,
@@ -301,6 +302,10 @@ def run_evaluation(args: argparse.Namespace) -> None:
                         str(args.lstm_min_predicted_get_ratio),
                         "--lstm-inference-cost-ms",
                         str(args.lstm_inference_cost_ms),
+                        "--lstm-hybrid-mode",
+                        args.lstm_hybrid_mode,
+                        "--lstm-min-predicted-utility-ms",
+                        str(args.lstm_min_predicted_utility_ms),
                     ]
                 )
             started = time.perf_counter()
@@ -432,6 +437,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--lstm-min-probability", type=float, default=0.70)
     parser.add_argument("--lstm-min-predicted-get-ratio", type=float, default=1.0)
     parser.add_argument("--lstm-inference-cost-ms", type=float, default=0.0)
+    parser.add_argument("--lstm-min-predicted-utility-ms", type=float, default=0.0)
+    parser.add_argument(
+        "--lstm-hybrid-mode",
+        choices=("none", "candidate", "veto", "residual"),
+        default="none",
+    )
     parser.add_argument("--evaluation-start-fraction", type=float, default=0.85)
     parser.add_argument("--evaluation-end-fraction", type=float, default=1.0)
     return parser.parse_args()

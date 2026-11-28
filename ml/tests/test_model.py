@@ -4,7 +4,7 @@ import unittest
 
 import torch
 
-from ml.model import HotBucketLSTM
+from ml.model import HotBucketLSTM, build_model
 from ml.train import hotspot_aware_regression_loss
 
 
@@ -17,6 +17,73 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(tuple(get_share.shape), (4,))
         self.assertTrue(torch.all(get_share >= 0.0))
         self.assertTrue(torch.all(get_share <= 1.0))
+
+    def test_alternative_models_share_the_prediction_interface(self) -> None:
+        configurations = {
+            "tcn": {"input_size": 5, "channels": 8, "levels": 2},
+            "tsmixer": {
+                "input_size": 5,
+                "sequence_length": 6,
+                "hidden_size": 8,
+                "blocks": 1,
+            },
+            "dlinear": {
+                "input_size": 5,
+                "sequence_length": 6,
+                "moving_average_kernel": 3,
+            },
+        }
+        inputs = torch.zeros(4, 6, 5)
+        for architecture, configuration in configurations.items():
+            with self.subTest(architecture=architecture):
+                hot_logit, get_share = build_model(architecture, configuration)(inputs)
+                self.assertEqual(tuple(hot_logit.shape), (4,))
+                self.assertEqual(tuple(get_share.shape), (4,))
+                self.assertTrue(torch.all(get_share >= 0.0))
+                self.assertTrue(torch.all(get_share <= 1.0))
+
+    def test_utility_lstm_outputs_benefit_logit_and_signed_utility(self) -> None:
+        model = build_model(
+            "utility-lstm",
+            {"input_size": 5, "hidden_size": 8, "num_layers": 1},
+        )
+        benefit_logit, transformed_utility = model(torch.zeros(4, 6, 5))
+        self.assertEqual(tuple(benefit_logit.shape), (4,))
+        self.assertEqual(tuple(transformed_utility.shape), (4,))
+
+    def test_alternative_utility_models_share_the_prediction_interface(self) -> None:
+        configurations = {
+            "utility-gru": {
+                "input_size": 5,
+                "hidden_size": 8,
+                "num_layers": 1,
+            },
+            "utility-tcn": {
+                "input_size": 5,
+                "channels": 8,
+                "levels": 2,
+                "kernel_size": 3,
+            },
+            "utility-tsmixer": {
+                "input_size": 5,
+                "sequence_length": 6,
+                "hidden_size": 8,
+                "blocks": 1,
+            },
+            "utility-mlp": {
+                "input_size": 5,
+                "sequence_length": 6,
+                "hidden_size": 8,
+            },
+        }
+        inputs = torch.zeros(4, 6, 5)
+        for architecture, configuration in configurations.items():
+            with self.subTest(architecture=architecture):
+                benefit_logit, transformed_utility = build_model(
+                    architecture, configuration
+                )(inputs)
+                self.assertEqual(tuple(benefit_logit.shape), (4,))
+                self.assertEqual(tuple(transformed_utility.shape), (4,))
 
     def test_severe_underprediction_can_receive_more_loss_weight(self) -> None:
         true_share = torch.tensor([0.5, 0.5])

@@ -11,7 +11,7 @@ import torch
 from torch.utils.data import DataLoader, TensorDataset
 
 from ml.dataset import load_split
-from ml.model import HotBucketLSTM
+from ml.model import load_model_from_checkpoint
 
 
 def export_predictions(
@@ -27,8 +27,7 @@ def export_predictions(
         "cpu" if device_name == "auto" else device_name
     )
     checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
-    model = HotBucketLSTM(**checkpoint["model_config"])
-    model.load_state_dict(checkpoint["model_state_dict"])
+    model = load_model_from_checkpoint(checkpoint)
     model.to(device)
     model.eval()
 
@@ -58,6 +57,8 @@ def export_predictions(
             "bucket_id",
             "hotspot_probability",
             "predicted_gets",
+            "benefit_horizon_windows",
+            "requires_current_hotspot",
         )
         writer = csv.DictWriter(output, fieldnames=fields)
         writer.writeheader()
@@ -69,6 +70,12 @@ def export_predictions(
                     "bucket_id": int(split["bucket_id"][index]),
                     "hotspot_probability": float(probability[index]),
                     "predicted_gets": float(predicted_gets[index]),
+                    "benefit_horizon_windows": int(
+                        checkpoint.get("prediction_horizon_windows", 1)
+                    ),
+                    "requires_current_hotspot": int(
+                        checkpoint.get("require_current_hotspot", False)
+                    ),
                 }
             )
     print("device={}".format(device))

@@ -36,6 +36,11 @@ constexpr std::uint32_t kDescriptorMagic = 0x4842534DU;
 constexpr std::uint32_t kDoneMagic = 0x48425244U;
 constexpr std::uint32_t kAckMagic = 0x48425241U;
 constexpr std::uint32_t kProtocolVersion = 2;
+constexpr std::uint32_t kKvProtocolVersion = 3;
+constexpr std::uint32_t kKvSessionMagic = 0x48424b53U;
+constexpr std::uint32_t kKvRequestMagic = 0x48424b51U;
+constexpr std::uint32_t kKvReplyMagic = 0x48424b41U;
+constexpr std::uint32_t kKvCloseMagic = 0x48424b43U;
 
 enum class TransferStatus : std::uint32_t {
     kSuccess = 0,
@@ -52,6 +57,12 @@ struct SessionRequestWire {
     std::uint32_t version_be{};
     std::uint32_t staging_bytes_be{};
     std::uint32_t target_node_be{};
+};
+struct KvSessionRequestWire {
+    SessionRequestWire base;
+    std::uint64_t response_address_be{};
+    std::uint32_t response_rkey_be{};
+    std::uint32_t reserved_be{};
 };
 
 struct MemoryDescriptor {
@@ -77,6 +88,7 @@ struct ControlMessage {
 };
 
 static_assert(sizeof(SessionRequestWire) == 16, "unexpected session request layout");
+static_assert(sizeof(KvSessionRequestWire) == 32, "unexpected KV session request layout");
 static_assert(sizeof(MemoryDescriptor) == 32, "unexpected memory descriptor layout");
 static_assert(sizeof(ControlMessage) == 40, "unexpected control-message layout");
 
@@ -319,7 +331,7 @@ void PostReceive(ConnectionResources& resources) {
     Check(ibv_post_recv(resources.id->qp, &request, &bad_request), "ibv_post_recv");
 }
 
-void PostControl(ConnectionResources& resources, std::uint64_t work_request_id) {
+void PostControl(ConnectionResources& resources, std::uint64_t work_request_id, bool signaled = true) {
     ibv_sge scatter{};
     scatter.addr = reinterpret_cast<std::uintptr_t>(&resources.send_control);
     scatter.length = sizeof(resources.send_control);
@@ -329,7 +341,7 @@ void PostControl(ConnectionResources& resources, std::uint64_t work_request_id) 
     request.sg_list = &scatter;
     request.num_sge = 1;
     request.opcode = IBV_WR_SEND;
-    request.send_flags = IBV_SEND_SIGNALED;
+    request.send_flags = signaled ? IBV_SEND_SIGNALED : 0;
     ibv_send_wr* bad_request = nullptr;
     Check(ibv_post_send(resources.id->qp, &request, &bad_request),
           "ibv_post_send(control)");
@@ -368,18 +380,83 @@ ibv_wc WaitCompletion(rdma_event_channel* channel,
     throw std::runtime_error("replication completion queue timeout");
 }
 
-SessionRequestWire ParseSessionRequest(const rdma_cm_event& event) {
+SessionRequestWire ParseSessionRequest(const rdma_cm_event& event, bool kv_mode) {
     if (event.param.conn.private_data == nullptr ||
         event.param.conn.private_data_len < sizeof(SessionRequestWire)) {
         throw std::invalid_argument("client did not provide an RDMA session request");
     }
     SessionRequestWire request{};
     std::memcpy(&request, event.param.conn.private_data, sizeof(request));
-    if (ntohl(request.magic_be) != kSessionMagic ||
-        ntohl(request.version_be) != kProtocolVersion) {
+    if (ntohl(request.magic_be) != (kv_mode ? kKvSessionMagic : kSessionMagic) ||
+        ntohl(request.version_be) != (kv_mode ? kKvProtocolVersion : kProtocolVersion)) {
         throw std::invalid_argument("client used an unsupported replication protocol");
     }
     return request;
+}
+
+double WriteData(rdma_event_channel* channel, ConnectionResources& resources,
+                  std::uint64_t address, std::uint32_t rkey, std::size_t bytes,
+                  std::uint64_t wr_id) {
+    if (!bytes || bytes > resources.data.size()) throw std::length_error("invalid KV RDMA WRITE length");
+    ibv_sge scatter{};
+    scatter.addr = reinterpret_cast<std::uintptr_t>(resources.data.data());
+    scatter.length = static_cast<std::uint32_t>(bytes);
+    scatter.lkey = resources.data_mr->lkey;
+    ibv_send_wr request{};
+    request.wr_id = wr_id; request.sg_list = &scatter; request.num_sge = 1;
+    request.opcode = IBV_WR_RDMA_WRITE; request.send_flags = IBV_SEND_SIGNALED;
+    request.wr.rdma.remote_addr = address; request.wr.rdma.rkey = rkey;
+    ibv_send_wr* bad = nullptr;
+    const auto started = std::chrono::steady_clock::now();
+    Check(ibv_post_send(resources.id->qp, &request, &bad), "ibv_post_send(KV RDMA WRITE)");
+    WaitCompletion(channel, resources.send_cq, wr_id, IBV_WC_RDMA_WRITE);
+    return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count();
+}
+
+void ServeKvRequest(rdma_event_channel* channel, ConnectionResources& resources,
+                     const ibv_wc& completion, std::uint64_t& expected_sequence,
+                     std::size_t node_id, std::uint64_t response_address,
+                     std::uint32_t response_rkey, KvMemoryStore& store) {
+    const auto& control = resources.receive_control;
+    const auto length = ntohl(control.length_be);
+    const auto sequence = be64toh(control.sequence_be);
+    if (completion.byte_len != sizeof(ControlMessage) || ntohl(control.magic_be) != kKvRequestMagic ||
+        ntohl(control.version_be) != kKvProtocolVersion || ntohl(control.target_node_be) != node_id ||
+        sequence != expected_sequence || !sequence || !length || length > resources.data.size()) {
+        throw std::runtime_error("invalid KV request control/sequence");
+    }
+    std::vector<std::uint8_t> request_bytes(resources.data.begin(), resources.data.begin() + length);
+    if (KvChecksum(request_bytes) != ntohl(control.checksum_be)) throw std::runtime_error("KV request checksum mismatch");
+    const auto request = DecodeKvMessage(request_bytes);
+    if (request.bucket != ntohl(control.bucket_id_be)) throw std::runtime_error("KV control bucket mismatch");
+    auto response = store.Execute(request);
+    std::vector<std::uint8_t> encoded;
+    try { encoded = EncodeKvMessage(response); }
+    catch (const std::length_error&) {
+        response.records.clear(); response.status = KvStatus::TooLarge;
+        encoded = EncodeKvMessage(response);
+    }
+    if (encoded.size() > resources.data.size()) throw std::length_error("KV response exceeds negotiated buffer");
+    std::copy(encoded.begin(), encoded.end(), resources.data.begin());
+    WriteData(channel, resources, response_address, response_rkey, encoded.size(), 5);
+    resources.send_control = ControlMessage{};
+    resources.send_control.magic_be = htonl(kKvReplyMagic);
+    resources.send_control.version_be = htonl(kKvProtocolVersion);
+    resources.send_control.sequence_be = htobe64(sequence);
+    resources.send_control.length_be = htonl(static_cast<std::uint32_t>(encoded.size()));
+    resources.send_control.bucket_id_be = htonl(request.bucket);
+    resources.send_control.target_node_be = htonl(static_cast<std::uint32_t>(node_id));
+    resources.send_control.checksum_be = htonl(KvChecksum(encoded));
+    PostReceive(resources);
+    PostControl(resources, 4);
+    WaitCompletion(channel, resources.send_cq, 4, IBV_WC_SEND);
+    ++expected_sequence;
+    std::cout << "kv_committed node=" << node_id << " sequence=" << sequence
+              << " op=" << static_cast<unsigned>(request.op) << " key=" << request.key
+              << " bucket=" << request.bucket << " status=" << static_cast<unsigned>(response.status)
+              << " request_bytes=" << request_bytes.size() << " response_bytes=" << encoded.size()
+              << " primaries=" << store.primary_count() << " replica_buckets=" << store.replica_count()
+              << " stored_value_bytes=" << store.used_bytes() << std::endl;
 }
 
 std::string StatusName(TransferStatus status) {
@@ -415,12 +492,16 @@ struct RdmaReplicaSession::Impl {
     double setup_ms{};
     std::string provider;
     bool connected{false};
+    bool kv_mode{false};
+    bool poisoned{false};
 
     Impl(const std::string& server_ip,
          std::uint16_t port,
          std::size_t requested_target_node,
-         std::size_t requested_staging_bytes)
-        : target_node(requested_target_node), staging_bytes(requested_staging_bytes) {
+         std::size_t requested_staging_bytes,
+         RdmaService service)
+        : target_node(requested_target_node), staging_bytes(requested_staging_bytes),
+          kv_mode(service == RdmaService::KeyValue) {
         if (target_node > std::numeric_limits<std::uint32_t>::max()) {
             throw std::invalid_argument("target node exceeds the RDMA protocol limit");
         }
@@ -447,15 +528,24 @@ struct RdmaReplicaSession::Impl {
             WaitEvent(channel.value, RDMA_CM_EVENT_ROUTE_RESOLVED);
         Check(rdma_ack_cm_event(routed), "rdma_ack_cm_event(route resolved)");
 
-        CreateQueuePair(resources, staging_bytes, false);
+        CreateQueuePair(resources, staging_bytes, kv_mode);
         SessionRequestWire request{};
-        request.magic_be = htonl(kSessionMagic);
-        request.version_be = htonl(kProtocolVersion);
+        request.magic_be = htonl(kv_mode ? kKvSessionMagic : kSessionMagic);
+        request.version_be = htonl(kv_mode ? kKvProtocolVersion : kProtocolVersion);
         request.staging_bytes_be = htonl(static_cast<std::uint32_t>(staging_bytes));
         request.target_node_be = htonl(static_cast<std::uint32_t>(target_node));
         rdma_conn_param connection{};
         connection.private_data = &request;
         connection.private_data_len = sizeof(request);
+        KvSessionRequestWire kv_request{};
+        if (kv_mode) {
+            kv_request.base = request;
+            kv_request.response_address_be = htobe64(static_cast<std::uint64_t>(
+                reinterpret_cast<std::uintptr_t>(resources.data.data())));
+            kv_request.response_rkey_be = htonl(resources.data_mr->rkey);
+            connection.private_data = &kv_request;
+            connection.private_data_len = sizeof(kv_request);
+        }
         connection.responder_resources = 1;
         connection.initiator_depth = 1;
         connection.retry_count = 7;
@@ -472,7 +562,7 @@ struct RdmaReplicaSession::Impl {
         std::memcpy(&descriptor, established->param.conn.private_data, sizeof(descriptor));
         Check(rdma_ack_cm_event(established), "rdma_ack_cm_event(client established)");
         if (ntohl(descriptor.magic_be) != kDescriptorMagic ||
-            ntohl(descriptor.version_be) != kProtocolVersion ||
+            ntohl(descriptor.version_be) != (kv_mode ? kKvProtocolVersion : kProtocolVersion) ||
             ntohl(descriptor.length_be) != staging_bytes ||
             ntohl(descriptor.target_node_be) != target_node) {
             rdma_disconnect(resources.id);
@@ -495,6 +585,25 @@ struct RdmaReplicaSession::Impl {
         if (!connected || resources.id == nullptr) {
             return;
         }
+        if (kv_mode && !poisoned) {
+            try {
+                if (!next_sequence) throw std::overflow_error("KV close sequence wrapped");
+                resources.send_control = ControlMessage{};
+                resources.send_control.magic_be = htonl(kKvCloseMagic);
+                resources.send_control.version_be = htonl(kKvProtocolVersion);
+                resources.send_control.sequence_be = htobe64(next_sequence++);
+                resources.send_control.target_node_be = htonl(static_cast<std::uint32_t>(target_node));
+                // The server receives CLOSE only after draining the preceding reply SEND.
+                // Its CM disconnect is the acknowledgement; buffers stay registered until then.
+                PostControl(resources, 3, false);
+                auto* closed = WaitEvent(channel.value, RDMA_CM_EVENT_DISCONNECTED, 5000);
+                Check(rdma_ack_cm_event(closed), "rdma_ack_cm_event(KV graceful close)");
+                connected = false;
+                return;
+            } catch (const std::exception& error) {
+                std::cerr << "kv_close_failed node=" << target_node << " reason=" << error.what() << std::endl;
+            }
+        }
         if (rdma_disconnect(resources.id) == 0) {
             try {
                 rdma_cm_event* disconnected =
@@ -508,7 +617,7 @@ struct RdmaReplicaSession::Impl {
 
     RdmaReplicationResult Replicate(
         const std::vector<std::uint8_t>& encoded_bundle) {
-        if (!connected) {
+        if (!connected || poisoned || kv_mode) {
             throw std::runtime_error("RDMA replica session is not connected");
         }
         const auto operation_started = std::chrono::steady_clock::now();
@@ -594,14 +703,54 @@ struct RdmaReplicaSession::Impl {
             provider,
         };
     }
+
+    RdmaKvResult CallKv(const KvMessage& request) {
+        if (!connected || poisoned || !kv_mode) throw std::runtime_error("KV session unavailable");
+        const auto started = std::chrono::steady_clock::now();
+        const auto encoded = EncodeKvMessage(request);
+        if (encoded.size() > staging_bytes) throw std::length_error("KV request exceeds staging buffer");
+        if (!next_sequence) throw std::overflow_error("KV sequence wrapped");
+        const auto sequence = next_sequence++;
+        try {
+            std::copy(encoded.begin(), encoded.end(), resources.data.begin());
+            PostReceive(resources);
+            const auto write_ms = WriteData(channel.value, resources, remote_address, remote_rkey, encoded.size(), 2);
+            resources.send_control = ControlMessage{};
+            resources.send_control.magic_be = htonl(kKvRequestMagic);
+            resources.send_control.version_be = htonl(kKvProtocolVersion);
+            resources.send_control.sequence_be = htobe64(sequence);
+            resources.send_control.length_be = htonl(static_cast<std::uint32_t>(encoded.size()));
+            resources.send_control.bucket_id_be = htonl(request.bucket);
+            resources.send_control.target_node_be = htonl(static_cast<std::uint32_t>(target_node));
+            resources.send_control.checksum_be = htonl(KvChecksum(encoded));
+            PostControl(resources, 3);
+            WaitCompletion(channel.value, resources.send_cq, 3, IBV_WC_SEND);
+            const auto completed = WaitCompletion(channel.value, resources.receive_cq, 1, IBV_WC_RECV);
+            const auto& ack = resources.receive_control;
+            const auto length = ntohl(ack.length_be);
+            if (completed.byte_len != sizeof(ControlMessage) || ntohl(ack.magic_be) != kKvReplyMagic ||
+                ntohl(ack.version_be) != kKvProtocolVersion || be64toh(ack.sequence_be) != sequence ||
+                ntohl(ack.bucket_id_be) != request.bucket || ntohl(ack.target_node_be) != target_node ||
+                !length || length > staging_bytes) throw std::runtime_error("invalid KV reply control");
+            std::vector<std::uint8_t> response_bytes(resources.data.begin(), resources.data.begin() + length);
+            if (KvChecksum(response_bytes) != ntohl(ack.checksum_be)) throw std::runtime_error("KV reply checksum mismatch");
+            auto response = DecodeKvMessage(response_bytes);
+            if (response.op != request.op || response.key != request.key || response.bucket != request.bucket) {
+                throw std::runtime_error("KV response does not match request");
+            }
+            return RdmaKvResult{std::move(response), sequence, encoded.size(), response_bytes.size(), write_ms,
+                std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count()};
+        } catch (...) { poisoned = true; throw; }
+    }
 };
 
 RdmaReplicaSession::RdmaReplicaSession(const std::string& server_ip,
                                        std::uint16_t port,
                                        std::size_t target_node,
-                                       std::size_t staging_bytes)
+                                       std::size_t staging_bytes,
+                                       RdmaService service)
     : impl_(std::make_unique<Impl>(
-          server_ip, port, target_node, staging_bytes)) {}
+          server_ip, port, target_node, staging_bytes, service)) {}
 
 RdmaReplicaSession::~RdmaReplicaSession() = default;
 RdmaReplicaSession::RdmaReplicaSession(RdmaReplicaSession&&) noexcept = default;
@@ -613,6 +762,10 @@ RdmaReplicationResult RdmaReplicaSession::Replicate(
         throw std::logic_error("RDMA replica session was moved from");
     }
     return impl_->Replicate(encoded_bundle);
+}
+RdmaKvResult RdmaReplicaSession::CallKv(const KvMessage& request) {
+    if (!impl_) throw std::logic_error("RDMA session was moved from");
+    return impl_->CallKv(request);
 }
 
 std::size_t RdmaReplicaSession::target_node() const noexcept {
@@ -639,10 +792,15 @@ RdmaReplicationResult ReplicateBundleRdma(
     return session.Replicate(encoded_bundle);
 }
 
-void RunRdmaReplicaServer(std::uint16_t port,
+static void RunRdmaService(std::uint16_t port,
                           std::size_t node_id,
                           std::size_t maximum_replications,
-                          std::size_t maximum_bundle_bytes) {
+                          std::size_t maximum_bundle_bytes,
+                          std::size_t kv_nodes = 0, std::size_t kv_buckets = 0,
+                          std::size_t kv_capacity = 0) {
+    const bool kv_mode = kv_nodes != 0;
+    std::unique_ptr<KvMemoryStore> kv_store;
+    if (kv_mode) kv_store = std::make_unique<KvMemoryStore>(node_id, kv_nodes, kv_buckets, kv_capacity);
     if (node_id > std::numeric_limits<std::uint32_t>::max()) {
         throw std::invalid_argument("node_id exceeds the replication protocol limit");
     }
@@ -659,7 +817,7 @@ void RunRdmaReplicaServer(std::uint16_t port,
     Check(rdma_bind_addr(listener.id, reinterpret_cast<sockaddr*>(&address)),
           "rdma_bind_addr");
     Check(rdma_listen(listener.id, 8), "rdma_listen");
-    std::cout << "replica_server_ready node=" << node_id << " port=" << port
+    std::cout << (kv_mode ? "kv_server_ready node=" : "replica_server_ready node=") << node_id << " port=" << port
               << " max_bundle_bytes=" << maximum_bundle_bytes << std::endl;
 
     std::map<std::size_t, StoredReplica> replicas;
@@ -673,8 +831,18 @@ void RunRdmaReplicaServer(std::uint16_t port,
         ConnectionResources resources;
         resources.id = request_event->id;
         SessionRequestWire request{};
+        KvSessionRequestWire kv_request{};
         try {
-            request = ParseSessionRequest(*request_event);
+            request = ParseSessionRequest(*request_event, kv_mode);
+            if (kv_mode) {
+                if (request_event->param.conn.private_data_len < sizeof(kv_request)) {
+                    throw std::invalid_argument("missing KV response buffer descriptor");
+                }
+                std::memcpy(&kv_request, request_event->param.conn.private_data, sizeof(kv_request));
+                if (kv_request.reserved_be != 0 || !kv_request.response_address_be) {
+                    throw std::invalid_argument("invalid KV response descriptor");
+                }
+            }
         } catch (const std::exception& error) {
             Check(rdma_ack_cm_event(request_event),
                   "rdma_ack_cm_event(invalid session request)");
@@ -700,7 +868,7 @@ void RunRdmaReplicaServer(std::uint16_t port,
         PostReceive(resources);
         MemoryDescriptor descriptor{};
         descriptor.magic_be = htonl(kDescriptorMagic);
-        descriptor.version_be = htonl(kProtocolVersion);
+        descriptor.version_be = htonl(kv_mode ? kKvProtocolVersion : kProtocolVersion);
         descriptor.address_be = htobe64(static_cast<std::uint64_t>(
             reinterpret_cast<std::uintptr_t>(resources.data.data())));
         descriptor.rkey_be = htonl(resources.data_mr->rkey);
@@ -733,6 +901,21 @@ void RunRdmaReplicaServer(std::uint16_t port,
                 break;
             }
             ++attempts;
+            if (kv_mode) {
+                if (ntohl(resources.receive_control.magic_be) == kKvCloseMagic) {
+                    const auto& close = resources.receive_control;
+                    if (completion.byte_len != sizeof(ControlMessage) || ntohl(close.version_be) != kKvProtocolVersion ||
+                        ntohl(close.target_node_be) != node_id || be64toh(close.sequence_be) != expected_sequence ||
+                        !expected_sequence || close.length_be != 0) throw std::runtime_error("invalid KV close control");
+                    std::cout << "kv_session_close node=" << node_id << " sequence=" << expected_sequence << std::endl;
+                    ++expected_sequence;
+                    Check(rdma_disconnect(resources.id), "rdma_disconnect(KV server close)");
+                    break;
+                }
+                ServeKvRequest(channel.value, resources, completion, expected_sequence, node_id,
+                    be64toh(kv_request.response_address_be), ntohl(kv_request.response_rkey_be), *kv_store);
+                continue;
+            }
 
             const std::uint64_t sequence =
                 be64toh(resources.receive_control.sequence_be);
@@ -856,6 +1039,15 @@ void RunRdmaReplicaServer(std::uint16_t port,
               << " attempts=" << attempts
               << " sessions=" << session_count
               << " stored_buckets=" << replicas.size() << std::endl;
+}
+
+void RunRdmaReplicaServer(std::uint16_t port, std::size_t node_id,
+                          std::size_t maximum_replications, std::size_t maximum_bundle_bytes) {
+    RunRdmaService(port, node_id, maximum_replications, maximum_bundle_bytes);
+}
+void RunRdmaKvServer(std::uint16_t port, std::size_t node_id, std::size_t nodes,
+                     std::size_t buckets, std::size_t capacity_bytes) {
+    RunRdmaService(port, node_id, 0, kKvMaxMessageBytes, nodes, buckets, capacity_bytes);
 }
 
 }  // namespace hotbucket

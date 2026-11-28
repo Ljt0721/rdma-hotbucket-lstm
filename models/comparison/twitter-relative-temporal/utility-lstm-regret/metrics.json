@@ -1,0 +1,43 @@
+{
+  "architecture": "utility-lstm",
+  "device": "cuda",
+  "parameters": 5186,
+  "training_seconds": 104.167484,
+  "best_epoch": 115,
+  "checkpoint": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\models\\comparison\\twitter-relative-temporal\\utility-lstm-regret\\hotbucket_utility_lstm.pt",
+  "matched_labels": {
+    "train": 24312,
+    "validation": 5853,
+    "test": 5866
+  },
+  "validation": {
+    "accuracy": 0.9993165897830173,
+    "precision": 0.7777777777777778,
+    "recall": 0.7777777777777778,
+    "f1": 0.7777777777777778,
+    "true_positive": 7,
+    "false_positive": 2,
+    "false_negative": 2,
+    "true_negative": 5842,
+    "utility_mae_ms": 6.14478524553013,
+    "utility_median_absolute_error_ms": 3.2424409082031502,
+    "utility_sign_accuracy": 0.9989748846745259,
+    "regression_sign_f1": 0.5714285714285714,
+    "decision_regret_ms": 0.8082417837013458
+  },
+  "test": {
+    "accuracy": 0.9994885782475281,
+    "precision": 0.75,
+    "recall": 1.0,
+    "f1": 0.8571428571428571,
+    "true_positive": 9,
+    "false_positive": 3,
+    "false_negative": 0,
+    "true_negative": 5854,
+    "utility_mae_ms": 5.219246493802328,
+    "utility_median_absolute_error_ms": 3.0235972070312584,
+    "utility_sign_accuracy": 0.998636208660075,
+    "regression_sign_f1": 0.42857142857142855,
+    "decision_regret_ms": 0.07850618126749895
+  }
+}

@@ -1,7 +1,15 @@
+param(
+    [string]$OutputDirectory = ""
+)
+
 $ErrorActionPreference = "Stop"
 
 $repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
-$buildDirectory = Join-Path $repoRoot "build"
+$buildDirectory = if ($OutputDirectory) {
+    [IO.Path]::GetFullPath((Join-Path $repoRoot $OutputDirectory))
+} else {
+    Join-Path $repoRoot "build"
+}
 $preferredCompiler = "C:\Program Files\MinGW\bin\g++.exe"
 
 if (Test-Path -LiteralPath $preferredCompiler) {
@@ -23,9 +31,12 @@ $commonArguments = @(
     "-static-libstdc++",
     "-I$($repoRoot)\include",
     "$($repoRoot)\src\cluster.cpp",
+    "$($repoRoot)\src\counterfactual.cpp",
+    "$($repoRoot)\src\crud_store.cpp",
     "$($repoRoot)\src\entity_memory.cpp",
     "$($repoRoot)\src\policies.cpp",
     "$($repoRoot)\src\replica_bundle.cpp",
+    "$($repoRoot)\src\remote_kv.cpp",
     "$($repoRoot)\src\workload.cpp"
 )
 
@@ -41,3 +52,9 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Output "Built: $buildDirectory\hotbucket_sim.exe"
 Write-Output "Built: $buildDirectory\hotbucket_tests.exe"
+
+& $compiler @commonArguments "$($repoRoot)\tests\test_remote_kv.cpp" -o "$buildDirectory\hotbucket_remote_kv_tests.exe"
+if ($LASTEXITCODE -ne 0) {
+    throw "Failed to build hotbucket_remote_kv_tests.exe"
+}
+Write-Output "Built: $buildDirectory\hotbucket_remote_kv_tests.exe"

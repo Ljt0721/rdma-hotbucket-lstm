@@ -3,9 +3,17 @@
 #include "hotbucket/types.hpp"
 
 #include <cstddef>
+#include <optional>
 #include <vector>
 
 namespace hotbucket {
+
+struct ReplicationTargetEstimate {
+    std::size_t node_id{};
+    double expected_benefit_ms{};
+    double expected_cost_ms{};
+    double net_utility_ms{};
+};
 
 class ClusterSimulator {
 public:
@@ -35,6 +43,12 @@ public:
         std::size_t bucket_id,
         double predicted_gets,
         std::size_t target_node,
+        const std::vector<BucketWindowMetrics>& previous_buckets) const;
+    std::optional<ReplicationTargetEstimate> BestReplicationTarget(
+        std::size_t bucket_id,
+        double predicted_gets,
+        double hotspot_probability,
+        std::size_t useful_horizon_windows,
         const std::vector<BucketWindowMetrics>& previous_buckets) const;
     const SimulationConfig& Config() const;
     void SetBucketBytes(std::vector<std::size_t> bucket_bytes);

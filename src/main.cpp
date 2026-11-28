@@ -1,10 +1,14 @@
 #include "hotbucket/cluster.hpp"
+#include "hotbucket/counterfactual.hpp"
 #include "hotbucket/entity_memory.hpp"
+#include "hotbucket/crud_store.hpp"
 #include "hotbucket/policies.hpp"
 #include "hotbucket/rdma_replication.hpp"
 #include "hotbucket/workload.hpp"
 
+#include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -33,17 +37,31 @@ struct CommandLine {
     std::size_t placement_block_entities{10000};
     std::size_t observation_window_seconds{30};
     std::size_t evaluation_start_window{0};
+    std::size_t evaluation_end_window{std::numeric_limits<std::size_t>::max()};
+    std::size_t crud_create_count{0};
+    std::size_t crud_delete_count{0};
     std::string trace_id{"trace-0"};
+    std::string workload_trace;
     std::string prediction_file;
     double lstm_minimum_probability{0.70};
     double lstm_minimum_predicted_get_ratio{1.0};
+    std::string lstm_hybrid_mode{"none"};
+    double lstm_minimum_predicted_utility_ms{0.0};
+    double lstm_minimum_placement_utility_ms{0.0};
     double lstm_inference_cost_ms{0.0};
+    double paper_threshold_scale{1.0};
     std::string rdma_server;
     std::uint16_t rdma_port_base{7600};
     std::size_t rdma_staging_bytes{hotbucket::kDefaultRdmaStagingBytes};
     bool stream_json{false};
     bool placement_only{false};
     bool trace_only{false};
+    bool counterfactual_labels{false};
+    bool counterfactual_stateful{false};
+    std::size_t counterfactual_horizon_windows{3};
+    std::size_t counterfactual_prehot_top_k{0};
+    double counterfactual_prehot_min_current_ratio{0.25};
+    bool crud_replay{false};
 };
 
 std::string RequireValue(int& index, int argc, char** argv) {
@@ -101,6 +119,8 @@ CommandLine ParseArguments(int argc, char** argv) {
             command.config.metadata_cost_ms = std::stod(RequireValue(index, argc, argv));
         } else if (argument == "--threshold") {
             command.severe_get_threshold = std::stoull(RequireValue(index, argc, argv));
+        } else if (argument == "--paper-threshold-scale") {
+            command.paper_threshold_scale = std::stod(RequireValue(index, argc, argv));
         } else if (argument == "--seed") {
             command.config.seed = std::stoull(RequireValue(index, argc, argv));
         } else if (argument == "--window-delay-ms") {
@@ -118,6 +138,8 @@ CommandLine ParseArguments(int argc, char** argv) {
                 std::stoull(RequireValue(index, argc, argv));
         } else if (argument == "--trace-id") {
             command.trace_id = RequireValue(index, argc, argv);
+        } else if (argument == "--workload-trace") {
+            command.workload_trace = RequireValue(index, argc, argv);
         } else if (argument == "--prediction-file") {
             command.prediction_file = RequireValue(index, argc, argv);
         } else if (argument == "--lstm-min-probability") {
@@ -125,11 +147,28 @@ CommandLine ParseArguments(int argc, char** argv) {
         } else if (argument == "--lstm-min-predicted-get-ratio") {
             command.lstm_minimum_predicted_get_ratio =
                 std::stod(RequireValue(index, argc, argv));
+        } else if (argument == "--lstm-hybrid-mode") {
+            command.lstm_hybrid_mode = RequireValue(index, argc, argv);
+        } else if (argument == "--lstm-min-predicted-utility-ms") {
+            command.lstm_minimum_predicted_utility_ms =
+                std::stod(RequireValue(index, argc, argv));
+        } else if (argument == "--lstm-min-placement-utility-ms") {
+            command.lstm_minimum_placement_utility_ms =
+                std::stod(RequireValue(index, argc, argv));
         } else if (argument == "--lstm-inference-cost-ms") {
             command.lstm_inference_cost_ms = std::stod(RequireValue(index, argc, argv));
         } else if (argument == "--evaluation-start-window") {
             command.evaluation_start_window =
                 std::stoull(RequireValue(index, argc, argv));
+        } else if (argument == "--evaluation-end-window") {
+            command.evaluation_end_window =
+                std::stoull(RequireValue(index, argc, argv));
+        } else if (argument == "--crud-replay") {
+            command.crud_replay = true;
+        } else if (argument == "--crud-create-count") {
+            command.crud_create_count = std::stoull(RequireValue(index, argc, argv));
+        } else if (argument == "--crud-delete-count") {
+            command.crud_delete_count = std::stoull(RequireValue(index, argc, argv));
         } else if (argument == "--rdma-server") {
             command.rdma_server = RequireValue(index, argc, argv);
         } else if (argument == "--rdma-port-base") {
@@ -147,25 +186,48 @@ CommandLine ParseArguments(int argc, char** argv) {
             command.placement_only = true;
         } else if (argument == "--trace-only") {
             command.trace_only = true;
+        } else if (argument == "--counterfactual-labels") {
+            command.counterfactual_labels = true;
+        } else if (argument == "--counterfactual-stateful") {
+            command.counterfactual_stateful = true;
+        } else if (argument == "--counterfactual-horizon") {
+            command.counterfactual_horizon_windows =
+                std::stoull(RequireValue(index, argc, argv));
+        } else if (argument == "--counterfactual-prehot-top-k") {
+            command.counterfactual_prehot_top_k =
+                std::stoull(RequireValue(index, argc, argv));
+        } else if (argument == "--counterfactual-prehot-min-current-ratio") {
+            command.counterfactual_prehot_min_current_ratio =
+                std::stod(RequireValue(index, argc, argv));
         } else if (argument == "--help") {
             std::cout
                 << "Usage: hotbucket_sim [options]\n"
-                << "  --policy no-action|reactive|recent-window|lstm\n"
+                << "  --policy no-action|reactive|kvswitch|netkv-inspired|recent-window|lstm\n"
                 << "  --nodes N --buckets N --entities N --windows N --requests N\n"
                 << "  --node-capacity N --node-memory-bytes N\n"
                 << "  --placement-detail-limit N --placement-block-entities N\n"
                 << "  --entity-store path/to/entities.hbkv\n"
                 << "  --initialize-entity-store path/to/entities.hbkv\n"
                 << "  --hotspot-duration N --replica-ttl N --threshold N --seed N\n"
+                << "  --paper-threshold-scale R (KVSwitch/NetKV adaptations only)\n"
                 << "  --workload-pattern step|ramp|gradual|burst|random|stable\n"
                 << "  --read-ratio R --hotspot-share R --base-latency-us R\n"
                 << "  --bucket-size-mib R --copy-bandwidth-mib-per-ms R\n"
                 << "  --metadata-cost-ms R\n"
                 << "  --stream-json --placement-only --trace-only --trace-id ID\n"
+                << "  --workload-trace path/to/aggregated-trace.csv\n"
+                << "  --counterfactual-labels --counterfactual-horizon N\n"
+                << "  --counterfactual-stateful\n"
+                << "  --counterfactual-prehot-top-k N\n"
+                << "  --counterfactual-prehot-min-current-ratio R\n"
                 << "  --prediction-file path.csv --lstm-min-probability R\n"
                 << "  --lstm-min-predicted-get-ratio R\n"
+                << "  --lstm-hybrid-mode none|candidate|veto|residual|guarded-residual\n"
+                << "  --lstm-min-predicted-utility-ms R\n"
+                << "  --lstm-min-placement-utility-ms R\n"
                 << "  --lstm-inference-cost-ms R\n"
-                << "  --evaluation-start-window N\n"
+                << "  --evaluation-start-window N --evaluation-end-window N\n"
+                << "  --crud-replay --crud-create-count N --crud-delete-count N\n"
                 << "  --rdma-server IPv4 --rdma-port-base N --rdma-staging-bytes N\n"
                 << "  --window-seconds N --window-delay-ms N\n"
                 << "  --output path/to/result.csv\n";
@@ -178,7 +240,6 @@ CommandLine ParseArguments(int argc, char** argv) {
 }
 
 void WriteTrainingTrace(const CommandLine& command,
-                        const std::vector<hotbucket::BattlefieldEntity>& entities,
                         const hotbucket::EntityMemoryCluster& memory_cluster) {
     if (command.observation_window_seconds == 0) {
         throw std::invalid_argument("window_seconds must be positive");
@@ -193,17 +254,15 @@ void WriteTrainingTrace(const CommandLine& command,
         throw std::runtime_error("cannot open trace output file: " + command.output);
     }
     output << std::fixed << std::setprecision(6);
-    output << "trace_id,pattern,seed,window_id,window_seconds,bucket_id,home_node,"
+    output << "trace_id,pattern,seed,node_count,bucket_count,window_id,window_seconds,"
+              "bucket_id,home_node,"
               "bucket_bytes,requests_per_window,node_capacity,hotspot_duration,"
               "severe_get_threshold,configured_read_ratio,configured_hotspot_share,"
               "get_count,put_count,"
               "read_ratio,request_share,home_node_logical_ops,"
-              "home_node_logical_load_ratio,generated_hot_bucket\n";
-
-    std::vector<bool> active_buckets(command.config.bucket_count, false);
-    for (const auto& entity : entities) {
-        active_buckets[entity.entity_id % command.config.bucket_count] = true;
-    }
+              "home_node_logical_load_ratio,get_to_threshold_ratio,put_request_share,"
+              "cluster_request_rate_ratio,bucket_request_to_average_ratio,"
+              "home_node_to_average_load_ratio,generated_hot_bucket\n";
 
     hotbucket::MovingHotspotWorkload workload(command.config);
     for (std::size_t window = 0; window < command.config.window_count; ++window) {
@@ -222,9 +281,6 @@ void WriteTrainingTrace(const CommandLine& command,
         }
 
         for (std::size_t bucket = 0; bucket < command.config.bucket_count; ++bucket) {
-            if (!active_buckets[bucket]) {
-                continue;
-            }
             const auto logical_requests = gets[bucket] + puts[bucket];
             const auto home_node = bucket % command.config.node_count;
             const double read_ratio = logical_requests == 0
@@ -236,8 +292,30 @@ void WriteTrainingTrace(const CommandLine& command,
             const double home_load = static_cast<double>(node_operations[home_node]) /
                                      static_cast<double>(
                                          command.config.node_capacity_per_window);
+            const double average_bucket_requests =
+                static_cast<double>(requests.size()) /
+                static_cast<double>(command.config.bucket_count);
+            const double average_node_operations =
+                static_cast<double>(requests.size()) /
+                static_cast<double>(command.config.node_count);
+            const double get_to_threshold = static_cast<double>(gets[bucket]) /
+                                            static_cast<double>(
+                                                command.severe_get_threshold);
+            const double put_request_share = static_cast<double>(puts[bucket]) /
+                                             static_cast<double>(
+                                                 command.config.requests_per_window);
+            const double bucket_to_average = average_bucket_requests > 0.0
+                                                 ? static_cast<double>(logical_requests) /
+                                                       average_bucket_requests
+                                                 : 0.0;
+            const double node_to_average = average_node_operations > 0.0
+                                               ? static_cast<double>(
+                                                     node_operations[home_node]) /
+                                                     average_node_operations
+                                               : 0.0;
             output << command.trace_id << ',' << command.config.workload_pattern << ','
-                   << command.config.seed << ',' << window << ','
+                   << command.config.seed << ',' << command.config.node_count << ','
+                   << command.config.bucket_count << ',' << window << ','
                    << command.observation_window_seconds << ',' << bucket << ','
                    << home_node << ',' << memory_cluster.PrimaryBytesInBucket(bucket) << ','
                    << command.config.requests_per_window << ','
@@ -247,7 +325,9 @@ void WriteTrainingTrace(const CommandLine& command,
                    << command.config.hotspot_share << ','
                    << gets[bucket] << ',' << puts[bucket] << ',' << read_ratio << ','
                    << request_share << ',' << node_operations[home_node] << ',' << home_load
-                   << ',' << generated_hot_bucket << '\n';
+                   << ',' << get_to_threshold << ',' << put_request_share << ",1.000000,"
+                   << bucket_to_average << ',' << node_to_average << ','
+                   << generated_hot_bucket << '\n';
         }
     }
 
@@ -256,6 +336,264 @@ void WriteTrainingTrace(const CommandLine& command,
               << "windows=" << command.config.window_count << '\n'
               << "entities=" << command.config.entity_count << '\n'
               << "csv=" << output_path.string() << '\n';
+}
+
+void WriteCounterfactualLabels(
+    const CommandLine& command,
+    const hotbucket::EntityMemoryCluster& memory_cluster,
+    const std::vector<std::uint64_t>& entity_ids,
+    const hotbucket::AggregatedTraceWorkload* replay_workload) {
+    const auto horizon = command.counterfactual_horizon_windows;
+    if (horizon == 0 || horizon >= command.config.window_count) {
+        throw std::invalid_argument(
+            "counterfactual_horizon must be positive and shorter than window_count");
+    }
+    if (command.counterfactual_prehot_top_k > command.config.bucket_count) {
+        throw std::invalid_argument(
+            "counterfactual pre-hot top-k exceeds the bucket count");
+    }
+    if (command.counterfactual_prehot_min_current_ratio < 0.0 ||
+        command.counterfactual_prehot_min_current_ratio > 1.0) {
+        throw std::invalid_argument(
+            "counterfactual pre-hot minimum current ratio must be in [0, 1]");
+    }
+
+    std::vector<std::size_t> bucket_bytes(command.config.bucket_count, 0);
+    for (std::size_t bucket = 0; bucket < command.config.bucket_count; ++bucket) {
+        bucket_bytes[bucket] = memory_cluster.PrimaryBytesInBucket(bucket);
+    }
+
+    std::unique_ptr<hotbucket::MovingHotspotWorkload> generated_workload;
+    if (replay_workload == nullptr) {
+        generated_workload = std::make_unique<hotbucket::MovingHotspotWorkload>(
+            command.config, entity_ids);
+    }
+    std::vector<hotbucket::CounterfactualWindow> windows;
+    windows.reserve(command.config.window_count);
+    for (std::size_t window = 0; window < command.config.window_count; ++window) {
+        windows.push_back(hotbucket::CounterfactualWindow{
+            window,
+            replay_workload != nullptr
+                ? replay_workload->HotBucketForWindow(window)
+                : generated_workload->HotBucketForWindow(window),
+            replay_workload != nullptr
+                ? replay_workload->GenerateWindow(window)
+                : generated_workload->GenerateWindow(window),
+        });
+    }
+
+    const std::filesystem::path output_path(command.output);
+    if (output_path.has_parent_path()) {
+        std::filesystem::create_directories(output_path.parent_path());
+    }
+    std::ofstream output(output_path);
+    if (!output) {
+        throw std::runtime_error(
+            "cannot open counterfactual output file: " + command.output);
+    }
+    output << std::fixed << std::setprecision(6);
+    output << "trace_id,pattern,seed,window_id,bucket_id,home_node,best_target_node,"
+              "current_gets,future_mean_gets,future_severe_windows,"
+              "no_copy_completion_ms,best_copy_completion_ms,copy_cost_ms,"
+              "oracle_utility_ms,copy_beneficial\n";
+
+    if (command.counterfactual_stateful) {
+        hotbucket::ClusterSimulator evolving_cluster(command.config);
+        evolving_cluster.SetBucketBytes(bucket_bytes);
+        hotbucket::CostAwareRecentWindowPolicy state_policy(
+            command.severe_get_threshold);
+        std::vector<hotbucket::WindowResult> history;
+        history.reserve(command.config.window_count);
+
+        for (std::size_t target_window = 0;
+             target_window < windows.size();
+             ++target_window) {
+            evolving_cluster.BeginWindow(target_window);
+            if (target_window > 0 && target_window + horizon <= windows.size()) {
+                const auto& current = history.back();
+                std::vector<const hotbucket::BucketWindowMetrics*> candidates;
+                for (const auto& bucket : current.buckets) {
+                    if (evolving_cluster.HasReplica(bucket.bucket_id)) {
+                        continue;
+                    }
+                    const bool candidate_is_eligible =
+                        command.counterfactual_prehot_top_k == 0
+                            ? bucket.get_count >= command.severe_get_threshold
+                            : static_cast<double>(bucket.get_count) >=
+                                  static_cast<double>(command.severe_get_threshold) *
+                                      command.counterfactual_prehot_min_current_ratio;
+                    if (!candidate_is_eligible) {
+                        continue;
+                    }
+                    candidates.push_back(&bucket);
+                }
+                std::sort(
+                    candidates.begin(),
+                    candidates.end(),
+                    [&history](const auto* left, const auto* right) {
+                        const auto trend_score = [&history](const auto* bucket) {
+                            const double current_gets =
+                                static_cast<double>(bucket->get_count);
+                            if (history.size() < 2) {
+                                return current_gets;
+                            }
+                            const double previous_gets = static_cast<double>(
+                                history[history.size() - 2]
+                                    .buckets[bucket->bucket_id]
+                                    .get_count);
+                            return std::max(
+                                current_gets,
+                                std::max(0.0, current_gets * 2.0 - previous_gets));
+                        };
+                        return trend_score(left) > trend_score(right);
+                    });
+                if (command.counterfactual_prehot_top_k > 0 &&
+                    candidates.size() > command.counterfactual_prehot_top_k) {
+                    candidates.resize(command.counterfactual_prehot_top_k);
+                }
+                for (const auto* candidate : candidates) {
+                    std::vector<hotbucket::CounterfactualWindow> future(
+                        windows.begin() + static_cast<std::ptrdiff_t>(target_window),
+                        windows.begin() + static_cast<std::ptrdiff_t>(
+                                              target_window + horizon));
+                    std::size_t future_gets = 0;
+                    std::size_t future_severe_windows = 0;
+                    for (const auto& future_window : future) {
+                        std::size_t window_gets = 0;
+                        for (const auto& request : future_window.requests) {
+                            if (request.operation == hotbucket::Operation::Get &&
+                                request.bucket_id == candidate->bucket_id) {
+                                ++window_gets;
+                            }
+                        }
+                        future_gets += window_gets;
+                        future_severe_windows +=
+                            window_gets >= command.severe_get_threshold ? 1 : 0;
+                    }
+                    const auto result = hotbucket::EvaluateReplicationFromState(
+                        evolving_cluster, candidate->bucket_id, future);
+                    output << command.trace_id << ','
+                           << command.config.workload_pattern << ','
+                           << command.config.seed << ','
+                           << target_window << ','
+                           << candidate->bucket_id << ','
+                           << candidate->home_node << ','
+                           << result.best_target_node << ','
+                           << candidate->get_count << ','
+                           << static_cast<double>(future_gets) /
+                                  static_cast<double>(horizon) << ','
+                           << future_severe_windows << ','
+                           << result.no_copy_completion_ms << ','
+                           << result.best_copy_completion_ms << ','
+                           << result.copy_cost_ms << ','
+                           << result.net_utility_ms << ','
+                           << (result.net_utility_ms > 0.0 ? 1 : 0) << '\n';
+                }
+            }
+
+            const auto decision = state_policy.Decide(
+                target_window, history, evolving_cluster);
+            double copy_cost_ms = 0.0;
+            if (decision.has_value()) {
+                evolving_cluster.ApplyReplication(
+                    *decision, target_window, &copy_cost_ms);
+            }
+            history.push_back(evolving_cluster.ProcessWindow(
+                target_window,
+                windows[target_window].generated_hot_bucket,
+                windows[target_window].requests,
+                copy_cost_ms));
+        }
+        std::cout << "counterfactual_labels=" << command.output << '\n';
+        return;
+    }
+
+    for (std::size_t target_window = 1;
+         target_window + horizon <= windows.size();
+         ++target_window) {
+        std::vector<std::size_t> current_gets(command.config.bucket_count, 0);
+        for (const auto& request : windows[target_window - 1].requests) {
+            if (request.operation == hotbucket::Operation::Get) {
+                ++current_gets[request.bucket_id];
+            }
+        }
+        std::vector<std::size_t> previous_gets(command.config.bucket_count, 0);
+        if (target_window > 1) {
+            for (const auto& request : windows[target_window - 2].requests) {
+                if (request.operation == hotbucket::Operation::Get) {
+                    ++previous_gets[request.bucket_id];
+                }
+            }
+        }
+
+        std::vector<hotbucket::CounterfactualWindow> future(
+            windows.begin() + static_cast<std::ptrdiff_t>(target_window),
+            windows.begin() + static_cast<std::ptrdiff_t>(target_window + horizon));
+        std::vector<std::size_t> candidates;
+        candidates.reserve(command.config.bucket_count);
+        for (std::size_t bucket = 0; bucket < command.config.bucket_count; ++bucket) {
+            const bool candidate_is_eligible =
+                command.counterfactual_prehot_top_k == 0
+                    ? current_gets[bucket] >= command.severe_get_threshold
+                    : static_cast<double>(current_gets[bucket]) >=
+                          static_cast<double>(command.severe_get_threshold) *
+                              command.counterfactual_prehot_min_current_ratio;
+            if (candidate_is_eligible) {
+                candidates.push_back(bucket);
+            }
+        }
+        std::sort(
+            candidates.begin(),
+            candidates.end(),
+            [&current_gets, &previous_gets](std::size_t left, std::size_t right) {
+                const auto trend_score = [&current_gets, &previous_gets](
+                                             std::size_t bucket) {
+                    const double current = static_cast<double>(current_gets[bucket]);
+                    const double previous = static_cast<double>(previous_gets[bucket]);
+                    return std::max(current, std::max(0.0, current * 2.0 - previous));
+                };
+                return trend_score(left) > trend_score(right);
+            });
+        if (command.counterfactual_prehot_top_k > 0 &&
+            candidates.size() > command.counterfactual_prehot_top_k) {
+            candidates.resize(command.counterfactual_prehot_top_k);
+        }
+        for (const auto bucket : candidates) {
+            std::size_t future_gets = 0;
+            std::size_t future_severe_windows = 0;
+            for (const auto& window : future) {
+                std::size_t window_gets = 0;
+                for (const auto& request : window.requests) {
+                    if (request.operation == hotbucket::Operation::Get &&
+                        request.bucket_id == bucket) {
+                        ++window_gets;
+                    }
+                }
+                future_gets += window_gets;
+                future_severe_windows +=
+                    window_gets >= command.severe_get_threshold ? 1 : 0;
+            }
+            const auto result = hotbucket::EvaluateIsolatedReplication(
+                command.config, bucket_bytes, bucket, future);
+            output << command.trace_id << ','
+                   << command.config.workload_pattern << ','
+                   << command.config.seed << ','
+                   << target_window << ','
+                   << bucket << ','
+                   << bucket % command.config.node_count << ','
+                   << result.best_target_node << ','
+                   << current_gets[bucket] << ','
+                   << static_cast<double>(future_gets) /
+                          static_cast<double>(horizon) << ','
+                   << future_severe_windows << ','
+                   << result.no_copy_completion_ms << ','
+                   << result.best_copy_completion_ms << ','
+                   << result.copy_cost_ms << ','
+                   << result.net_utility_ms << ','
+                   << (result.net_utility_ms > 0.0 ? 1 : 0) << '\n';
+        }
+    }
+    std::cout << "counterfactual_labels=" << command.output << '\n';
 }
 
 void WriteHeader(std::ofstream& output) {
@@ -524,8 +862,40 @@ void StreamCompleteJson(const std::string& policy,
 }  // namespace
 
 int main(int argc, char** argv) {
+    const auto program_started = std::chrono::steady_clock::now();
     try {
         auto command = ParseArguments(argc, argv);
+        std::unique_ptr<hotbucket::AggregatedTraceWorkload> replay_workload;
+        if (!command.workload_trace.empty()) {
+            replay_workload = std::make_unique<hotbucket::AggregatedTraceWorkload>(
+                command.workload_trace,
+                command.config.node_count,
+                command.config.bucket_count);
+            const auto& metadata = replay_workload->Metadata();
+            if (command.trace_id != "trace-0" &&
+                command.trace_id != metadata.trace_id) {
+                throw std::invalid_argument(
+                    "trace-id does not match the aggregated workload trace");
+            }
+            command.trace_id = metadata.trace_id;
+            command.config.workload_pattern = metadata.pattern;
+            command.config.node_count = metadata.node_count;
+            command.config.bucket_count = metadata.bucket_count;
+            command.config.window_count = metadata.window_count;
+            command.config.requests_per_window =
+                metadata.maximum_requests_per_window;
+            command.config.entity_count = std::max(
+                command.config.entity_count, metadata.bucket_count);
+            command.severe_get_threshold = metadata.severe_get_threshold;
+            if (metadata.window_seconds > 0) {
+                command.observation_window_seconds = metadata.window_seconds;
+            }
+            const auto entities_per_node =
+                (command.config.entity_count + command.config.node_count - 1) /
+                command.config.node_count;
+            command.node_memory_bytes = std::max(
+                command.node_memory_bytes, entities_per_node * std::size_t{4096});
+        }
         if (!command.initialize_entity_store.empty()) {
             const auto initial_entities =
                 hotbucket::MakeBattlefieldScenario(command.config.entity_count);
@@ -553,8 +923,18 @@ int main(int argc, char** argv) {
         if (command.stream_json) {
             StreamPlacementJson(placement);
         }
+        if (command.counterfactual_labels) {
+            std::vector<std::uint64_t> entity_ids;
+            entity_ids.reserve(entities.size());
+            for (const auto& entity : entities) {
+                entity_ids.push_back(entity.entity_id);
+            }
+            WriteCounterfactualLabels(
+                command, memory_cluster, entity_ids, replay_workload.get());
+            return 0;
+        }
         if (command.trace_only) {
-            WriteTrainingTrace(command, entities, memory_cluster);
+            WriteTrainingTrace(command, memory_cluster);
             return 0;
         }
         if (command.placement_only) {
@@ -566,9 +946,11 @@ int main(int argc, char** argv) {
             return 0;
         }
 
-        if (command.evaluation_start_window >= command.config.window_count) {
+        const auto evaluation_end_window = std::min(
+            command.evaluation_end_window, command.config.window_count);
+        if (command.evaluation_start_window >= evaluation_end_window) {
             throw std::invalid_argument(
-                "evaluation_start_window must be smaller than window_count");
+                "evaluation_start_window must be smaller than evaluation_end_window");
         }
         if (command.lstm_inference_cost_ms < 0.0) {
             throw std::invalid_argument("lstm_inference_cost_ms cannot be negative");
@@ -616,19 +998,68 @@ int main(int argc, char** argv) {
             lstm_predictions = hotbucket::LoadLstmPredictionsCsv(
                 command.prediction_file, command.trace_id);
         }
+        auto policy_threshold = command.severe_get_threshold;
+        if (command.policy == "kvswitch" || command.policy == "netkv-inspired") {
+            const long double scaled = std::ceil(
+                static_cast<long double>(policy_threshold) * command.paper_threshold_scale);
+            if (!std::isfinite(scaled) || scaled < 1 ||
+                scaled > static_cast<long double>(std::numeric_limits<std::size_t>::max())) {
+                throw std::invalid_argument("paper-threshold-scale produces an invalid threshold");
+            }
+            policy_threshold = static_cast<std::size_t>(scaled);
+        }
         auto policy = hotbucket::MakePolicy(
             command.policy,
-            command.severe_get_threshold,
+            policy_threshold,
             std::move(lstm_predictions),
             command.lstm_minimum_probability,
-            command.lstm_minimum_predicted_get_ratio);
+            command.lstm_minimum_predicted_get_ratio,
+            command.lstm_hybrid_mode,
+            command.lstm_minimum_predicted_utility_ms,
+            command.lstm_minimum_placement_utility_ms);
         std::vector<std::uint64_t> entity_ids;
         entity_ids.reserve(entities.size());
         for (const auto& entity : entities) {
             entity_ids.push_back(entity.entity_id);
         }
-        hotbucket::MovingHotspotWorkload workload(
-            command.config, std::move(entity_ids));
+        std::unique_ptr<hotbucket::MovingHotspotWorkload> generated_workload;
+        if (replay_workload == nullptr) {
+            generated_workload = std::make_unique<hotbucket::MovingHotspotWorkload>(
+                command.config, std::move(entity_ids));
+        }
+        if (command.crud_delete_count > command.crud_create_count) {
+            throw std::invalid_argument(
+                "crud-delete-count cannot exceed crud-create-count");
+        }
+        std::unique_ptr<hotbucket::CrudReplayStore> crud_store;
+        hotbucket::CrudReplayMetrics crud_metrics;
+        std::vector<std::uint64_t> created_entity_ids;
+        if (command.crud_replay) {
+            crud_store = std::make_unique<hotbucket::CrudReplayStore>(
+                command.config.node_count, command.config.bucket_count);
+            crud_store->Load(entities);
+            const auto maximum_id = std::max_element(
+                entities.begin(), entities.end(), [](const auto& left, const auto& right) {
+                    return left.entity_id < right.entity_id;
+                })->entity_id;
+            auto created_entities = hotbucket::MakeBattlefieldScenario(
+                command.crud_create_count);
+            created_entity_ids.reserve(created_entities.size());
+            const auto started = std::chrono::steady_clock::now();
+            for (std::size_t index = 0; index < created_entities.size(); ++index) {
+                auto& entity = created_entities[index];
+                entity.entity_id = maximum_id + 1 + index;
+                entity.callsign = "Created-" + std::to_string(entity.entity_id);
+                created_entity_ids.push_back(entity.entity_id);
+                if (crud_store->Create(entity)) {
+                    ++crud_metrics.creates;
+                } else {
+                    ++crud_metrics.failures;
+                }
+            }
+            crud_metrics.operation_ms += std::chrono::duration<double, std::milli>(
+                std::chrono::steady_clock::now() - started).count();
+        }
         hotbucket::ClusterSimulator cluster(command.config);
         std::vector<std::size_t> bucket_bytes(command.config.bucket_count, 0);
         for (std::size_t bucket = 0; bucket < command.config.bucket_count; ++bucket) {
@@ -650,15 +1081,24 @@ int main(int argc, char** argv) {
         WriteHeader(output);
 
         double total_completion_ms = 0.0;
+        double policy_decision_ms = 0.0;
         std::size_t copies = 0;
         double max_load_ratio = 0.0;
 
-        for (std::size_t window = 0; window < command.config.window_count; ++window) {
+        for (std::size_t window = 0; window < evaluation_end_window; ++window) {
             const auto expired_replicas = cluster.BeginWindow(window);
             memory_cluster.ExpireReplicas(window);
+            if (crud_store) {
+                for (const auto& expired : expired_replicas) {
+                    crud_store->RemoveReplica(expired.bucket_id, expired.node_id);
+                }
+            }
             std::optional<hotbucket::ReplicationDecision> decision;
             if (window >= command.evaluation_start_window) {
+                const auto decision_started = std::chrono::steady_clock::now();
                 decision = policy->Decide(window, history, cluster);
+                policy_decision_ms += std::chrono::duration<double, std::milli>(
+                    std::chrono::steady_clock::now() - decision_started).count();
             }
             double copy_cost_ms = 0.0;
             bool copy_applied = false;
@@ -697,6 +1137,13 @@ int main(int argc, char** argv) {
                         throw std::logic_error(
                             "memory copy succeeded but routing replica was rejected");
                     }
+                    if (crud_store) {
+                        const auto crud_copy_started = std::chrono::steady_clock::now();
+                        crud_metrics.copy_bytes += crud_store->ReplicateBucket(
+                            decision->bucket_id, decision->target_node);
+                        crud_metrics.copy_ms += std::chrono::duration<double, std::milli>(
+                            std::chrono::steady_clock::now() - crud_copy_started).count();
+                    }
 #ifdef HOTBUCKET_HAS_RDMA
                     if (!command.rdma_server.empty()) {
                         copy_cost_ms = measured_rdma_cost_ms;
@@ -705,10 +1152,33 @@ int main(int argc, char** argv) {
                 }
             }
 
-            const auto hot_bucket = workload.HotBucketForWindow(window);
-            const auto requests = workload.GenerateWindow(window);
+            const auto hot_bucket = replay_workload != nullptr
+                                        ? replay_workload->HotBucketForWindow(window)
+                                        : generated_workload->HotBucketForWindow(window);
+            const auto requests = replay_workload != nullptr
+                                      ? replay_workload->GenerateWindow(window)
+                                      : generated_workload->GenerateWindow(window);
+            if (crud_store) {
+                const auto crud_started = std::chrono::steady_clock::now();
+                for (const auto& request : requests) {
+                    const bool success = request.operation == hotbucket::Operation::Get
+                                             ? crud_store->Get(request.entity_id)
+                                             : crud_store->Update(request.entity_id);
+                    if (request.operation == hotbucket::Operation::Get) {
+                        ++crud_metrics.gets;
+                    } else {
+                        ++crud_metrics.updates;
+                    }
+                    if (!success) {
+                        ++crud_metrics.failures;
+                    }
+                }
+                crud_metrics.operation_ms += std::chrono::duration<double, std::milli>(
+                    std::chrono::steady_clock::now() - crud_started).count();
+            }
             const double control_overhead_ms =
-                command.policy == "lstm" && window >= command.evaluation_start_window
+                command.policy == "lstm" && window >= command.evaluation_start_window &&
+                        policy->UsedLearnedPredictionLastDecision()
                     ? command.lstm_inference_cost_ms
                     : 0.0;
             auto result = cluster.ProcessWindow(
@@ -748,7 +1218,20 @@ int main(int argc, char** argv) {
         }
 
         const auto evaluated_windows =
-            command.config.window_count - command.evaluation_start_window;
+            evaluation_end_window - command.evaluation_start_window;
+
+        if (crud_store) {
+            const auto started = std::chrono::steady_clock::now();
+            for (std::size_t index = 0; index < command.crud_delete_count; ++index) {
+                if (crud_store->Delete(created_entity_ids[index])) {
+                    ++crud_metrics.deletes;
+                } else {
+                    ++crud_metrics.failures;
+                }
+            }
+            crud_metrics.operation_ms += std::chrono::duration<double, std::milli>(
+                std::chrono::steady_clock::now() - started).count();
+        }
 
         if (command.stream_json) {
             StreamCompleteJson(policy->Name(), evaluated_windows, total_completion_ms,
@@ -758,10 +1241,26 @@ int main(int argc, char** argv) {
                       << "windows=" << evaluated_windows << '\n'
                       << "evaluation_start_window="
                       << command.evaluation_start_window << '\n'
+                      << "evaluation_end_window=" << evaluation_end_window << '\n'
                       << "total_completion_ms=" << std::fixed << std::setprecision(3)
                       << total_completion_ms << '\n'
                       << "max_node_load_ratio=" << max_load_ratio << '\n'
                       << "copies=" << copies << '\n'
+                      << "policy_decision_ms=" << policy_decision_ms << '\n'
+                      << "program_elapsed_ms="
+                      << std::chrono::duration<double, std::milli>(
+                             std::chrono::steady_clock::now() - program_started).count()
+                      << '\n'
+                      << "crud_actual_ms="
+                      << crud_metrics.operation_ms + crud_metrics.copy_ms << '\n'
+                      << "crud_operation_ms=" << crud_metrics.operation_ms << '\n'
+                      << "crud_copy_ms=" << crud_metrics.copy_ms << '\n'
+                      << "crud_creates=" << crud_metrics.creates << '\n'
+                      << "crud_gets=" << crud_metrics.gets << '\n'
+                      << "crud_updates=" << crud_metrics.updates << '\n'
+                      << "crud_deletes=" << crud_metrics.deletes << '\n'
+                      << "crud_copy_bytes=" << crud_metrics.copy_bytes << '\n'
+                      << "crud_failures=" << crud_metrics.failures << '\n'
                       << "csv=" << output_path.string() << '\n';
         }
         return 0;

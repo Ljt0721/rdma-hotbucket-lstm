@@ -1,0 +1,86 @@
+2026-10-17 20:36:21 INFO Hot-bucket LSTM training
+2026-10-17 20:36:21 INFO device=cuda parameters=5186 train=101633 validation=17664 test=105414
+2026-10-17 20:36:21 INFO sequence=6 windows horizon=3 persistence=2/3 current_hot=True features=get_to_threshold_ratio,bucket_request_to_average_ratio,read_ratio,home_node_logical_load_ratio,home_node_to_average_load_ratio,cluster_request_rate_ratio
+2026-10-17 20:36:27 INFO epoch 001/060 | train 0.87703 | val 0.95507 | P 0.294 R 0.943 F1 0.448 | share_MAE 0.1388 hot_share_MAE 0.1520 | 6.22s
+2026-10-17 20:36:27 INFO   saved new best checkpoint (validation loss 0.95507)
+2026-10-17 20:36:32 INFO epoch 002/060 | train 0.76734 | val 0.93464 | P 0.293 R 0.940 F1 0.447 | share_MAE 0.0468 hot_share_MAE 0.0527 | 5.19s
+2026-10-17 20:36:32 INFO   saved new best checkpoint (validation loss 0.93464)
+2026-10-17 20:36:38 INFO epoch 003/060 | train 0.75814 | val 0.93155 | P 0.288 R 0.960 F1 0.443 | share_MAE 0.0255 hot_share_MAE 0.0283 | 5.69s
+2026-10-17 20:36:38 INFO   saved new best checkpoint (validation loss 0.93155)
+2026-10-17 20:36:45 INFO epoch 004/060 | train 0.75487 | val 0.93304 | P 0.288 R 0.955 F1 0.442 | share_MAE 0.0162 hot_share_MAE 0.0190 | 7.32s
+2026-10-17 20:36:52 INFO epoch 005/060 | train 0.75308 | val 0.92568 | P 0.296 R 0.928 F1 0.449 | share_MAE 0.0107 hot_share_MAE 0.0141 | 6.92s
+2026-10-17 20:36:52 INFO   saved new best checkpoint (validation loss 0.92568)
+2026-10-17 20:36:58 INFO epoch 006/060 | train 0.75077 | val 0.92279 | P 0.291 R 0.951 F1 0.446 | share_MAE 0.0112 hot_share_MAE 0.0179 | 5.50s
+2026-10-17 20:36:58 INFO   saved new best checkpoint (validation loss 0.92279)
+2026-10-17 20:37:03 INFO epoch 007/060 | train 0.74952 | val 0.92269 | P 0.305 R 0.893 F1 0.454 | share_MAE 0.0095 hot_share_MAE 0.0167 | 5.23s
+2026-10-17 20:37:03 INFO   saved new best checkpoint (validation loss 0.92269)
+2026-10-17 20:37:10 INFO epoch 008/060 | train 0.74825 | val 0.92416 | P 0.296 R 0.935 F1 0.450 | share_MAE 0.0091 hot_share_MAE 0.0157 | 6.66s
+2026-10-17 20:37:17 INFO epoch 009/060 | train 0.74718 | val 0.92497 | P 0.291 R 0.951 F1 0.445 | share_MAE 0.0095 hot_share_MAE 0.0162 | 7.19s
+2026-10-17 20:37:23 INFO epoch 010/060 | train 0.74615 | val 0.92520 | P 0.294 R 0.939 F1 0.448 | share_MAE 0.0089 hot_share_MAE 0.0146 | 6.08s
+2026-10-17 20:37:29 INFO epoch 011/060 | train 0.74569 | val 0.92289 | P 0.296 R 0.935 F1 0.450 | share_MAE 0.0090 hot_share_MAE 0.0148 | 6.04s
+2026-10-17 20:37:37 INFO epoch 012/060 | train 0.74541 | val 0.92258 | P 0.300 R 0.920 F1 0.453 | share_MAE 0.0095 hot_share_MAE 0.0154 | 7.80s
+2026-10-17 20:37:37 INFO   saved new best checkpoint (validation loss 0.92258)
+2026-10-17 20:37:43 INFO epoch 013/060 | train 0.74430 | val 0.92555 | P 0.312 R 0.863 F1 0.459 | share_MAE 0.0091 hot_share_MAE 0.0148 | 6.70s
+2026-10-17 20:37:49 INFO epoch 014/060 | train 0.74462 | val 0.92679 | P 0.296 R 0.933 F1 0.450 | share_MAE 0.0092 hot_share_MAE 0.0148 | 5.67s
+2026-10-17 20:37:55 INFO epoch 015/060 | train 0.74447 | val 0.92648 | P 0.298 R 0.926 F1 0.451 | share_MAE 0.0091 hot_share_MAE 0.0142 | 5.59s
+2026-10-17 20:38:02 INFO epoch 016/060 | train 0.74351 | val 0.92244 | P 0.291 R 0.951 F1 0.445 | share_MAE 0.0091 hot_share_MAE 0.0142 | 7.34s
+2026-10-17 20:38:02 INFO   saved new best checkpoint (validation loss 0.92244)
+2026-10-17 20:38:10 INFO epoch 017/060 | train 0.74315 | val 0.95333 | P 0.287 R 0.958 F1 0.442 | share_MAE 0.0099 hot_share_MAE 0.0162 | 7.95s
+2026-10-17 20:38:16 INFO epoch 018/060 | train 0.74294 | val 0.94025 | P 0.293 R 0.935 F1 0.446 | share_MAE 0.0094 hot_share_MAE 0.0151 | 5.86s
+2026-10-17 20:38:20 INFO epoch 019/060 | train 0.74303 | val 0.92542 | P 0.302 R 0.909 F1 0.453 | share_MAE 0.0095 hot_share_MAE 0.0157 | 4.21s
+2026-10-17 20:38:24 INFO epoch 020/060 | train 0.74221 | val 0.93240 | P 0.297 R 0.926 F1 0.450 | share_MAE 0.0097 hot_share_MAE 0.0160 | 3.64s
+2026-10-17 20:38:28 INFO epoch 021/060 | train 0.74215 | val 0.92505 | P 0.293 R 0.942 F1 0.447 | share_MAE 0.0093 hot_share_MAE 0.0144 | 4.24s
+2026-10-17 20:38:34 INFO epoch 022/060 | train 0.74191 | val 0.93266 | P 0.292 R 0.934 F1 0.445 | share_MAE 0.0103 hot_share_MAE 0.0163 | 5.60s
+2026-10-17 20:38:39 INFO epoch 023/060 | train 0.74144 | val 0.92532 | P 0.294 R 0.941 F1 0.448 | share_MAE 0.0092 hot_share_MAE 0.0152 | 5.59s
+2026-10-17 20:38:45 INFO epoch 024/060 | train 0.74098 | val 0.92903 | P 0.308 R 0.884 F1 0.457 | share_MAE 0.0106 hot_share_MAE 0.0174 | 6.08s
+2026-10-17 20:38:45 INFO early stopping at epoch 24 after 8 epochs without improvement
+2026-10-17 20:38:51 INFO training complete
+2026-10-17 20:38:51 INFO {
+  "device": "cuda",
+  "epochs_completed": 24,
+  "best_epoch": 16,
+  "best_validation_loss": 0.9224435220593992,
+  "positive_class_weight": 5.51660680770874,
+  "model_parameters": 5186,
+  "validation": {
+    "accuracy": 0.5575747282608695,
+    "precision": 0.29079788712816235,
+    "recall": 0.9509090909090909,
+    "f1": 0.4453906748988717,
+    "get_share_mae": 0.009075320325791836,
+    "hotspot_get_share_mae": 0.014193945564329624,
+    "true_positive": 3138,
+    "false_positive": 7653,
+    "false_negative": 162,
+    "true_negative": 6711,
+    "loss": 0.9224435220593992
+  },
+  "test": {
+    "accuracy": 0.7515605137837479,
+    "precision": 0.2972656497246661,
+    "recall": 0.7021753756447634,
+    "f1": 0.4176987215119511,
+    "get_share_mae": 0.00917874090373516,
+    "hotspot_get_share_mae": 0.012706249952316284,
+    "true_positive": 9393,
+    "false_positive": 22205,
+    "false_negative": 3984,
+    "true_negative": 69832,
+    "loss": 0.7899952992718585
+  },
+  "test_by_pattern": {
+    "twitter-production": {
+      "accuracy": 0.7515605137837479,
+      "precision": 0.2972656497246661,
+      "recall": 0.7021753756447634,
+      "f1": 0.4176987215119511,
+      "get_share_mae": 0.00917874090373516,
+      "hotspot_get_share_mae": 0.012706249952316284,
+      "true_positive": 9393,
+      "false_positive": 22205,
+      "false_negative": 3984,
+      "true_negative": 69832
+    }
+  }
+}
+2026-10-17 20:38:51 INFO checkpoint=models\lstm\twitter-topology-transfer\hotbucket_lstm.pt

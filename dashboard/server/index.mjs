@@ -1,13 +1,17 @@
 import { execFile, execFileSync, spawn } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   appendFileSync,
+  closeSync,
   createReadStream,
   existsSync,
+  fsyncSync,
   mkdirSync,
+  openSync,
   readFileSync,
   renameSync,
   rmSync,
+  writeSync,
   writeFileSync,
 } from "node:fs";
 import { createServer } from "node:http";
@@ -23,6 +27,8 @@ const logPath = path.join(logDirectory, "dashboard-server.jsonl");
 const entityStorePath = process.env.ENTITY_STORE_PATH
   ? path.resolve(projectRoot, process.env.ENTITY_STORE_PATH)
   : path.join(projectRoot, "data", "entity-store", "entities.hbkv");
+const entityStoreWalPath = `${entityStorePath}.wal.jsonl`;
+let entityStoreState = null;
 const entityStoreInitialCount = Math.min(
   100000,
   Math.max(2, Number.parseInt(process.env.ENTITY_STORE_INITIAL_COUNT || "10", 10) || 10),
@@ -35,6 +41,7 @@ const executableNames = process.platform === "win32"
 const executableCandidates = [
   process.env.SIMULATOR_PATH,
   ...executableNames.map((name) => path.join(projectRoot, "build", name)),
+  ...executableNames.map((name) => path.join(projectRoot, "build-ascii", name)),
   ...executableNames.map((name) => path.join(projectRoot, "build-release", name)),
 ].filter(Boolean);
 
@@ -43,11 +50,15 @@ const scpExecutable = process.env.SCP_PATH || "scp";
 const pythonExecutable = process.env.PYTHON_PATH || "python";
 const lstmConfig = {
   checkpointPath: process.env.LSTM_CHECKPOINT_PATH
-    || path.join(projectRoot, "models", "lstm", "conditional-hotspot", "hotbucket_lstm.pt"),
-  minimumProbability: Number(process.env.LSTM_MIN_PROBABILITY || 0.50),
+    || path.join(projectRoot, "models", "lstm", "twitter-topology-transfer", "hotbucket_lstm.pt"),
+  minimumProbability: Number(process.env.LSTM_MIN_PROBABILITY || 0.74),
   minimumPredictedGetRatio: Number(process.env.LSTM_MIN_PREDICTED_GET_RATIO || 0.0),
   inferenceCostMs: Number(process.env.LSTM_INFERENCE_COST_MS || 0.9567),
 };
+
+function shortFileHash(filePath) {
+  return createHash("sha256").update(readFileSync(filePath)).digest("hex").slice(0, 12);
+}
 const rdmaConfig = {
   memoryHost: process.env.RDMA_MEMORY_HOST || "rdma-memory",
   clientHost: process.env.RDMA_CLIENT_HOST || "rdma-client",
@@ -242,6 +253,18 @@ function encodeEntity(entity) {
   return Buffer.concat(fields);
 }
 
+function materializeEntity(entity) {
+  const normalized = normalizeEntity(entity);
+  return {
+    ...normalized,
+    attributes: normalized.attributes.map((attribute) => ({
+      ...attribute,
+      valueBytes: Buffer.byteLength(attribute.value, "utf8"),
+    })),
+    serializedBytes: encodeEntity(normalized).length,
+  };
+}
+
 function readUInt32(buffer, state) {
   if (state.offset + 4 > buffer.length) throw new Error("HBKV record ends inside uint32.");
   const value = buffer.readUInt32LE(state.offset);
@@ -289,7 +312,7 @@ function decodeEntity(payload) {
   return { ...entity, serializedBytes: payload.length };
 }
 
-function readEntityStore() {
+function readEntityStoreSnapshot() {
   ensureEntityStore();
   const encoded = readFileSync(entityStorePath);
   if (encoded.length < 12 || encoded.toString("ascii", 0, 4) !== "HBKV") {
@@ -313,6 +336,55 @@ function readEntityStore() {
   }
   if (state.offset !== encoded.length) throw new Error("HBKV store contains trailing bytes.");
   return entities.sort((left, right) => left.id - right.id);
+}
+
+function loadEntityStoreState() {
+  if (entityStoreState) return entityStoreState;
+  const entities = new Map(readEntityStoreSnapshot().map((entity) => [entity.id, entity]));
+  let replayedWal = false;
+  if (existsSync(entityStoreWalPath)) {
+    const lines = readFileSync(entityStoreWalPath, "utf8").split(/\r?\n/).filter(Boolean);
+    for (const line of lines) {
+      replayedWal = true;
+      const entry = JSON.parse(line);
+      if (entry.op === "upsert") {
+        const entity = materializeEntity(entry.entity);
+        entities.set(entity.id, entity);
+      } else if (entry.op === "delete") {
+        entities.delete(Number(entry.id));
+      } else {
+        throw new Error(`Unknown entity WAL operation: ${entry.op}`);
+      }
+    }
+  }
+  entityStoreState = { entities, sortedIds: null, dirty: replayedWal };
+  return entityStoreState;
+}
+
+function entityIds(state) {
+  if (!state.sortedIds) {
+    state.sortedIds = [...state.entities.keys()].sort((left, right) => left - right);
+  }
+  return state.sortedIds;
+}
+
+function appendEntityWal(entry) {
+  mkdirSync(path.dirname(entityStoreWalPath), { recursive: true });
+  const descriptor = openSync(entityStoreWalPath, "a");
+  try {
+    writeSync(descriptor, `${JSON.stringify(entry)}\n`, null, "utf8");
+    fsyncSync(descriptor);
+  } finally {
+    closeSync(descriptor);
+  }
+}
+
+function compactEntityStore() {
+  const state = loadEntityStoreState();
+  if (!state.dirty) return;
+  writeEntityStore([...state.entities.values()]);
+  rmSync(entityStoreWalPath, { force: true });
+  state.dirty = false;
 }
 
 function writeEntityStore(entities) {
@@ -386,7 +458,8 @@ async function handleEntityApi(request, response, url) {
   const match = url.pathname.match(/^\/api\/kv\/entities(?:\/(\d+))?$/);
   if (!match) return false;
   try {
-    const entities = readEntityStore();
+    const state = loadEntityStoreState();
+    const entities = state.entities;
     const requestedId = match[1] ? Number(match[1]) : null;
     if (match[1] && (!Number.isSafeInteger(requestedId) || requestedId <= 0)) {
       sendJson(response, 400, { error: "EntityID must be a positive safe integer." });
@@ -394,22 +467,24 @@ async function handleEntityApi(request, response, url) {
     }
 
     if (request.method === "GET" && requestedId === null) {
-      const offset = integerParam(url.searchParams, "offset", 0, 0, entities.length);
+      const ids = entityIds(state);
+      const offset = integerParam(url.searchParams, "offset", 0, 0, entities.size);
       const limit = integerParam(url.searchParams, "limit", 50, 1, 500);
       sendJson(response, 200, {
         durable: true,
-        format: "HBKV v1",
+        format: "HBKV v1 + append-only WAL",
         store: path.relative(projectRoot, entityStorePath),
-        count: entities.length,
+        count: entities.size,
         offset,
         limit,
-        hasMore: offset + limit < entities.length,
-        entities: entities.slice(offset, offset + limit).map(publicEntity),
+        hasMore: offset + limit < entities.size,
+        entities: ids.slice(offset, offset + limit)
+          .map((id) => publicEntity(entities.get(id))),
       });
       return true;
     }
     if (request.method === "GET") {
-      const entity = entities.find((candidate) => candidate.id === requestedId);
+      const entity = entities.get(requestedId);
       sendJson(response, entity ? 200 : 404, entity
         ? { durable: true, store: path.relative(projectRoot, entityStorePath), entity: publicEntity(entity) }
         : { error: `EntityID ${requestedId} was not found.` });
@@ -417,45 +492,48 @@ async function handleEntityApi(request, response, url) {
     }
     if (request.method === "POST" && requestedId === null) {
       const entity = normalizeEntity(await readJsonBody(request));
-      if (entities.some((candidate) => candidate.id === entity.id)) {
+      if (entities.has(entity.id)) {
         sendJson(response, 409, { error: `EntityID ${entity.id} already exists.` });
         return true;
       }
-      writeEntityStore([...entities, entity]);
+      appendEntityWal({ op: "upsert", entity });
+      entities.set(entity.id, materializeEntity(entity));
+      state.sortedIds = null;
+      state.dirty = true;
       writeLog("INFO", "kv_entity_created", { entityId: entity.id, entityType: entity.entityType });
-      sendJson(response, 201, { durable: true, entity: publicEntity({
-        ...entity,
-        serializedBytes: encodeEntity(entity).length,
-      }) });
+      sendJson(response, 201, { durable: true, entity: publicEntity(entities.get(entity.id)) });
       return true;
     }
     if (request.method === "PUT" && requestedId !== null) {
       const entity = normalizeEntity(await readJsonBody(request), requestedId);
-      const existingIndex = entities.findIndex((candidate) => candidate.id === requestedId);
-      const updated = [...entities];
-      if (existingIndex >= 0) updated[existingIndex] = entity;
-      else updated.push(entity);
-      writeEntityStore(updated);
-      writeLog("INFO", existingIndex >= 0 ? "kv_entity_updated" : "kv_entity_created", {
+      const existed = entities.has(requestedId);
+      appendEntityWal({ op: "upsert", entity });
+      entities.set(entity.id, materializeEntity(entity));
+      state.sortedIds = null;
+      state.dirty = true;
+      writeLog("INFO", existed ? "kv_entity_updated" : "kv_entity_created", {
         entityId: entity.id,
         entityType: entity.entityType,
       });
-      sendJson(response, existingIndex >= 0 ? 200 : 201, { durable: true, entity: publicEntity({
-        ...entity,
-        serializedBytes: encodeEntity(entity).length,
-      }) });
+      sendJson(response, existed ? 200 : 201, {
+        durable: true,
+        entity: publicEntity(entities.get(entity.id)),
+      });
       return true;
     }
     if (request.method === "DELETE" && requestedId !== null) {
-      if (!entities.some((candidate) => candidate.id === requestedId)) {
+      if (!entities.has(requestedId)) {
         sendJson(response, 404, { error: `EntityID ${requestedId} was not found.` });
         return true;
       }
-      if (entities.length <= 2) {
+      if (entities.size <= 2) {
         sendJson(response, 409, { error: "The simulator requires at least two stored entities." });
         return true;
       }
-      writeEntityStore(entities.filter((candidate) => candidate.id !== requestedId));
+      appendEntityWal({ op: "delete", id: requestedId });
+      entities.delete(requestedId);
+      state.sortedIds = null;
+      state.dirty = true;
       writeLog("INFO", "kv_entity_deleted", { entityId: requestedId });
       sendJson(response, 200, { durable: true, deletedEntityId: requestedId });
       return true;
@@ -545,7 +623,7 @@ function nodeMemoryBytes(nodes, entities) {
 
 function simulationSettings(url) {
   const params = url.searchParams;
-  const allowedPolicies = new Set(["no-action", "reactive", "recent-window", "lstm"]);
+  const allowedPolicies = new Set(["no-action", "reactive", "kvswitch", "recent-window", "lstm"]);
   const requestedPolicy = params.get("policy") || "recent-window";
   return {
     policy: allowedPolicies.has(requestedPolicy) ? requestedPolicy : "recent-window",
@@ -572,7 +650,10 @@ async function prepareLstmPredictions(settings, runId, response) {
   if (!existsSync(lstmConfig.checkpointPath)) {
     throw new Error(`LSTM checkpoint was not found: ${lstmConfig.checkpointPath}`);
   }
+  const checkpointName = path.relative(projectRoot, lstmConfig.checkpointPath);
+  const checkpointHash = shortFileHash(lstmConfig.checkpointPath);
   ensureEntityStore();
+  compactEntityStore();
   if (settings.windows < 7) {
     throw new Error("LSTM runs need at least seven windows: six observations and one target.");
   }
@@ -589,7 +670,7 @@ async function prepareLstmPredictions(settings, runId, response) {
   sendEvent(response, {
     type: "status",
     state: "predicting",
-    message: "Building six-window LSTM input and predicting the next window",
+    message: `Frozen LSTM ${checkpointHash}: building six-window input`,
   });
   await runCommand(executable, [
     "--trace-only",
@@ -624,11 +705,150 @@ async function prepareLstmPredictions(settings, runId, response) {
     runId,
     traceId,
     checkpoint: path.relative(projectRoot, lstmConfig.checkpointPath),
+    checkpointHash,
     predictions: path.relative(projectRoot, predictionPath),
     sequenceLength: 6,
     minimumProbability: lstmConfig.minimumProbability,
   });
-  return { traceId, predictionPath, relativePredictionPath };
+  return {
+    traceId,
+    predictionPath,
+    relativePredictionPath,
+    checkpoint: checkpointName,
+    checkpointHash,
+  };
+}
+
+function parseSummary(output) {
+  return Object.fromEntries(output.split(/\r?\n/).filter(Boolean).map((line) => {
+    const separator = line.indexOf("=");
+    return separator < 0 ? [line, ""] : [line.slice(0, separator), line.slice(separator + 1)];
+  }));
+}
+
+function analyzePolicyCsv(csvPath) {
+  const rows = readFileSync(csvPath, "utf8").trim().split(/\r?\n/);
+  const header = rows.shift().split(",");
+  const windowColumn = header.indexOf("window_id");
+  const loadColumn = header.indexOf("cluster_max_load_ratio");
+  const windows = new Map();
+  for (const row of rows) {
+    const fields = row.split(",");
+    windows.set(Number(fields[windowColumn]), Number(fields[loadColumn]));
+  }
+  const loads = [...windows.values()];
+  const overloaded = loads.filter((load) => load > 1.0).length;
+  return {
+    windowCount: loads.length,
+    overloadWindowRate: loads.length ? overloaded / loads.length : 0,
+    meanMaxLoadRatio: loads.length
+      ? loads.reduce((sum, load) => sum + load, 0) / loads.length
+      : 0,
+  };
+}
+
+async function comparePolicies(response, url) {
+  const executable = simulatorPath();
+  if (!executable) {
+    sendJson(response, 503, { error: "Simulator executable was not found." });
+    return;
+  }
+  const settings = simulationSettings(url);
+  const crudCreates = integerParam(url.searchParams, "crudCreates", 10000, 0, 100000);
+  const crudDeletes = integerParam(
+    url.searchParams, "crudDeletes", 1000, 0, Math.max(0, crudCreates),
+  );
+  const runId = `compare-${randomUUID()}`;
+  const resultDirectory = path.join(projectRoot, "results", "dashboard", "comparisons", runId);
+  mkdirSync(resultDirectory, { recursive: true });
+
+  try {
+    ensureEntityStore();
+    compactEntityStore();
+    const silentResponse = { destroyed: true, writableEnded: true };
+    const lstmPrediction = await prepareLstmPredictions(settings, runId, silentResponse);
+    const policies = ["no-action", "reactive", "kvswitch", "recent-window", "lstm"];
+    const results = [];
+
+    for (const policy of policies) {
+      const outputPath = path.join(resultDirectory, `${policy}.csv`);
+      const args = [
+        "--policy", policy,
+        "--trace-id", lstmPrediction.traceId,
+        "--nodes", String(settings.nodes),
+        "--buckets", String(settings.buckets),
+        "--entities", String(settings.entities),
+        "--entity-store", path.relative(projectRoot, entityStorePath),
+        "--node-memory-bytes", String(nodeMemoryBytes(settings.nodes, settings.entities)),
+        "--windows", String(settings.windows),
+        "--requests", String(settings.requests),
+        "--node-capacity", String(settings.nodeCapacity),
+        "--hotspot-duration", String(settings.hotspotDuration),
+        "--threshold", String(settings.threshold),
+        "--read-ratio", String(settings.readRatio),
+        "--hotspot-share", String(settings.hotspotShare),
+        "--seed", String(settings.seed),
+        "--crud-replay",
+        "--crud-create-count", String(crudCreates),
+        "--crud-delete-count", String(crudDeletes),
+        "--output", path.relative(projectRoot, outputPath),
+      ];
+      if (policy === "lstm") {
+        args.push(
+          "--prediction-file", lstmPrediction.relativePredictionPath,
+          "--lstm-min-probability", String(lstmConfig.minimumProbability),
+          "--lstm-min-predicted-get-ratio", String(lstmConfig.minimumPredictedGetRatio),
+          "--lstm-inference-cost-ms", String(lstmConfig.inferenceCostMs),
+        );
+      }
+      const started = performance.now();
+      const run = await runCommand(executable, args, {
+        cwd: projectRoot,
+        timeout: 120000,
+        maxBuffer: 4 * 1024 * 1024,
+      });
+      const wallMs = performance.now() - started;
+      const summary = parseSummary(run.stdout);
+      results.push({
+        policy,
+        totalCompletionMs: Number(summary.total_completion_ms),
+        wallMs,
+        maxNodeLoadRatio: Number(summary.max_node_load_ratio),
+        copies: Number(summary.copies),
+        crudActualMs: Number(summary.crud_actual_ms),
+        crudOperationMs: Number(summary.crud_operation_ms),
+        crudCopyMs: Number(summary.crud_copy_ms),
+        crudFailures: Number(summary.crud_failures),
+        ...analyzePolicyCsv(outputPath),
+      });
+    }
+
+    writeLog("INFO", "policy_comparison_completed", {
+      runId,
+      seed: settings.seed,
+      policies,
+      windows: settings.windows,
+      requestsPerWindow: settings.requests,
+    });
+    sendJson(response, 200, {
+      runId,
+      trace: {
+        seed: settings.seed,
+        entities: settings.entities,
+        windows: settings.windows,
+        requestsPerWindow: settings.requests,
+        operationMix: `${Math.round(settings.readRatio * 100)}% GET / ${Math.round((1 - settings.readRatio) * 100)}% PUT`,
+        creates: crudCreates,
+        deletes: crudDeletes,
+        fixedAcrossPolicies: true,
+      },
+      results,
+      note: "Actual CRUD time measures the same C++ in-memory CREATE/GET/UPDATE/DELETE replay. Modeled total time and overload rate estimate the distributed service result. Neither value is presented as physical RDMA request latency.",
+    });
+  } catch (error) {
+    writeLog("ERROR", "policy_comparison_failed", { runId, message: error.message });
+    sendJson(response, 500, { error: error.message });
+  }
 }
 
 function getPlacement(response, url) {
@@ -640,6 +860,7 @@ function getPlacement(response, url) {
   }
   try {
     ensureEntityStore();
+    compactEntityStore();
   } catch (error) {
     sendJson(response, 503, { error: error.message });
     return;
@@ -830,6 +1051,7 @@ async function startRdmaSimulation(request, response, url) {
     }
 
     ensureEntityStore();
+    compactEntityStore();
     remoteEntityStorePath = `/tmp/hotbucket-dashboard-${runId}-entities.hbkv`;
     sendEvent(response, {
       type: "rdma-status",
@@ -935,6 +1157,8 @@ async function startRdmaSimulation(request, response, url) {
             traceId,
             minimumProbability: lstmConfig.minimumProbability,
             sequenceLength: 6,
+            checkpoint: lstmPrediction.checkpoint,
+            checkpointHash: lstmPrediction.checkpointHash,
           }
         : null,
       output: `${rdmaConfig.clientHost}:${remoteOutput}`,
@@ -955,6 +1179,8 @@ async function startRdmaSimulation(request, response, url) {
             traceId,
             minimumProbability: lstmConfig.minimumProbability,
             sequenceLength: 6,
+            checkpoint: lstmPrediction.checkpoint,
+            checkpointHash: lstmPrediction.checkpointHash,
           }
         : null,
       logEndpoint: `/api/logs?runId=${encodeURIComponent(runId)}`,
@@ -1059,6 +1285,7 @@ async function startSimulation(request, response, url) {
   }
   try {
     ensureEntityStore();
+    compactEntityStore();
   } catch (error) {
     writeLog("ERROR", "entity_store_unavailable", { runId, message: error.message });
     sendEvent(response, { type: "error", runId, message: error.message });
@@ -1158,6 +1385,8 @@ async function startSimulation(request, response, url) {
           traceId: lstmPrediction.traceId,
           minimumProbability: lstmConfig.minimumProbability,
           sequenceLength: 6,
+          checkpoint: lstmPrediction.checkpoint,
+          checkpointHash: lstmPrediction.checkpointHash,
         }
       : null,
     output: relativeOutputPath,
@@ -1177,6 +1406,8 @@ async function startSimulation(request, response, url) {
           traceId: lstmPrediction.traceId,
           minimumProbability: lstmConfig.minimumProbability,
           sequenceLength: 6,
+          checkpoint: lstmPrediction.checkpoint,
+          checkpointHash: lstmPrediction.checkpointHash,
         }
       : null,
     output: relativeOutputPath,
@@ -1343,6 +1574,10 @@ const server = createServer((request, response) => {
   }
   if (request.method === "GET" && url.pathname === "/api/placement") {
     getPlacement(response, url);
+    return;
+  }
+  if (request.method === "GET" && url.pathname === "/api/compare") {
+    void comparePolicies(response, url);
     return;
   }
   if (request.method === "GET" && url.pathname === "/api/simulate") {

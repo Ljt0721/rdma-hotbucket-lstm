@@ -306,6 +306,44 @@ double ClusterSimulator::EstimateReplicationBenefitMs(
         estimate_completion(false) - estimate_completion(true));
 }
 
+std::optional<ReplicationTargetEstimate> ClusterSimulator::BestReplicationTarget(
+    std::size_t bucket_id,
+    double predicted_gets,
+    double hotspot_probability,
+    std::size_t useful_horizon_windows,
+    const std::vector<BucketWindowMetrics>& previous_buckets) const {
+    if (bucket_id >= config_.bucket_count) {
+        throw std::out_of_range("bucket_id is outside the configured cluster");
+    }
+    if (hotspot_probability < 0.0 || hotspot_probability > 1.0) {
+        throw std::invalid_argument("hotspot probability must be between 0 and 1");
+    }
+
+    const auto home = HomeNode(bucket_id);
+    const double expected_cost_ms = EstimateCopyCostMs(bucket_id);
+    std::optional<ReplicationTargetEstimate> selected;
+    for (std::size_t node = 0; node < config_.node_count; ++node) {
+        if (node == home || HasReplicaOn(bucket_id, node)) {
+            continue;
+        }
+        const double gross_benefit_ms = EstimateReplicationBenefitMs(
+            bucket_id, predicted_gets, node, previous_buckets);
+        const double adjusted_benefit_ms =
+            hotspot_probability * gross_benefit_ms *
+            static_cast<double>(std::max<std::size_t>(1, useful_horizon_windows));
+        const double utility_ms = adjusted_benefit_ms - expected_cost_ms;
+        if (!selected.has_value() || utility_ms > selected->net_utility_ms) {
+            selected = ReplicationTargetEstimate{
+                node,
+                adjusted_benefit_ms,
+                expected_cost_ms,
+                utility_ms,
+            };
+        }
+    }
+    return selected;
+}
+
 void ClusterSimulator::SetBucketBytes(std::vector<std::size_t> bucket_bytes) {
     if (bucket_bytes.size() != config_.bucket_count) {
         throw std::invalid_argument("bucket byte vector has the wrong size");
