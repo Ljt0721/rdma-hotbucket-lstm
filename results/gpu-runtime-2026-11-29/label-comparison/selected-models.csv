@@ -1,0 +1,7 @@
+cohort,kind,model,selection_score
+window-start-control,lstm,lstm-seed43,0.7063337564468384
+window-start-control,gru,gru-seed43,0.6993552446365356
+window-start-control,mlp,mlp-seed42,0.697434663772583
+request-order-corrected,lstm,lstm-seed43,0.7174991369247437
+request-order-corrected,gru,gru-seed43,0.7096352577209473
+request-order-corrected,mlp,mlp-seed44,0.7169572114944458

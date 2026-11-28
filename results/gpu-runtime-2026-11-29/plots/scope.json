@@ -1,0 +1,4 @@
+{
+  "timing": "Both rounds retained. Verified round has startup snapshots and usable profiler traces. First round trace export failed on a Unicode path, but its timing tables exist. No cherry-picked repeated timings.",
+  "quality": "Common ordered-label truth, development splits. Across-seed variation is not uncertainty across independent workloads. Not measured distributed completion time."
+}

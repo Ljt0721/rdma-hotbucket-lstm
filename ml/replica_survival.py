@@ -1,7 +1,7 @@
 """Development-only forecast of reads a snapshot can serve before invalidation.
 
-Bucket-window counts do not reveal intra-window order. Labels conservatively put
-mutations before reads in each future window; they are not measured RDMA utility.
+Labels can use conservative window-start mutations or the released request order.
+Neither is a measurement of physical RDMA utility or production cache hits.
 """
 from __future__ import annotations
 
@@ -22,12 +22,19 @@ FEATURES = ["relative_get", "relative_put", "write_present", "read_ratio", "quie
 COST_READ_EQUIVALENTS = (1, 4, 16, 64, 256)
 
 
-def usable_reads(future):
+def usable_reads(future, prefix_gets=None):
     """future is [cases, GET/PUT, horizon]; first mutation invalidates the snapshot."""
     if future.ndim != 3 or future.shape[1] != 2 or not np.isfinite(future).all() or (future < 0).any():
         raise ValueError("invalid future count grid")
     survives = np.cumprod(future[:, 1, :] == 0, axis=1)
-    return (future[:, 0, :] * survives).sum(axis=1)
+    if prefix_gets is None:
+        return (future[:, 0, :] * survives).sum(axis=1)
+    if (prefix_gets.shape != future[:, 0].shape or not np.isfinite(prefix_gets).all()
+            or (prefix_gets < 0).any() or (prefix_gets > future[:, 0]).any()
+            or not np.array_equal(prefix_gets[future[:, 1] == 0], future[:, 0][future[:, 1] == 0])):
+        raise ValueError("invalid read prefix grid")
+    alive_before = np.concatenate((np.ones((len(future), 1)), survives[:, :-1]), axis=1)
+    return (prefix_gets * alive_before).sum(axis=1)
 
 
 def features(history):
@@ -71,13 +78,25 @@ def synthetic_count_series(seed, count, windows=96):
 
 def prepare(args):
     import pandas as pd
+    from ml.ordered_trace_labels import read_prefix_grids, verify_rehashed_counts
     out = args.output_dir.resolve()
+    if args.bucket_count is not None and args.bucket_count <= 0:
+        raise ValueError("bucket count must be positive")
+    if args.bucket_count and args.label_mode != "request-order":
+        raise ValueError("rehashing requires original request-order labels")
+    if args.candidate_threshold is not None and args.candidate_threshold <= 0:
+        raise ValueError("candidate threshold must be positive")
     out.mkdir(parents=True, exist_ok=False)
     shutil.copyfile(__file__, out / "preparation-source.py")
+    shutil.copyfile(Path(__file__).with_name("ordered_trace_labels.py"), out / "label-source.py")
     parts = {s: {k: [] for k in ("history", "future", "trace", "bucket", "origin")}
              for s in ("train", "validation")}
     sources = {}
-    for entry in json.loads(args.manifest.read_text()):
+    prefixes_by_split = {s: [] for s in parts}
+    entries = json.loads(args.manifest.read_text())
+    order_entries = [{**entry, "bucket_count": args.bucket_count or entry["bucket_count"]} for entry in entries]
+    ordered = read_prefix_grids(order_entries, args.preparation_workers) if args.label_mode == "request-order" else {}
+    for entry in entries:
         trace = entry["trace_id"]
         path = args.manifest.parent / (trace + ".csv")
         b, t = int(entry["bucket_count"]), int(entry["window_count"])
@@ -91,10 +110,17 @@ def prepare(args):
             raise ValueError("noncontiguous bucket identities")
         data = frame[["get_count", "put_count"]].to_numpy(dtype=np.float32).reshape(b, t, 2).transpose(0, 2, 1)
         if not np.isfinite(data).all() or (data < 0).any(): raise ValueError("invalid source counts")
+        prefix, order_metadata = None, None
+        if args.label_mode == "request-order":
+            counts, prefix, order_metadata = ordered[trace]
+            verify_rehashed_counts(counts, data)
+            data = counts.astype(np.float32)
+            b = len(data)
         train_end, validation_end = int(.70 * t), int(.85 * t)
         active = data[:, 0, :train_end]
         active = active[active > 0]
-        threshold = max(1., float(np.quantile(active, .95))) if len(active) else 1.
+        threshold = (args.candidate_threshold if args.candidate_threshold is not None else
+                     max(1., float(np.quantile(active, .95))) if len(active) else 1.)
         used = {}
         for split, start, stop, cap in (("train", 0, train_end, args.train_cap),
                                        ("validation", train_end, validation_end, args.validation_cap)):
@@ -106,10 +132,12 @@ def prepare(args):
                 p = parts[split]
                 p["history"].append(data[bucket, :, origin - args.context:origin])
                 p["future"].append(data[bucket, :, origin:origin + args.horizon])
+                if prefix is not None:
+                    prefixes_by_split[split].append(prefix[bucket, origin:origin + args.horizon])
                 p["trace"].append(trace); p["bucket"].append(bucket); p["origin"].append(origin)
             used[split] = len(candidates)
         sources[trace] = dict(sha256=digest(path), threshold=threshold, train_end=train_end,
-                              validation_end=validation_end, **used)
+                              validation_end=validation_end, bucket_count=b, request_order=order_metadata, **used)
         print(f"{trace}: {used}", flush=True)
     for split, count, seed_offset in (("train", args.synthetic_train_series, 0),
                                        ("validation", args.synthetic_validation_series, 100000)):
@@ -120,6 +148,10 @@ def prepare(args):
             p = parts[split]
             p["history"].append(synthetic[bucket, :, origin - args.context:origin])
             p["future"].append(synthetic[bucket, :, origin:origin + args.horizon])
+            if args.label_mode == "request-order":
+                # Synthetic counts have no event order: retain their declared writes-first assumption.
+                f = synthetic[bucket, :, origin:origin + args.horizon]
+                prefixes_by_split[split].append(np.where(f[1] == 0, f[0], 0))
             p["trace"].append(f"synthetic-{split}-{bucket:04d}")
             p["bucket"].append(bucket); p["origin"].append(origin)
         print(f"synthetic {split}: {len(candidates)} candidates from {count} independent series", flush=True)
@@ -129,13 +161,21 @@ def prepare(args):
     for split in ("train", "validation"):
         h, f = arrays[split + "_history"], arrays[split + "_future"]
         arrays[split + "_x"], arrays[split + "_scale"] = features(h)
-        arrays[split + "_usable"] = usable_reads(f)
+        arrays[split + "_conservative_usable"] = usable_reads(f)
+        if args.label_mode == "request-order":
+            arrays[split + "_prefix_gets"] = np.asarray(prefixes_by_split[split], dtype=np.float32)
+        arrays[split + "_usable"] = usable_reads(f, arrays.get(split + "_prefix_gets"))
     np.savez_compressed(out / "cases.npz", **arrays)
     write_json(out / "metadata.json", {"context": args.context, "horizon": args.horizon,
         "features": FEATURES, "seed": args.seed, "sources": sources, "data_sha256": digest(out / "cases.npz"),
         "synthetic": {"train_series": args.synthetic_train_series, "validation_series": args.synthetic_validation_series,
             "seed": args.synthetic_seed, "generator": "separate two-state Markov GET/PUT regimes; trace IDs explicitly tagged synthetic"},
-        "label": "Future GETs strictly before the first future window with any PUT; mutations assumed first.",
+        "label_mode": args.label_mode,
+        "label_source_sha256": digest(out / "label-source.py"),
+        "preparation_workers": args.preparation_workers,
+        "bucket_override": args.bucket_count, "candidate_threshold_override": args.candidate_threshold,
+        "label": "Future offered GETs before first observed mutation in stable (timestamp, original row) order; synthetic series remain writes-first."
+            if args.label_mode == "request-order" else "Future GETs strictly before the first future window with any PUT; mutations assumed first.",
         "scope": "Already inspected Twitter-derived development corpus. Last 15% not used here, not claimed historically unseen. Counts are not physical overload or exact mutation order."})
 
 
@@ -197,14 +237,14 @@ def make_network(kind, context, hidden=32):
 def train(args):
     import joblib
     import torch
-    from torch import nn
-    from torch.utils.data import DataLoader, TensorDataset
+    from ml.training_runtime import GpuMonitor, epoch_order, select_device, synchronize, train_epoch
     from lightgbm import LGBMRegressor
-    torch.set_num_threads(1)
+    torch.set_num_threads(args.cpu_threads)
     random.seed(42); np.random.seed(42)
     out = args.output_dir.resolve()
     out.mkdir(parents=True, exist_ok=False)
     shutil.copyfile(__file__, out / "training-source.py")
+    shutil.copyfile(Path(__file__).with_name("training_runtime.py"), out / "runtime-source.py")
     meta = json.loads((args.dataset / "metadata.json").read_text())
     if digest(args.dataset / "cases.npz") != meta["data_sha256"]: raise ValueError("dataset changed")
     data = np.load(args.dataset / "cases.npz", allow_pickle=False)
@@ -217,56 +257,65 @@ def train(args):
     synthetic_mask = np.char.startswith(data["validation_trace"], "synthetic-")
     forecasts = baseline_predictions(data["validation_history"], meta["horizon"])
     histories, parameters, times = {}, {}, {}
-    for kind in ("lstm", "gru", "mlp"):
+    runtime_details = {}
+    if args.epochs <= 0 or args.batch_size <= 0 or args.cpu_threads <= 0:
+        raise ValueError("epochs, batch size and CPU threads must be positive")
+    cpu_x, cpu_y = torch.from_numpy(x), torch.from_numpy(target.astype(np.float32))
+    device_cache, staging_ms = {}, {}
+    balanced = synthetic_mask.any() and (~synthetic_mask).any()
+    if torch.cuda.is_available(): torch.cuda.reset_peak_memory_stats()
+    for kind in args.kinds:
+        device = select_device(args.device, kind, torch.cuda.is_available())
+        use_fused = device == "cuda" and (args.fused_optimizer or args.device == "auto")
+        if device not in device_cache:
+            stage_started = time.perf_counter()
+            tx, ty = (cpu_x.to(device), cpu_y.to(device)) if args.runtime == "resident" else (cpu_x, cpu_y)
+            vx = torch.from_numpy(v).to(device)
+            vy = torch.from_numpy(valid_target.astype(np.float32)).to(device)
+            device_cache[device] = tx, ty, vx, vy, torch.as_tensor(synthetic_mask, device=device)
+            synchronize(device)
+            staging_ms[device] = (time.perf_counter() - stage_started) * 1000
+        train_x, train_y, val_x, val_y, mask = device_cache[device]
         for seed in args.seeds:
             torch.manual_seed(seed)
-            if args.device == "cuda": torch.cuda.manual_seed_all(seed)
-            model = make_network(kind, meta["context"]).to(args.device)
-            optimizer = torch.optim.AdamW(model.parameters(), lr=.003, weight_decay=.0001)
-            generator = torch.Generator().manual_seed(seed)
-            loader = DataLoader(TensorDataset(torch.from_numpy(x), torch.from_numpy(target.astype(np.float32))),
-                                batch_size=256, shuffle=True, generator=generator)
-            val_x = torch.from_numpy(v).to(args.device)
-            val_y = torch.from_numpy(valid_target.astype(np.float32)).to(args.device)
+            if device == "cuda": torch.cuda.manual_seed_all(seed)
+            model = make_network(kind, meta["context"]).to(device)
+            optimizer = torch.optim.AdamW(model.parameters(), lr=.003, weight_decay=.0001,
+                                          fused=use_fused)
             best, state, history, stale = float("inf"), None, [], 0
             name = f"{kind}-seed{seed}"
+            synchronize(device)
             started = time.perf_counter()
-            for epoch in range(args.epochs):
-                model.train()
-                losses = []
-                for batch_x, batch_y in loader:
-                    batch_x, batch_y = batch_x.to(args.device), batch_y.to(args.device)
-                    optimizer.zero_grad(set_to_none=True)
-                    pred = model(batch_x)
-                    if args.loss == "ratio-mse":
-                        loss = nn.functional.mse_loss(pred, batch_y)
-                    else:
-                        loss = (nn.functional.smooth_l1_loss(pred, batch_y, reduction="none") *
-                                torch.where(pred > batch_y, 2., 1.)).mean()
-                    loss.backward(); nn.utils.clip_grad_norm_(model.parameters(), 1.)
-                    optimizer.step(); losses.append(loss.item())
-                model.eval()
+            monitor = GpuMonitor(out / (name + "-gpu.csv"), device == "cuda")
+            with monitor:
+                for epoch in range(args.epochs):
+                    training_loss = train_epoch(model, optimizer, train_x, train_y,
+                        epoch_order(len(x), seed, epoch), args.batch_size, args.loss, args.runtime)
+                    model.eval()
+                    with torch.inference_mode():
+                        error = model(val_x) - val_y
+                        errors = error.square() if args.loss == "ratio-mse" else error.abs()
+                        if balanced:
+                            validation = float(.5 * (errors[mask].mean() + errors[~mask].mean()).item())
+                        else: validation = float(errors.mean().item())
+                    history.append(dict(epoch=epoch + 1, training_loss=training_loss, validation_score=validation))
+                    if validation < best - 1e-5:
+                        best, stale, state = validation, 0, copy.deepcopy(model.state_dict())
+                    else: stale += 1
+                    if epoch % 10 == 0: print(f"{name} epoch={epoch+1} train={training_loss:.5f} val={validation:.5f}", flush=True)
+                    if stale >= 12: break
+                model.load_state_dict(state); model.eval()
                 with torch.inference_mode():
-                    error = model(val_x) - val_y
-                    errors = error.square() if args.loss == "ratio-mse" else error.abs()
-                    if synthetic_mask.any() and (~synthetic_mask).any():
-                        mask = torch.as_tensor(synthetic_mask, device=args.device)
-                        validation = float(.5 * (errors[mask].mean() + errors[~mask].mean()).item())
-                    else: validation = float(errors.mean().item())
-                history.append(dict(epoch=epoch + 1, training_loss=float(np.mean(losses)), validation_score=validation))
-                if validation < best - 1e-5:
-                    best, stale, state = validation, 0, copy.deepcopy(model.state_dict())
-                else: stale += 1
-                if epoch % 10 == 0: print(f"{name} epoch={epoch+1} train={np.mean(losses):.5f} val={validation:.5f}", flush=True)
-                if stale >= 12: break
-            model.load_state_dict(state); model.eval()
-            with torch.inference_mode():
-                output = model(val_x)
-                prediction = (output if args.loss == "ratio-mse" else torch.expm1(output)).cpu().numpy() * data["validation_scale"]
+                    output = model(val_x)
+                    prediction = (output if args.loss == "ratio-mse" else torch.expm1(output)).cpu().numpy() * data["validation_scale"]
+                times[name] = (time.perf_counter() - started) * 1000
             forecasts[name] = prediction
             histories[name] = history
             parameters[name] = sum(p.numel() for p in model.parameters())
-            times[name] = (time.perf_counter() - started) * 1000
+            runtime_details[name] = {"epochs": len(history), "fit_ms": times[name],
+                "effective_device": device, "effective_fused_optimizer": use_fused,
+                "samples_per_second": len(x) * len(history) / (times[name] / 1000),
+                "gpu": monitor.summary()}
             torch.save({"state": {k: t.cpu() for k, t in state.items()}, "kind": kind,
                 "context": meta["context"], "horizon": meta["horizon"], "features": FEATURES,
                 "loss": args.loss, "dataset_sha256": meta["data_sha256"]}, out / (name + ".pt"))
@@ -299,8 +348,13 @@ def train(args):
         "selection": "minimum validation ratio-MSE" if args.loss == "ratio-mse" else "minimum validation log-MAE",
         "domain_balance": "Validation selection averages real and synthetic domain losses equally when both exist; per-domain metrics retained.",
         "scope": "Development comparison. Decision scores use read-equivalent cost proxies, not measured time or full routing.",
-        "mutation_order": "Conservative window-start writes. Exact production operation order not available in counts.",
-        "torch": torch.__version__, "cuda": torch.cuda.get_device_name() if args.device == "cuda" else None})
+        "mutation_order": meta["label"], "label_mode": meta.get("label_mode", "window-start"),
+        "runtime": args.runtime, "batch_size": args.batch_size, "cpu_threads": args.cpu_threads,
+        "fused_optimizer": args.fused_optimizer, "staging_ms": staging_ms,
+        "shuffle": "CPU randperm with seed + 1000003 * epoch, identical across runtimes; differs from historical DataLoader RNG consumption.",
+        "runtime_source_sha256": digest(out / "runtime-source.py"), "runtime_details": runtime_details,
+        "torch_peak_allocated_mib": torch.cuda.max_memory_allocated() / 2**20 if torch.cuda.is_available() else None,
+        "torch": torch.__version__, "cuda": torch.cuda.get_device_name() if torch.cuda.is_available() else None})
     print(json.dumps(metrics, indent=2), flush=True)
 
 
@@ -318,13 +372,22 @@ def main():
     p.add_argument("--synthetic-train-series", type=int, default=0)
     p.add_argument("--synthetic-validation-series", type=int, default=0)
     p.add_argument("--synthetic-seed", type=int, default=2026120100)
+    p.add_argument("--label-mode", choices=("window-start", "request-order"), default="window-start")
+    p.add_argument("--preparation-workers", type=int, default=1)
+    p.add_argument("--bucket-count", type=int)
+    p.add_argument("--candidate-threshold", type=float)
     t = sub.add_parser("train")
     t.add_argument("--dataset", type=Path, required=True)
     t.add_argument("--output-dir", type=Path, required=True)
-    t.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+    t.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     t.add_argument("--epochs", type=int, default=80)
     t.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44])
     t.add_argument("--loss", choices=("log-asymmetric", "ratio-mse"), default="log-asymmetric")
+    t.add_argument("--runtime", choices=("resident", "streamed"), default="resident")
+    t.add_argument("--batch-size", type=int, default=256)
+    t.add_argument("--cpu-threads", type=int, default=1)
+    t.add_argument("--kinds", choices=("lstm", "gru", "mlp"), nargs="+", default=["lstm", "gru", "mlp"])
+    t.add_argument("--fused-optimizer", action="store_true")
     args = parser.parse_args()
     (prepare if args.action == "prepare" else train)(args)
 

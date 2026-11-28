@@ -618,6 +618,13 @@ third_party/         External research artifacts as Git submodules
 
 ## Next implementation milestones
 
+The November 29 training update adds device-resident batches, optional fused AdamW,
+hardware telemetry and request-order labels. `python -m ml.replica_survival train
+--device auto ...` uses the GPU for the small recurrent models and CPU for the MLP.
+See [hardware measurements and data audit](docs/training-runtime-and-data-audit-2026-11-29.md)
+for commands, repeated timings, negative model results and the new fixed-threshold
+dataset. This does not replace the dashboard model or establish a remote-KV speedup.
+
 1. Stabilize repeated no-action and Recent-window timing before interpreting small improvements.
 2. Validate model output scaling and account for future writes and replica invalidation cost.
 3. Connect a small frozen predictor set to an online remote-KV experiment with identical requests.

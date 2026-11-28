@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "source_sha256": "9132e190740b8ff10b119e1a542376c51dc51d760dd756261b48820ac629cdf8",
+  "sources": {
+    "window-start-control": {
+      "settings": "248e4ba15b965170bdaecee5a1c2558cd7ac8c81e2afb0c0580e8c54f2099005",
+      "predictions": "d4c5de90c383e8e121d76adad90acb4963478a69db66493933423c91c8eea5b7"
+    },
+    "request-order-corrected": {
+      "settings": "4e45145a280f635c934a1c1729864b0e890034f392def0fe60d6a79b019841d9",
+      "predictions": "9b56a76dd238fa1628dd7121b42a91f90cee7b16e667a79e5529f75cd58d8910"
+    }
+  },
+  "original_rows": 16080000,
+  "out_of_order_pairs": 1001,
+  "public_cases": 3472,
+  "public_changed_labels": 967,
+  "old_public_useful_reads": 4987.0,
+  "ordered_public_useful_reads": 8949.0,
+  "scope": "Identical observed inputs/cases/splits/synthetic counts; labels and validation selection targets differ. All reported scores share ordered truth. Development data, no untouched-test or measured KV speedup claim. Utility assumes half of useful offered reads can be served by a replica; not physical time."
+}

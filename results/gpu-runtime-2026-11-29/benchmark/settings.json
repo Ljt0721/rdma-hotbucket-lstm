@@ -1,0 +1,22 @@
+{
+  "status": "complete",
+  "dataset_sha256": "c0f8c119e1724a4ed97575e8958b25a61d15c459dcb48597beb7e4d21c1f17a3",
+  "source_sha256": "310f2234caac642f1bbd3249f1c60025cfc37539bbaab1790f7cd5930c03af4b",
+  "runtime_sha256": "64d0350c2f963c250f759d93e1d9cbe17680b80fd9e5090b11cb02e144112fb3",
+  "torch": "2.5.1+cu121",
+  "cuda": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "epochs": 12,
+  "repeat": 3,
+  "batch_size": 256,
+  "gpu": {
+    "samples": 187,
+    "interval_ms": 500,
+    "error": null,
+    "mean_utilization_pct": 52.657754010695186,
+    "max_utilization_pct": 78.0,
+    "peak_whole_device_memory_mib": 4483.0,
+    "mean_power_w": 13.395240641711219,
+    "scope": "Whole GPU, including desktop and other apps; not training-only utilization or kernel time."
+  },
+  "scope": "Same initial weights, CPU permutations, optimizer update count and loss. Fixed epochs, no early stopping. CPU/GPU rounding may differ. Warmup excluded, measured loop CUDA-synchronized. Streamed reference retains per-batch copies/item but not historical DataLoader collation overhead. Not an end-to-end KV benchmark."
+}

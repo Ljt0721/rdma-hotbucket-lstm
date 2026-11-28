@@ -1,0 +1,30 @@
+{
+  "status": "passed_numeric_checks",
+  "cases": 4479,
+  "models_checked": [
+    "never-copy",
+    "last-value",
+    "recent-window",
+    "ewma",
+    "write-aware-recent",
+    "write-aware-ewma",
+    "lstm-seed42",
+    "lstm-seed43",
+    "lstm-seed44",
+    "gru-seed42",
+    "gru-seed43",
+    "gru-seed44",
+    "mlp-seed42",
+    "mlp-seed43",
+    "mlp-seed44",
+    "lightgbm"
+  ],
+  "provenance": {
+    "snapshot_available": true,
+    "recorded_source_sha256": "2a8aef8333d6f048f16355852f5929004e443e66acce8e53825bb15ac8f25824",
+    "startup_snapshot_sha256": "2a8aef8333d6f048f16355852f5929004e443e66acce8e53825bb15ac8f25824",
+    "recorded_hash_matches_startup": true,
+    "runtime_snapshot_hash_matches": true
+  },
+  "scope": "Saved metric recomputation and checkpoint prediction checks, not a fresh generalization experiment."
+}

@@ -1,0 +1,84 @@
+{
+  "status": "complete",
+  "device": "auto",
+  "seeds": [
+    42
+  ],
+  "epochs_max": 2,
+  "patience": 12,
+  "dataset_sha256": "187db1fdb5689c3bc922b49c7149a421503c76f4d415a4d253fc27b77568b645",
+  "source_sha256": "160d2d36d8c85cb2d4e92e596ff5b16ab5cee70a8032e2bdd7424ef72678d60d",
+  "end_of_run_source_sha256": "160d2d36d8c85cb2d4e92e596ff5b16ab5cee70a8032e2bdd7424ef72678d60d",
+  "loss": "ratio-mse",
+  "selection": "minimum validation ratio-MSE",
+  "domain_balance": "Validation selection averages real and synthetic domain losses equally when both exist; per-domain metrics retained.",
+  "scope": "Development comparison. Decision scores use read-equivalent cost proxies, not measured time or full routing.",
+  "mutation_order": "Future offered GETs before first observed mutation in file order; synthetic series remain writes-first.",
+  "label_mode": "request-order",
+  "runtime": "resident",
+  "batch_size": 256,
+  "cpu_threads": 1,
+  "fused_optimizer": false,
+  "staging_ms": {
+    "cuda": 115.15830000000005,
+    "cpu": 0.1346999999984888
+  },
+  "shuffle": "CPU randperm with seed + 1000003 * epoch, identical across runtimes; differs from historical DataLoader RNG consumption.",
+  "runtime_source_sha256": "96cd1e2fe7cfe0892b45923f86d27e3617170d5ee720362c5c785b6f2369639c",
+  "runtime_details": {
+    "lstm-seed42": {
+      "epochs": 2,
+      "fit_ms": 911.4737999999995,
+      "effective_device": "cuda",
+      "effective_fused_optimizer": true,
+      "samples_per_second": 26521.88137497755,
+      "gpu": {
+        "samples": 2,
+        "interval_ms": 500,
+        "error": null,
+        "mean_utilization_pct": 7.5,
+        "max_utilization_pct": 13.0,
+        "peak_whole_device_memory_mib": 3905.0,
+        "mean_power_w": 13.23,
+        "scope": "Whole GPU, including desktop and other apps; not training-only utilization or kernel time."
+      }
+    },
+    "gru-seed42": {
+      "epochs": 2,
+      "fit_ms": 417.37539999999916,
+      "effective_device": "cuda",
+      "effective_fused_optimizer": true,
+      "samples_per_second": 57919.08195835224,
+      "gpu": {
+        "samples": 1,
+        "interval_ms": 500,
+        "error": null,
+        "mean_utilization_pct": 6.0,
+        "max_utilization_pct": 6.0,
+        "peak_whole_device_memory_mib": 3906.0,
+        "mean_power_w": 14.39,
+        "scope": "Whole GPU, including desktop and other apps; not training-only utilization or kernel time."
+      }
+    },
+    "mlp-seed42": {
+      "epochs": 2,
+      "fit_ms": 124.81159999999925,
+      "effective_device": "cpu",
+      "effective_fused_optimizer": false,
+      "samples_per_second": 193683.92040483534,
+      "gpu": {
+        "samples": 0,
+        "interval_ms": 500,
+        "error": "disabled",
+        "mean_utilization_pct": null,
+        "max_utilization_pct": null,
+        "peak_whole_device_memory_mib": null,
+        "mean_power_w": null,
+        "scope": "Whole GPU, including desktop and other apps; not training-only utilization or kernel time."
+      }
+    }
+  },
+  "torch_peak_allocated_mib": 106.33203125,
+  "torch": "2.5.1+cu121",
+  "cuda": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

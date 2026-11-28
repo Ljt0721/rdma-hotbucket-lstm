@@ -1,0 +1,128 @@
+[
+  {
+    "kind": "lstm",
+    "repeat": 0,
+    "runtime": "cuda-resident",
+    "close": true,
+    "max_absolute_prediction_difference": 0.0
+  },
+  {
+    "kind": "lstm",
+    "repeat": 0,
+    "runtime": "cuda-fused",
+    "close": false,
+    "max_absolute_prediction_difference": 0.00026857852935791016
+  },
+  {
+    "kind": "lstm",
+    "repeat": 1,
+    "runtime": "cuda-resident",
+    "close": true,
+    "max_absolute_prediction_difference": 0.0
+  },
+  {
+    "kind": "lstm",
+    "repeat": 1,
+    "runtime": "cuda-fused",
+    "close": false,
+    "max_absolute_prediction_difference": 0.00026857852935791016
+  },
+  {
+    "kind": "lstm",
+    "repeat": 2,
+    "runtime": "cuda-resident",
+    "close": true,
+    "max_absolute_prediction_difference": 0.0
+  },
+  {
+    "kind": "lstm",
+    "repeat": 2,
+    "runtime": "cuda-fused",
+    "close": false,
+    "max_absolute_prediction_difference": 0.00026857852935791016
+  },
+  {
+    "kind": "gru",
+    "repeat": 0,
+    "runtime": "cuda-resident",
+    "close": true,
+    "max_absolute_prediction_difference": 0.0
+  },
+  {
+    "kind": "gru",
+    "repeat": 0,
+    "runtime": "cuda-fused",
+    "close": true,
+    "max_absolute_prediction_difference": 5.14984130859375e-05
+  },
+  {
+    "kind": "gru",
+    "repeat": 1,
+    "runtime": "cuda-resident",
+    "close": true,
+    "max_absolute_prediction_difference": 0.0
+  },
+  {
+    "kind": "gru",
+    "repeat": 1,
+    "runtime": "cuda-fused",
+    "close": true,
+    "max_absolute_prediction_difference": 5.14984130859375e-05
+  },
+  {
+    "kind": "gru",
+    "repeat": 2,
+    "runtime": "cuda-resident",
+    "close": true,
+    "max_absolute_prediction_difference": 0.0
+  },
+  {
+    "kind": "gru",
+    "repeat": 2,
+    "runtime": "cuda-fused",
+    "close": true,
+    "max_absolute_prediction_difference": 5.14984130859375e-05
+  },
+  {
+    "kind": "mlp",
+    "repeat": 0,
+    "runtime": "cuda-resident",
+    "close": true,
+    "max_absolute_prediction_difference": 0.0
+  },
+  {
+    "kind": "mlp",
+    "repeat": 0,
+    "runtime": "cuda-fused",
+    "close": true,
+    "max_absolute_prediction_difference": 4.76837158203125e-07
+  },
+  {
+    "kind": "mlp",
+    "repeat": 1,
+    "runtime": "cuda-resident",
+    "close": true,
+    "max_absolute_prediction_difference": 0.0
+  },
+  {
+    "kind": "mlp",
+    "repeat": 1,
+    "runtime": "cuda-fused",
+    "close": true,
+    "max_absolute_prediction_difference": 4.76837158203125e-07
+  },
+  {
+    "kind": "mlp",
+    "repeat": 2,
+    "runtime": "cuda-resident",
+    "close": true,
+    "max_absolute_prediction_difference": 0.0
+  },
+  {
+    "kind": "mlp",
+    "repeat": 2,
+    "runtime": "cuda-fused",
+    "close": true,
+    "max_absolute_prediction_difference": 4.76837158203125e-07
+  }
+]

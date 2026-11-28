@@ -1,0 +1,181 @@
+runtime,operation,calls,self_cpu_us,self_device_us
+streamed,aten::to,529,2617.900000000669,10670
+streamed,aten::zeros,289,16652.399999999412,14244
+streamed,aten::empty,1537,5064.900000000935,24376
+streamed,aten::zero_,433,14262.999999999969,16244
+streamed,aten::fill_,481,9894.500000000317,14928
+streamed,aten::split,1,1096.0999999999995,396
+streamed,aten::narrow,48,1303.4000000000015,1202
+streamed,aten::slice,144,4126.7000000008,4167
+streamed,aten::as_strided,1392,1518.2000000005492,19198
+streamed,aten::index_select,96,6983.999999999958,5130
+streamed,aten::select,192,6966.79999999897,5269
+streamed,aten::_to_copy,96,4325.299999999943,3430
+streamed,aten::empty_strided,432,1848.2000000000899,7137
+streamed,aten::copy_,384,16025.500000001026,24766
+streamed,Optimizer.zero_grad#AdamW.zero_grad,48,2766.5000000002146,2977
+streamed,aten::lstm,48,6334.800000000397,10172
+streamed,aten::cudnn_is_acceptable,48,80.09999999989213,836
+streamed,aten::set_,240,1731.0000000003802,3562
+streamed,aten::_cudnn_rnn,48,18095.600000000373,21646
+streamed,aten::transpose,528,13038.399999999407,14923
+streamed,aten::contiguous,192,5576.700000000624,4885
+streamed,aten::clone,192,9776.499999999807,7626
+streamed,aten::empty_like,384,10448.199999998993,12768
+streamed,aten::transpose_,96,2728.300000000203,1078
+streamed,aten::as_strided_,96,473.4999999997426,388
+streamed,aten::linear,48,2071.300000000062,1871
+streamed,aten::t,240,5859.000000000669,6881
+streamed,aten::addmm,48,6427.09999999999,6943
+streamed,aten::expand,48,1383.4999999999336,2097
+streamed,aten::softplus,48,1541.6000000001422,2097
+streamed,aten::squeeze,48,1619.5999999999858,2326
+streamed,aten::broadcast_tensors,48,98.7999999997628,803
+streamed,aten::mse_loss,48,4190.400000000591,5159
+streamed,aten::resize_,240,234.30000000029213,2226
+streamed,aten::mean,48,2558.8999999999487,4455
+streamed,aten::ones_like,48,1906.1000000002496,1615
+streamed,autograd::engine::evaluate_function: MseLossBackward0,48,2036.3999999998196,2663
+streamed,MseLossBackward0,48,1776.6999999998516,1271
+streamed,aten::mse_loss_backward,96,4548.200000000314,3968
+streamed,aten::zeros_like,144,8656.799999999603,6509
+streamed,autograd::engine::evaluate_function: SqueezeBackward1,48,1899.3000000001666,1946
+streamed,SqueezeBackward1,48,1590.4000000001288,974
+streamed,aten::unsqueeze,336,10855.400000000278,12323
+streamed,autograd::engine::evaluate_function: SoftplusBackward0,48,2525.3999999997905,1828
+streamed,SoftplusBackward0,48,1654.50000000012,2611
+streamed,aten::softplus_backward,48,1532.2999999999738,1859
+streamed,autograd::engine::evaluate_function: AddmmBackward0,48,4981.2000000005755,5250
+streamed,AddmmBackward0,48,6054.699999998953,3569
+streamed,aten::mm,96,4652.000000000215,4988
+streamed,aten::sum,48,1588.7999999999593,1411
+streamed,aten::view,144,461.39999999983047,1585
+streamed,autograd::engine::evaluate_function: torch::autograd::AccumulateGrad,288,8190.79999999961,8968
+streamed,torch::autograd::AccumulateGrad,288,8110.900000000453,8596
+streamed,aten::detach,288,7815.500000000837,8405
+streamed,detach,288,748.8999999989246,5402
+streamed,autograd::engine::evaluate_function: TBackward0,48,1357.7000000001499,1642
+streamed,TBackward0,48,1344.7000000001062,1275
+streamed,autograd::engine::evaluate_function: SelectBackward0,48,1343.7000000001062,1095
+streamed,SelectBackward0,48,1666.3000000002212,1609
+streamed,aten::select_backward,48,4176.099999999671,2776
+streamed,autograd::engine::evaluate_function: SliceBackward0,48,1556.7000000001863,936
+streamed,SliceBackward0,48,1836.5999999998603,1689
+streamed,aten::slice_backward,48,4423.699999999619,3153
+streamed,autograd::engine::evaluate_function: CudnnRnnBackward0,48,2572.4999999998545,1597
+streamed,CudnnRnnBackward0,48,2154.2999999998065,1985
+streamed,aten::_cudnn_rnn_backward,48,68382.89999999892,62670
+streamed,aten::resize_as_,192,3937.2999999992753,4821
+streamed,aten::_foreach_norm,48,6012.80000000001,5312
+streamed,aten::stack,48,11089.399999999798,6463
+streamed,aten::cat,48,2402.6000000001222,1351
+streamed,aten::linalg_vector_norm,48,4211.099999999598,3045
+streamed,aten::add,48,1867.2000000002881,1664
+streamed,aten::reciprocal,48,1225.1999999999607,1415
+streamed,aten::mul,48,1265.3999999998123,1177
+streamed,aten::clamp,48,3237.999999999636,2471
+streamed,aten::_foreach_mul_,144,17773.399999999245,13315
+streamed,Optimizer.step#AdamW.step,48,54007.499999999556,29554
+streamed,aten::lift_fresh,48,28.20000000012078,441
+streamed,aten::detach_,48,1374.1999999997497,1924
+streamed,detach_,48,93.09999999994761,709
+streamed,aten::_foreach_add_,96,13790.700000000135,10378
+streamed,aten::add_,288,990.40000000078,4090
+streamed,aten::result_type,1728,355.69999999982247,19775
+streamed,aten::_foreach_lerp_,48,1566.9999999997817,2285
+streamed,aten::_foreach_addcmul_,48,7656.30000000084,5636
+streamed,aten::item,624,16055.199999999822,18073
+streamed,aten::_local_scalar_dense,624,22302.899999999754,10947
+streamed,aten::_foreach_sqrt,48,12228.70000000031,8077
+streamed,aten::_foreach_div_,48,8775.99999999984,7289
+streamed,aten::_foreach_addcdiv_,48,7284.499999999956,6401
+resident,aten::to,433,256.7000000011351,14802
+resident,aten::_to_copy,1,33.69999999999993,27
+resident,aten::empty_strided,337,1214.5999999997773,3763
+resident,aten::copy_,289,8063.900000000422,10220
+resident,aten::zeros,289,19794.40000000097,21910
+resident,aten::empty,1537,5151.300000000127,26928
+resident,aten::zero_,433,19670.599999999176,15369
+resident,aten::fill_,481,10849.399999999758,23706
+resident,aten::split,1,912.9999999999982,3270
+resident,aten::narrow,48,943.500000000002,1074
+resident,aten::slice,144,5103.499999999729,1984
+resident,aten::as_strided,1296,1523.1999999992368,40733
+resident,aten::index_select,96,5977.20000000015,10557
+resident,aten::resize_,336,593.9000000003366,5842
+resident,Optimizer.zero_grad#AdamW.zero_grad,48,2561.1000000000686,1544
+resident,aten::lstm,48,10257.400000000229,3925
+resident,aten::cudnn_is_acceptable,48,88.60000000005493,468
+resident,aten::set_,240,2423.899999999846,2275
+resident,aten::_cudnn_rnn,48,25564.90000000035,35414
+resident,aten::transpose,528,20128.300000001283,16256
+resident,aten::contiguous,192,6608.500000000672,4238
+resident,aten::clone,192,21212.09999999882,7409
+resident,aten::empty_like,384,12679.400000000362,18699
+resident,aten::transpose_,96,4839.999999999543,830
+resident,aten::as_strided_,96,462.2000000004573,291
+resident,aten::select,96,4009.000000000322,1166
+resident,aten::linear,48,4332.499999999723,2535
+resident,aten::t,240,10706.000000000295,15470
+resident,aten::addmm,48,7855.300000000136,2256
+resident,aten::expand,48,1746.5000000002237,643
+resident,aten::softplus,48,1495.1000000000186,2282
+resident,aten::squeeze,48,1708.4000000001388,4630
+resident,aten::broadcast_tensors,48,125.09999999982665,378
+resident,aten::mse_loss,48,6930.999999999576,4900
+resident,aten::mean,48,3483.3000000001794,4182
+resident,aten::ones_like,48,2964.1000000003123,2541
+resident,autograd::engine::evaluate_function: MseLossBackward0,48,2244.5999999998776,1838
+resident,MseLossBackward0,48,1812.0000000002065,1574
+resident,aten::mse_loss_backward,96,4287.699999999673,3806
+resident,aten::zeros_like,144,8035.899999999955,7635
+resident,autograd::engine::evaluate_function: SqueezeBackward1,48,1676.9999999999345,973
+resident,SqueezeBackward1,48,1685.799999999961,1762
+resident,aten::unsqueeze,336,10269.20000000013,9713
+resident,autograd::engine::evaluate_function: SoftplusBackward0,48,1836.6000000001532,4183
+resident,SoftplusBackward0,48,1472.4999999995198,757
+resident,aten::softplus_backward,48,1633.7000000002554,2409
+resident,autograd::engine::evaluate_function: AddmmBackward0,48,5638.4000000000415,8303
+resident,AddmmBackward0,48,10137.099999999959,14365
+resident,aten::mm,96,5409.500000000075,5958
+resident,aten::sum,48,1866.0999999998257,3851
+resident,aten::view,144,681.9999999995907,5056
+resident,autograd::engine::evaluate_function: torch::autograd::AccumulateGrad,288,14689.800000000538,12993
+resident,torch::autograd::AccumulateGrad,288,10223.59999999972,8533
+resident,aten::detach,336,9935.900000000038,15113
+resident,detach,336,973.7000000002881,10606
+resident,autograd::engine::evaluate_function: TBackward0,48,1586.9999999998472,1044
+resident,TBackward0,48,1884.4999999999181,5246
+resident,autograd::engine::evaluate_function: SelectBackward0,48,1643.6999999997533,1989
+resident,SelectBackward0,48,1650.7000000000262,1478
+resident,aten::select_backward,48,4538.299999999535,5363
+resident,autograd::engine::evaluate_function: SliceBackward0,48,1656.1999999997006,3263
+resident,SliceBackward0,48,1704.1000000001968,1942
+resident,aten::slice_backward,48,3754.399999999774,3204
+resident,autograd::engine::evaluate_function: CudnnRnnBackward0,48,3076.500000000884,1804
+resident,CudnnRnnBackward0,48,2397.9999999995125,1381
+resident,aten::_cudnn_rnn_backward,48,78545.50000000084,58714
+resident,aten::resize_as_,192,6540.1999999989675,3753
+resident,aten::_foreach_norm,48,4939.10000000002,6876
+resident,aten::stack,48,10167.399999999954,7777
+resident,aten::cat,48,1594.6000000000095,2059
+resident,aten::linalg_vector_norm,48,3132.5999999999585,5189
+resident,aten::add,48,1519.00000000024,1242
+resident,aten::reciprocal,48,1279.7000000003554,2126
+resident,aten::mul,48,1199.300000000385,1120
+resident,aten::clamp,48,2611.7999999998738,4586
+resident,aten::_foreach_mul_,144,19228.699999999873,20507
+resident,Optimizer.step#AdamW.step,48,51392.900000000205,29794
+resident,aten::lift_fresh,48,44.39999999977044,377
+resident,aten::detach_,48,1803.900000000529,3408
+resident,detach_,48,86.59999999967658,1351
+resident,aten::_foreach_add_,96,15630.899999999689,14796
+resident,aten::add_,336,2315.900000000178,8553
+resident,aten::result_type,1728,307.4999999993179,27732
+resident,aten::_foreach_lerp_,48,1543.2000000001262,1064
+resident,aten::_foreach_addcmul_,48,14131.599999999777,8198
+resident,aten::item,577,15874.80000000008,20868
+resident,aten::_local_scalar_dense,577,21795.29999999964,11506
+resident,aten::_foreach_sqrt,48,9156.00000000006,7284
+resident,aten::_foreach_div_,48,8524.10000000114,5641
+resident,aten::_foreach_addcdiv_,48,6230.400000000274,6381

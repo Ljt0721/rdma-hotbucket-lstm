@@ -1,0 +1,8 @@
+{
+  "status": "complete",
+  "source_sha256": "46772389f9f0b0a2589180b9c65d10df13485d89cb991182faf84e7db421ec74",
+  "label_source_sha256": "c0db863bdcf33b5c6b8be3896db9782b96ca92bcd7025c8a3c1201c7274eb182",
+  "manifest_sha256": "ce005469548ec92e5410105c5a6ceb076024bd4be1fe31dbf33e8403001d6049",
+  "thresholds": "Past GET >= 20 and no past-window PUT; six history and three future windows; validation interval [70%,85%).",
+  "scope": "Same offered original requests rehashed, but candidate populations change with bucket count. No matched-model performance claim. Bucket-wide write invalidation, offered GETs and stable timestamp ordering assumptions retained. The payback fraction is an oracle read-equivalent proxy, not measured time, copy bytes, TTL or overload. No final test data used."
+}

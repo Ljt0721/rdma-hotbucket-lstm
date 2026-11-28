@@ -1,0 +1,159 @@
+{
+  "context": 6,
+  "horizon": 3,
+  "features": [
+    "relative_get",
+    "relative_put",
+    "write_present",
+    "read_ratio",
+    "quiet_age"
+  ],
+  "seed": 20261129,
+  "sources": {
+    "twitter-cluster003": {
+      "sha256": "a6f7facced69fe595a145ba85deca5d00ac34cfba52f89cbf137777176f47a23",
+      "threshold": 1295.1502685546875,
+      "train_end": 22,
+      "validation_end": 27,
+      "train": 0,
+      "validation": 0
+    },
+    "twitter-cluster004": {
+      "sha256": "c144a79b82985a1cc2a6039884a3b99a4acca0dd45ee6cc219892aff09d5d426",
+      "threshold": 937.5,
+      "train_end": 14,
+      "validation_end": 17,
+      "train": 0,
+      "validation": 0
+    },
+    "twitter-cluster007": {
+      "sha256": "49b3a682eacf5243b1533399aa9bdfeceee6e6702e63537aecd6e52d5ce15467",
+      "threshold": 737.0999755859375,
+      "train_end": 15,
+      "validation_end": 18,
+      "train": 0,
+      "validation": 0
+    },
+    "twitter-cluster010": {
+      "sha256": "44a648919538aa3daafde6a50cedd4aa306d3acdf0e7fa45e1912b78d32ac48d",
+      "threshold": 2.0,
+      "train_end": 11890,
+      "validation_end": 14438,
+      "train": 2048,
+      "validation": 1024
+    },
+    "twitter-cluster013": {
+      "sha256": "443cbc01bb228439bb553337bd7bbf894fd2660aac4e9b36d4a6d64fb30fa6c6",
+      "threshold": 299.8499755859375,
+      "train_end": 16,
+      "validation_end": 19,
+      "train": 0,
+      "validation": 0
+    },
+    "twitter-cluster017": {
+      "sha256": "541e06ada0fd5094bd8f41f886892f7e42786b9aa2d3ad827c9c3f4f3725d12a",
+      "threshold": 533.6500244140625,
+      "train_end": 32,
+      "validation_end": 39,
+      "train": 23,
+      "validation": 8
+    },
+    "twitter-cluster026": {
+      "sha256": "c800825aa0662ad1a00f8f6bcfc0bc13443c9a0fa0018a9c963b2fb16779b7a5",
+      "threshold": 3.0,
+      "train_end": 879,
+      "validation_end": 1067,
+      "train": 1966,
+      "validation": 392
+    },
+    "twitter-cluster037": {
+      "sha256": "b7a978bf87f060ca58730a9eebe916300a3ab4e265451417c08aa65f5e9f51a3",
+      "threshold": 1244.499755859375,
+      "train_end": 8,
+      "validation_end": 10,
+      "train": 0,
+      "validation": 0
+    },
+    "twitter-cluster039": {
+      "sha256": "b38dc2115f961cc6f2bfdcb75b506a854c9bd679056540585177db93b1c44a3d",
+      "threshold": 46.0,
+      "train_end": 22,
+      "validation_end": 27,
+      "train": 0,
+      "validation": 0
+    },
+    "twitter-cluster048": {
+      "sha256": "abad7be50f91e164875d6edc1cadd9d0a2f88caaa1f49dea89668d20bd8c5d6a",
+      "threshold": 322.0,
+      "train_end": 20,
+      "validation_end": 24,
+      "train": 0,
+      "validation": 0
+    },
+    "twitter-cluster053": {
+      "sha256": "2c3bb598b2e1d53fda38efc31e9f42eb477f7d77d4b1be17e35b7ab264ac3f72",
+      "threshold": 681.8499755859375,
+      "train_end": 21,
+      "validation_end": 25,
+      "train": 0,
+      "validation": 0
+    },
+    "twitter-cluster054": {
+      "sha256": "ffd90759a37ae4f1b80216e0fd99c7db5fe7866dc213a25d85ff81b7547fbe16",
+      "threshold": 348.0,
+      "train_end": 34,
+      "validation_end": 41,
+      "train": 0,
+      "validation": 0
+    },
+    "twitter-cluster031": {
+      "sha256": "d072bc64302271456fa2c09a549c343d303f8a1d98511e612f9278b64c462ca3",
+      "threshold": 56.0,
+      "train_end": 16,
+      "validation_end": 20,
+      "train": 0,
+      "validation": 0
+    },
+    "twitter-cluster045": {
+      "sha256": "4c07f26bb2d3fe8e5b572adac0806ee04fb45e3ebaf93057cb2fffc981aa2c4d",
+      "threshold": 4.0,
+      "train_end": 4901,
+      "validation_end": 5951,
+      "train": 2048,
+      "validation": 1024
+    },
+    "twitter-cluster049": {
+      "sha256": "0348db227af4bc83c560527ff0715a6b9ea2d226a3df9c24c30c37278af377af",
+      "threshold": 401.0,
+      "train_end": 17,
+      "validation_end": 21,
+      "train": 0,
+      "validation": 0
+    },
+    "twitter-cluster038": {
+      "sha256": "8258431a0ea84353c448768af99b7b1f511f59b5a83edf9654a0a16c0709c813",
+      "threshold": 53.0,
+      "train_end": 18,
+      "validation_end": 22,
+      "train": 0,
+      "validation": 0
+    },
+    "twitter-cluster050": {
+      "sha256": "beb5db01921773c04c5887acf260872cf373ece1bb235e6acd36b8de6a1b3857",
+      "threshold": 2.0,
+      "train_end": 11822,
+      "validation_end": 14355,
+      "train": 2048,
+      "validation": 1024
+    }
+  },
+  "data_sha256": "c0f8c119e1724a4ed97575e8958b25a61d15c459dcb48597beb7e4d21c1f17a3",
+  "synthetic": {
+    "train_series": 128,
+    "validation_series": 32,
+    "seed": 2026120100,
+    "generator": "separate two-state Markov GET/PUT regimes; trace IDs explicitly tagged synthetic"
+  },
+  "label": "Future GETs strictly before the first future window with any PUT; mutations assumed first.",
+  "scope": "Already inspected Twitter-derived development corpus. Last 15% not used here, not claimed historically unseen. Counts are not physical overload or exact mutation order."
+}

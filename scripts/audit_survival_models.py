@@ -26,7 +26,8 @@ def main():
         raise ValueError("incomplete or changed dataset")
     data = np.load(args.dataset / "cases.npz", allow_pickle=False)
     saved = np.load(root / "predictions.npz", allow_pickle=False)
-    truth = usable_reads(data["validation_future"])
+    truth = usable_reads(data["validation_future"], data.get("validation_prefix_gets"))
+    np.testing.assert_array_equal(truth, data["validation_usable"])
     np.testing.assert_array_equal(truth, saved["truth"])
     metrics = read_csv(root / "metrics.csv")
     if {r["model"] for r in metrics} != set(saved.files) - {"truth"}: raise ValueError("model grid differs")
@@ -57,6 +58,11 @@ def main():
         provenance["recorded_hash_matches_startup"] = digest(source) == settings["source_sha256"]
         if not provenance["recorded_hash_matches_startup"]:
             provenance["warning"] = "Training saved the script hash at end of run; script changed during training. Startup snapshot retained. Later runs now hash the saved startup snapshot. Historical settings not overwritten."
+    if "runtime_source_sha256" in settings:
+        runtime = root / "runtime-source.py"
+        if not runtime.exists() or digest(runtime) != settings["runtime_source_sha256"]:
+            raise ValueError("training runtime source snapshot mismatch")
+        provenance["runtime_snapshot_hash_matches"] = True
     result = dict(status="passed_numeric_checks_with_provenance_warning" if provenance.get("warning") else "passed_numeric_checks",
         cases=len(truth), models_checked=checked, provenance=provenance,
         scope="Saved metric recomputation and checkpoint prediction checks, not a fresh generalization experiment.")
