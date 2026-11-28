@@ -1,0 +1,40 @@
+{
+  "status": "complete",
+  "repeat": 5,
+  "seed": 20261129,
+  "workload_sha256": "2f8ae01941c866b2cd8fc6bcc86773f5c202f431ca3526cf3ee5583f71fd3ba3",
+  "policy": "no-action",
+  "read_batch_size": 32,
+  "scope": "Transport-only, interleaved paired negative control; not model improvement.",
+  "remote_root": "/home/ljt/rdma-event-wait-20261129",
+  "source_sha256": {
+    "scripts\\profile_cq_wait.py": "03acbbce29b0731fabc687c3d37ad968432a10b898239837d7547931cbc25e53",
+    "rdma\\rdma_replication.cpp": "779a72482a9a4e9a74f7c363ba4b1726f22dca93fa88c461d8de8d06693a886d",
+    "scripts\\run_remote_kv.py": "fffab69c41215207d131fe1fec4f8f66b9e08bc5620b8639c0b889a2713d32e3"
+  },
+  "rdma-memory": "memory-node\nlink rxe_ens37/1 state ACTIVE physical_state LINK_UP netdev ens37 \nebb5616ae566baf77d2c7143a0237559e2f3abe727627119c771daafb10de0ee  /home/ljt/rdma-event-wait-20261129/build/hotbucket_rdma_kv\n",
+  "rdma-client": "compute-client\nlink rxe_ens37/1 state ACTIVE physical_state LINK_UP netdev ens37 \nebb5616ae566baf77d2c7143a0237559e2f3abe727627119c771daafb10de0ee  /home/ljt/rdma-event-wait-20261129/build/hotbucket_rdma_kv\n",
+  "measured_rpc_matches": 22560,
+  "aggregates": [
+    {
+      "mode": "sleep",
+      "runs": 5,
+      "mean_ms": 8111.438304,
+      "sd_ms": 204.85919482657985,
+      "cv_pct": 2.525559427919922,
+      "median_ms": 8120.005646,
+      "minimum_ms": 7892.019119,
+      "maximum_ms": 8375.167684
+    },
+    {
+      "mode": "event",
+      "runs": 5,
+      "mean_ms": 6663.4046266000005,
+      "sd_ms": 128.49505300441047,
+      "cv_pct": 1.9283693577824197,
+      "median_ms": 6673.861402,
+      "minimum_ms": 6496.661997,
+      "maximum_ms": 6846.31441
+    }
+  ]
+}

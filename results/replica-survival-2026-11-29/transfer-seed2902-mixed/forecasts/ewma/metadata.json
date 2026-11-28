@@ -1,0 +1,14 @@
+{
+  "status": "complete",
+  "plan_sha256": "6dbee0fd4b71288b5633b09fcc659c1eba8c4c3190c7793317bf4d1c73388f76",
+  "forecasts_sha256": "1ba746464e72651c1dc7620a40e13ca115d17db11aed20e2b15d6f01c717b374",
+  "total_prediction_ms": 1.7806000000017974,
+  "setup_ms": 0.9823999999998279,
+  "checkpoint_sha256": null,
+  "source_sha256": "3423ea4c7b5fa5447ccdcc6d7961ad4a17122b4367ed2a337d56cf0f6e2dcdd5",
+  "adapter": "Demand forecast without future-write survival adjustment",
+  "seed_choice": "validation",
+  "checkpoint": null,
+  "ewma_alpha": 0.3,
+  "scope": "CPU past-only frozen forecasts. No live neural inference during replay; call time accounted separately."
+}

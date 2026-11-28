@@ -1,0 +1,23 @@
+{
+  "grid": [
+    [
+      0.852403286215853,
+      0.1
+    ],
+    [
+      0.8298513068651462,
+      0.3
+    ],
+    [
+      0.9446097485953749,
+      0.5
+    ],
+    [
+      1.2177672795589953,
+      0.8
+    ]
+  ],
+  "selected_alpha": 0.3,
+  "dataset_sha256": "c0f8c119e1724a4ed97575e8958b25a61d15c459dcb48597beb7e4d21c1f17a3",
+  "selection": "domain-balanced validation ratio-MSE; no transfer trace used"
+}

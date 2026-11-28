@@ -1,0 +1,12 @@
+{
+  "status": "complete",
+  "plan_sha256": "e5aa09177e159d70c0ea39c5af15aa4362e4b5abeef869618d99f437a8959e6b",
+  "forecasts_sha256": "d54de6cf2b0b9e595213b483fab0c29e80671dd5ad390d1c7083bd8cf824bbcb",
+  "total_prediction_ms": 1.5808000000001599,
+  "setup_ms": 0.8138000000004197,
+  "checkpoint_sha256": null,
+  "source_sha256": "f9a6cab1ab1a450755c97e31f4cfeb5c977e6438b71178af8cadd1009fa44d5b",
+  "adapter": "Demand forecast without future-write survival adjustment",
+  "seed_choice": "Neural training seed42 fixed before this transfer trace; all development training seeds retained.",
+  "scope": "CPU past-only frozen forecasts. No live neural inference during replay; call time accounted separately."
+}

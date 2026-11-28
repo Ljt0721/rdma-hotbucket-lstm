@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "runs": 10,
+  "receiver_matched_rpcs": 22560,
+  "paired_identical_work": true,
+  "all_pairs_faster": true
+}

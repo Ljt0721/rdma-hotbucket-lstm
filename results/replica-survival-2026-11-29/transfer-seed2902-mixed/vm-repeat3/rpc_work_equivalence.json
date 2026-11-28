@@ -1,0 +1,174 @@
+{
+  "groups": [
+    {
+      "rpc_work_sha256": "e38ff0181e057945a2911e45ff19dd483fc3dc3229eb7b4c2a0c2f4293967c25",
+      "members": [
+        {
+          "model": "survival-gru",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 10384.623768
+        },
+        {
+          "model": "survival-gru",
+          "repetition": 1,
+          "actual_rdma_batch_ms": 10531.532478
+        },
+        {
+          "model": "survival-gru",
+          "repetition": 2,
+          "actual_rdma_batch_ms": 10478.461465
+        }
+      ],
+      "min_actual_rdma_batch_ms": 10384.623768,
+      "max_actual_rdma_batch_ms": 10531.532478
+    },
+    {
+      "rpc_work_sha256": "34e216769de33c94877e8410cb6af7f3b6226f4cfdeb4f9514c59752c5d91452",
+      "members": [
+        {
+          "model": "tuned-write-aware-ewma",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 10325.283882
+        },
+        {
+          "model": "write-aware-ewma",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 10431.269928
+        },
+        {
+          "model": "write-aware-ewma",
+          "repetition": 1,
+          "actual_rdma_batch_ms": 10474.671391
+        },
+        {
+          "model": "tuned-write-aware-ewma",
+          "repetition": 1,
+          "actual_rdma_batch_ms": 10366.655506
+        },
+        {
+          "model": "tuned-write-aware-ewma",
+          "repetition": 2,
+          "actual_rdma_batch_ms": 10574.457082
+        },
+        {
+          "model": "write-aware-ewma",
+          "repetition": 2,
+          "actual_rdma_batch_ms": 10224.442827
+        }
+      ],
+      "min_actual_rdma_batch_ms": 10224.442827,
+      "max_actual_rdma_batch_ms": 10574.457082
+    },
+    {
+      "rpc_work_sha256": "549ab1f7a54e6b3748c9cc5eeddc9a3a84a5f4f5519ccea40e72df680e4e6bae",
+      "members": [
+        {
+          "model": "survival-mlp",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 10322.78158
+        },
+        {
+          "model": "survival-mlp",
+          "repetition": 1,
+          "actual_rdma_batch_ms": 10711.896918
+        },
+        {
+          "model": "survival-mlp",
+          "repetition": 2,
+          "actual_rdma_batch_ms": 10382.156197
+        }
+      ],
+      "min_actual_rdma_batch_ms": 10322.78158,
+      "max_actual_rdma_batch_ms": 10711.896918
+    },
+    {
+      "rpc_work_sha256": "d4207ca161bdabd5351bb89f3189c2626a7cdf5abea8e90ee479f64d48aba5b1",
+      "members": [
+        {
+          "model": "ewma",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 9967.160343
+        },
+        {
+          "model": "ewma",
+          "repetition": 1,
+          "actual_rdma_batch_ms": 10217.390512
+        },
+        {
+          "model": "ewma",
+          "repetition": 2,
+          "actual_rdma_batch_ms": 10031.824112
+        }
+      ],
+      "min_actual_rdma_batch_ms": 9967.160343,
+      "max_actual_rdma_batch_ms": 10217.390512
+    },
+    {
+      "rpc_work_sha256": "890e509e7506f7407fa9ae6c6b88f8185eb9d8ac38637bee43d9edd61f519960",
+      "members": [
+        {
+          "model": "recent-window",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 9573.553124
+        },
+        {
+          "model": "recent-window",
+          "repetition": 1,
+          "actual_rdma_batch_ms": 9931.082537
+        },
+        {
+          "model": "recent-window",
+          "repetition": 2,
+          "actual_rdma_batch_ms": 9910.827682
+        }
+      ],
+      "min_actual_rdma_batch_ms": 9573.553124,
+      "max_actual_rdma_batch_ms": 9931.082537
+    },
+    {
+      "rpc_work_sha256": "39e569e4f89d14e594728f33498f0315fb7b0e62e5dd99b688cd333bc549a21b",
+      "members": [
+        {
+          "model": "no-action",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 10865.203273
+        },
+        {
+          "model": "no-action",
+          "repetition": 1,
+          "actual_rdma_batch_ms": 11026.37133
+        },
+        {
+          "model": "no-action",
+          "repetition": 2,
+          "actual_rdma_batch_ms": 10884.069953
+        }
+      ],
+      "min_actual_rdma_batch_ms": 10865.203273,
+      "max_actual_rdma_batch_ms": 11026.37133
+    },
+    {
+      "rpc_work_sha256": "4ee0c1f5ebe00c74c397b54266e2dabb5a316c5efc1e157e14b1748dfeedef78",
+      "members": [
+        {
+          "model": "survival-lstm",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 10372.798224
+        },
+        {
+          "model": "survival-lstm",
+          "repetition": 1,
+          "actual_rdma_batch_ms": 10439.737596
+        },
+        {
+          "model": "survival-lstm",
+          "repetition": 2,
+          "actual_rdma_batch_ms": 10154.134186
+        }
+      ],
+      "min_actual_rdma_batch_ms": 10154.134186,
+      "max_actual_rdma_batch_ms": 10439.737596
+    }
+  ],
+  "scope": "Same recorded per-node operation/status/byte-count sequence, excluding timestamps. Timing differences in these groups cannot be attributed to different replication work alone."
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "results\\replica-survival-2026-11-29\\transfer-seed2902-mixed",
+  "parent_plan_sha256": "6dbee0fd4b71288b5633b09fcc659c1eba8c4c3190c7793317bf4d1c73388f76",
+  "source_sha256": "daee6e182751a86bc82bafffee5a330e6a5967af58a6d283a55b9a069e4e2eae",
+  "scope": "Post-hoc controller ablation on an already consumed synthetic transfer trace. Same forecasts and input bytes, not an untouched test."
+}

@@ -1,0 +1,13 @@
+mode,repeat,warmup,batch_ms,rpc_calls,verified_gets,audit_passed,work_sha256,median_rpc_ms
+sleep,-1,True,7819.494565,2256,2048,True,dcb6dded0c42f4f91f5d3ce2017b94acfe1ad65e5c60eceab9bebda5aad7e161,3.866949
+event,-1,True,6655.849473,2256,2048,True,dcb6dded0c42f4f91f5d3ce2017b94acfe1ad65e5c60eceab9bebda5aad7e161,3.1788860000000003
+sleep,0,False,7928.955026,2256,2048,True,dcb6dded0c42f4f91f5d3ce2017b94acfe1ad65e5c60eceab9bebda5aad7e161,4.0308530000000005
+event,0,False,6496.661997,2256,2048,True,dcb6dded0c42f4f91f5d3ce2017b94acfe1ad65e5c60eceab9bebda5aad7e161,3.0531495
+sleep,1,False,8241.044045,2256,2048,True,dcb6dded0c42f4f91f5d3ce2017b94acfe1ad65e5c60eceab9bebda5aad7e161,4.16009
+event,1,False,6696.574165,2256,2048,True,dcb6dded0c42f4f91f5d3ce2017b94acfe1ad65e5c60eceab9bebda5aad7e161,3.1952415
+event,2,False,6673.861402,2256,2048,True,dcb6dded0c42f4f91f5d3ce2017b94acfe1ad65e5c60eceab9bebda5aad7e161,3.191038
+sleep,2,False,7892.019119,2256,2048,True,dcb6dded0c42f4f91f5d3ce2017b94acfe1ad65e5c60eceab9bebda5aad7e161,3.9764385
+event,3,False,6603.611159,2256,2048,True,dcb6dded0c42f4f91f5d3ce2017b94acfe1ad65e5c60eceab9bebda5aad7e161,3.1502369999999997
+sleep,3,False,8375.167684,2256,2048,True,dcb6dded0c42f4f91f5d3ce2017b94acfe1ad65e5c60eceab9bebda5aad7e161,4.2561245
+sleep,4,False,8120.005646,2256,2048,True,dcb6dded0c42f4f91f5d3ce2017b94acfe1ad65e5c60eceab9bebda5aad7e161,4.0918595
+event,4,False,6846.31441,2256,2048,True,dcb6dded0c42f4f91f5d3ce2017b94acfe1ad65e5c60eceab9bebda5aad7e161,3.3053365

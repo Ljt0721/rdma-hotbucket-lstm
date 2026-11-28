@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "models_plus_control": 8,
+  "runs": 24,
+  "receiver_matched_rpcs": 89151,
+  "controller_windows_independently_recomputed": 840,
+  "same_rule_parameters": true,
+  "scope": "One synthetic workload, shared-host Soft-RoCE, exploratory randomized model order. Not an independent-workload SOTA or production-speedup claim.",
+  "inference": "Offline frozen past-only predictions; separately accounted actual export call costs. NOT live VM model inference."
+}

@@ -12,9 +12,14 @@ and their results must not be combined as one end-to-end benchmark.
 ## Resume checkpoint: 29 November 2026
 
 Start with [the project-state index](docs/project-state-2026-11-29.md) for the current
-code paths, VM builds, saved experiments and remaining work. The latest complete model
-comparison is dated 13 November: fifteen predictors plus no action use one shared rule.
+code paths, VM builds, saved experiments and remaining work. At that initial recovery,
+the latest complete comparison was dated 13 November: fifteen predictors plus no action use one shared rule.
 It establishes neither a stable winner nor an LSTM speedup on real remote CRUD.
+
+Subsequent recovery-day optimization work is recorded separately in
+[the 29 November transport and replica-survival study](docs/optimization-round-2026-11-29.md).
+Its paired transport gain must not be attributed to the learned model. New controller
+variants use isolated VM directories and do not silently replace the dashboard path.
 
 The working branch is `research/rdma-kv-baseline`. Source, tests, the small project-trained
 checkpoints and selected result summaries are versioned. Raw RPC logs, training corpora,

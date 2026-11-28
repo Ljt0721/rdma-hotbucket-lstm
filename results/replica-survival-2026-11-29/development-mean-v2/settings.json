@@ -1,0 +1,19 @@
+{
+  "status": "complete",
+  "device": "cuda",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "epochs_max": 80,
+  "patience": 12,
+  "dataset_sha256": "e8e44502441856d36447e73eb12fc82c3649fec27bab8eb067efb71ff3d70756",
+  "source_sha256": "ef6a083576ebfb3d0aef596973d2f746b8c4390abd1f9623f32c8907c79898a6",
+  "loss": "ratio-mse",
+  "selection": "minimum validation ratio-MSE",
+  "scope": "Development comparison. Decision scores use read-equivalent cost proxies, not measured time or full routing.",
+  "mutation_order": "Conservative window-start writes. Exact production operation order not available in counts.",
+  "torch": "2.5.1+cu121",
+  "cuda": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

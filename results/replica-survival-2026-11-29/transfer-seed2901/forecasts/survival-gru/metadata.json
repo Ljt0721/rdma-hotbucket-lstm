@@ -1,0 +1,12 @@
+{
+  "status": "complete",
+  "plan_sha256": "e5aa09177e159d70c0ea39c5af15aa4362e4b5abeef869618d99f437a8959e6b",
+  "forecasts_sha256": "2b2d46cc8b3471a65936b5019f8928f785df53d7fd939c4d7b8ef90da1656e1a",
+  "total_prediction_ms": 9.391300000001657,
+  "setup_ms": 17.448899999999767,
+  "checkpoint_sha256": "47c979308d4040ebce93fc18584ce4ada8af9ab30dcc9f9c29c3389746d08cc8",
+  "source_sha256": "f9a6cab1ab1a450755c97e31f4cfeb5c977e6438b71178af8cadd1009fa44d5b",
+  "adapter": "Mean equivalent useful GETs over the fixed three-window lifetime",
+  "seed_choice": "Neural training seed42 fixed before this transfer trace; all development training seeds retained.",
+  "scope": "CPU past-only frozen forecasts. No live neural inference during replay; call time accounted separately."
+}

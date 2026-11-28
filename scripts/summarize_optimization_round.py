@@ -6,8 +6,9 @@ import json
 from pathlib import Path
 import statistics
 
-from run_remote_kv import read_csv
+from run_remote_kv import read_csv, audit_run
 from run_paper_baselines import write_csv
+from run_shared_model_kv import audit_graceful_close
 
 
 def main():
@@ -25,6 +26,15 @@ def main():
     settings = json.loads((args.transport / "settings.json").read_text())
     if settings["status"] != "complete": raise ValueError("unfinished transport control")
     rows = [r for r in read_csv(args.transport / "summary.csv") if r["warmup"] == "False"]
+    workload = read_csv(args.transport / "inputs/workload.csv")
+    matched = 0
+    for row in rows:
+        folder = args.transport / "runs" / f"repeat-{int(row['repeat']):02d}-{row['mode']}"
+        checked = audit_run(folder, workload, "no-action")
+        audit_graceful_close(folder, 5)
+        if int(row["rpc_calls"]) != checked["receiver_matched_rpcs"]:
+            raise ValueError("transport summary disagrees with raw RPCs")
+        matched += checked["receiver_matched_rpcs"]
     pairs = []
     for i in range(settings["repeat"]):
         chosen = {r["mode"]: r for r in rows if int(r["repeat"]) == i}
@@ -33,6 +43,8 @@ def main():
         a, b = float(chosen["sleep"]["batch_ms"]), float(chosen["event"]["batch_ms"])
         pairs.append(dict(repeat=i, sleep_ms=a, event_ms=b, reduction_pct=100 * (a - b) / a))
     write_csv(out / "transport_pairs.csv", pairs)
+    (args.transport / "audit.json").write_text(json.dumps(dict(status="passed", runs=len(rows),
+        receiver_matched_rpcs=matched, paired_identical_work=True, all_pairs_faster=all(r["reduction_pct"] > 0 for r in pairs)), indent=2))
     fig, ax = plt.subplots(figsize=(7, 5))
     for row in pairs:
         ax.plot([0, 1], [row["sleep_ms"] / 1000, row["event_ms"] / 1000], "o-", color="#4F7B70", alpha=.7)
