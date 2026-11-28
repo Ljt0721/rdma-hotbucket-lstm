@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "transport": "soft-roce",
+  "total_runs_including_warmup": 108,
+  "measured_runs": 90,
+  "no_action_controls": 15,
+  "verified_measured_rdma_copies": 430,
+  "checks": [
+    "input and output SHA256",
+    "complete paired policy/repetition grid",
+    "same bucket-window GET/PUT demand",
+    "actual local CRUD counts and zero failures",
+    "zero replicas in no-action",
+    "dedicated no-action summary matches raw-run index",
+    "all claimed VM copies backed by RDMA telemetry",
+    "VM sender copies match receiver commit logs and contiguous session sequences"
+  ],
+  "run_time_source_snapshot_verified": true,
+  "lstm_recent_schedule_comparison": {
+    "pairs": 15,
+    "same_window_and_bucket_copy_schedule": 15,
+    "boundary": "Compares copy windows and bucket IDs, not target nodes or elapsed times."
+  },
+  "boundary": "This audit checks recorded telemetry and local CRUD, not remote mutable-KV correctness or full-system speedup."
+}

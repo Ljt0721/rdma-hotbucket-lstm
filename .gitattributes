@@ -1,0 +1,6 @@
+# Historical evidence must retain its bytes and recorded SHA256 on every platform.
+results/paper-baselines-2026-11-08/** -text whitespace=cr-at-eol
+results/remote-kv-2026-11-12/** -text whitespace=cr-at-eol
+results/remote-kv-2026-11-13/** -text whitespace=cr-at-eol
+results/foundation-screen-2026-11-12/** -text whitespace=cr-at-eol
+results/shared-rule-2026-11-13/** -text whitespace=cr-at-eol

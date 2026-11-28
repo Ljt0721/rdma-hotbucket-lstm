@@ -1,0 +1,278 @@
+[
+  {
+    "status": "complete",
+    "model": "last-value",
+    "device": "cpu",
+    "setup_ms": 1.914000000397209,
+    "total_prediction_ms": 0.2908000024035573,
+    "calls": 14,
+    "forecasts_sha256": "2370efcdc722fdf0ada5c06a19125ac7f2e46803de4b858c0698534670526035",
+    "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+    "torch": "2.14.1+cu126",
+    "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+    "details": {
+      "model": "last-value"
+    },
+    "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+  },
+  {
+    "status": "complete",
+    "model": "recent-trend",
+    "device": "cpu",
+    "setup_ms": 3.209700000297744,
+    "total_prediction_ms": 2.343599990126677,
+    "calls": 14,
+    "forecasts_sha256": "2f5231812bc1141549cc7fa1a6ee08fe2eddc2b92beed1e36202ae744bf03b87",
+    "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+    "torch": "2.14.1+cu126",
+    "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+    "details": {
+      "model": "recent-trend"
+    },
+    "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+  },
+  {
+    "status": "complete",
+    "model": "ewma",
+    "device": "cpu",
+    "setup_ms": 1.454800003557466,
+    "total_prediction_ms": 13.999199989484623,
+    "calls": 14,
+    "forecasts_sha256": "ccc1e140af6c570623b763ae9f5e31cd7ed838666beb97087a7a96f49c75c545",
+    "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+    "torch": "2.14.1+cu126",
+    "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+    "details": {
+      "model": "ewma"
+    },
+    "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+  },
+  {
+    "status": "complete",
+    "model": "ridge",
+    "device": "cpu",
+    "setup_ms": 8002.992100002302,
+    "total_prediction_ms": 3.459599996858742,
+    "calls": 14,
+    "forecasts_sha256": "8891cc3953e4c58fe12bb9a8ae763293ea1001fc6c0cc1ba98a94db7e40fdda7",
+    "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+    "torch": "2.14.1+cu126",
+    "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+    "details": {
+      "model": "ridge",
+      "fitted_on": "none; reused frozen local artifact",
+      "artifact_sha256": "5a6cc6f63e6eada84c78ba35194764fe459168220daa4b085898ddf0be0e8fc2"
+    },
+    "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+  },
+  {
+    "status": "complete",
+    "model": "small-lstm",
+    "device": "cuda",
+    "setup_ms": 888.7430999966455,
+    "total_prediction_ms": 27.873600003658794,
+    "calls": 14,
+    "forecasts_sha256": "25c79b7ee82b4eac5a46f8affb70af44ba436d3755561f8b261e31c35cf8f556",
+    "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+    "torch": "2.14.1+cu126",
+    "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+    "details": {
+      "model": "small-lstm",
+      "fitted_on": "none; reused frozen local artifact",
+      "artifact_sha256": "79e5d93de29bb9da126ca22fef50a2eeed7742f41050b3c07faedff225f2d6cd"
+    },
+    "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+  },
+  {
+    "status": "complete",
+    "model": "recent-window",
+    "device": "cpu",
+    "setup_ms": 0.0030000010156072676,
+    "total_prediction_ms": 0.276400001894217,
+    "calls": 14,
+    "forecasts_sha256": "1607be4187218ca7df20205f08a494df8093d414da0a43a60c1c933dd24cc474",
+    "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+    "torch": "2.14.1+cu126",
+    "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+    "details": {
+      "adapter": "two-window one-step extrapolation, constant over three-step benefit horizon"
+    },
+    "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+  },
+  {
+    "status": "complete",
+    "model": "toto-4m",
+    "device": "cuda",
+    "setup_ms": 27923.329099998227,
+    "total_prediction_ms": 869.4475999873248,
+    "calls": 14,
+    "forecasts_sha256": "20a448683ac050659bc1b6e1e6bc0642abb5494ace2e26e8056699932cf3bd22",
+    "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+    "torch": "2.14.1+cu126",
+    "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+    "details": {
+      "model": "toto-4m",
+      "checkpoint": "Datadog/Toto-2.0-4m",
+      "revision": "8306a9801cf98c0f5ffe4b2dcc8f496e616d84d9",
+      "fitted_on": "none; frozen public pretrained checkpoint"
+    },
+    "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+  },
+  {
+    "status": "complete",
+    "model": "toto-22m",
+    "device": "cuda",
+    "setup_ms": 1040.3393000015058,
+    "total_prediction_ms": 1122.6620000015828,
+    "calls": 14,
+    "forecasts_sha256": "041e1b6404ae8223b3192f006c0eb6b5507354c83ab7dd794a74c77f28106cc7",
+    "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+    "torch": "2.14.1+cu126",
+    "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+    "details": {
+      "model": "toto-22m",
+      "checkpoint": "Datadog/Toto-2.0-22m",
+      "revision": "685e4ae3e2be8d8998025e53dd98e7fdcb296a89",
+      "fitted_on": "none; frozen public pretrained checkpoint"
+    },
+    "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+  },
+  {
+    "status": "complete",
+    "model": "toto-313m",
+    "device": "cuda",
+    "setup_ms": 12352.083200006746,
+    "total_prediction_ms": 4614.375699995435,
+    "calls": 14,
+    "forecasts_sha256": "cf0b4f7178417b862a33ec8cafe9fd9fc7810e6298a7818cba3ae55e8f976e0c",
+    "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+    "torch": "2.14.1+cu126",
+    "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+    "details": {
+      "model": "toto-313m",
+      "checkpoint": "Datadog/Toto-2.0-313m",
+      "revision": "a7bab288f5e95f8606f8306f86659357e1c001ef",
+      "fitted_on": "none; frozen public pretrained checkpoint"
+    },
+    "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+  },
+  {
+    "status": "complete",
+    "model": "chronos-2",
+    "device": "cuda",
+    "setup_ms": 3316.4352999956463,
+    "total_prediction_ms": 1069.9481000265223,
+    "calls": 14,
+    "forecasts_sha256": "7005a632229726e67dda828e83cd31cf2a46632ffae0b09211a2c0aebeb77f4e",
+    "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+    "torch": "2.14.1+cu126",
+    "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+    "details": {
+      "model": "chronos-2",
+      "checkpoint": "amazon/chronos-2",
+      "revision": "29ec3766d36d6f73f0696f85560a422f50e8498c",
+      "fitted_on": "none; frozen public pretrained checkpoint"
+    },
+    "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+  },
+  {
+    "status": "complete",
+    "model": "chronos-bolt-tiny",
+    "device": "cuda",
+    "setup_ms": 250.12900000001537,
+    "total_prediction_ms": 623.5843000031309,
+    "calls": 14,
+    "forecasts_sha256": "fd9fc17101c6e4fd66adab205f49c65f4bf9f1628c9863b205e0b9e0600f29ab",
+    "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+    "torch": "2.14.1+cu126",
+    "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+    "details": {
+      "model": "chronos-bolt-tiny",
+      "checkpoint": "amazon/chronos-bolt-tiny",
+      "revision": "a0e552de83495b5c28c14c71c374f3e33280b340",
+      "fitted_on": "none; frozen public pretrained checkpoint"
+    },
+    "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+  },
+  {
+    "status": "complete",
+    "model": "tirex-2",
+    "device": "cuda",
+    "setup_ms": 8242.653799999971,
+    "total_prediction_ms": 3092.464299996209,
+    "calls": 14,
+    "forecasts_sha256": "d9370ef36abac6b002242e0ee2acbebec71f09ac916c03e3f34dd2a6c6ea2d63",
+    "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+    "torch": "2.14.1+cu126",
+    "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+    "details": {
+      "model": "tirex-2",
+      "checkpoint": "NX-AI/TiRex-2",
+      "revision": "30788a311699acba7e6393ad9700ea7b7cb9bb2d",
+      "fitted_on": "none; frozen public pretrained checkpoint",
+      "pad_context": false,
+      "execution": "native eager PyTorch fallback; no Triton or CUDA graphs",
+      "streaming": "full observed context recomputed per call; no state-carrying API claim"
+    },
+    "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+  },
+  {
+    "status": "complete",
+    "model": "timesfm-3",
+    "device": "cuda",
+    "setup_ms": 11422.278500001994,
+    "total_prediction_ms": 8073.730600008275,
+    "calls": 14,
+    "forecasts_sha256": "ff584998cda5fca19d51575d4f73af2eb5314327a8b39e67b7d868bb972292e6",
+    "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+    "torch": "2.14.1+cu126",
+    "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+    "details": {
+      "model": "timesfm-3",
+      "checkpoint": "google/timesfm-3.0-pytorch",
+      "revision": "43046b85ec22d584a13f8098c2ed39c889e129c2",
+      "fitted_on": "none; frozen public pretrained checkpoint",
+      "weight_license": "timesfm-non-commercial-license-v1.0; academic non-production test only",
+      "symmetric_averaging": false
+    },
+    "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+  },
+  {
+    "status": "complete",
+    "model": "persistence-lstm",
+    "device": "cuda",
+    "setup_ms": 35.88830000080634,
+    "total_prediction_ms": 43.220100000326056,
+    "calls": 14,
+    "forecasts_sha256": "d94b9a69ff7d9bbf33a66e6dd4649a98bb3ba99918986f60f938a94ee902126b",
+    "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+    "torch": "2.14.1+cu126",
+    "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+    "details": {
+      "artifact": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\models\\lstm\\twitter-topology-transfer\\hotbucket_lstm.pt",
+      "artifact_sha256": "6d9abf764f80bfbcba04c571017725f16ad2b9289083b0606e48639b2edfd6b7",
+      "fitted_on": "none; frozen existing checkpoint",
+      "adapter": "probability plus predicted GET share times latest cluster demand"
+    },
+    "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+  },
+  {
+    "status": "complete",
+    "model": "utility-lstm-gate",
+    "device": "cuda",
+    "setup_ms": 8.992200004286133,
+    "total_prediction_ms": 43.085700017400086,
+    "calls": 14,
+    "forecasts_sha256": "b23efdd914ea0976c633c19ee915beabd4856c12fed708bba5cac1b3ad39bef9",
+    "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+    "torch": "2.14.1+cu126",
+    "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+    "details": {
+      "artifact": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\models\\comparison\\twitter-relative-temporal\\utility-lstm-regret\\hotbucket_utility_lstm.pt",
+      "artifact_sha256": "bb0d8d16802e75e582ae3755cb3a415de7f55d04876422298303ac63c658f233",
+      "fitted_on": "none; frozen existing checkpoint",
+      "adapter": "benefit-probability gate plus current GET count; simulator-trained utility-ms head NOT used"
+    },
+    "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+  }
+]

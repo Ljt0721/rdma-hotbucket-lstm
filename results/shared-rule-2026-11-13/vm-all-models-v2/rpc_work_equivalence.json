@@ -1,0 +1,127 @@
+{
+  "groups": [
+    {
+      "rpc_work_sha256": "70e7a5a3c31a2e5f8143c60ec44833ba137e9176d52d82e6b815c91dfecf36d7",
+      "members": [
+        {
+          "model": "tirex-2",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 25853.646947
+        }
+      ],
+      "min_actual_rdma_batch_ms": 25853.646947,
+      "max_actual_rdma_batch_ms": 25853.646947
+    },
+    {
+      "rpc_work_sha256": "d347e296ff512ab2abe8189da7527b485f448d4242e373e6ef1512c43fd1fcdb",
+      "members": [
+        {
+          "model": "ewma",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 25681.421179
+        },
+        {
+          "model": "toto-22m",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 30100.166419
+        }
+      ],
+      "min_actual_rdma_batch_ms": 25681.421179,
+      "max_actual_rdma_batch_ms": 30100.166419
+    },
+    {
+      "rpc_work_sha256": "c34aabe022fa3b8df10e19931c07abd94017ae9bb18deb5396db8fa0845de22a",
+      "members": [
+        {
+          "model": "chronos-bolt-tiny",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 26945.432078
+        },
+        {
+          "model": "ridge",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 32750.071527
+        },
+        {
+          "model": "persistence-lstm",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 32440.439895
+        },
+        {
+          "model": "utility-lstm-gate",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 28825.769303
+        },
+        {
+          "model": "no-action",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 30061.540028
+        },
+        {
+          "model": "small-lstm",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 29480.106978
+        }
+      ],
+      "min_actual_rdma_batch_ms": 26945.432078,
+      "max_actual_rdma_batch_ms": 32750.071527
+    },
+    {
+      "rpc_work_sha256": "dc4bb7334dfd5c74115a1a6e2f0bff08d9d326999bf251c889e2df80a9a918aa",
+      "members": [
+        {
+          "model": "recent-window",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 34553.344557
+        },
+        {
+          "model": "last-value",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 36559.739589
+        },
+        {
+          "model": "recent-trend",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 34683.104031
+        }
+      ],
+      "min_actual_rdma_batch_ms": 34553.344557,
+      "max_actual_rdma_batch_ms": 36559.739589
+    },
+    {
+      "rpc_work_sha256": "068582f3f3d25352f861a34e20b541821784efc0b21003b4786458e4c8e44bdb",
+      "members": [
+        {
+          "model": "toto-313m",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 26792.584072
+        },
+        {
+          "model": "toto-4m",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 35310.271445
+        },
+        {
+          "model": "timesfm-3",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 35557.808329
+        }
+      ],
+      "min_actual_rdma_batch_ms": 26792.584072,
+      "max_actual_rdma_batch_ms": 35557.808329
+    },
+    {
+      "rpc_work_sha256": "7047d008dd1abb52138ba6f12e5113f17bd1c438a31d747be0a4d15d0e4e6cfb",
+      "members": [
+        {
+          "model": "chronos-2",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 36531.80465
+        }
+      ],
+      "min_actual_rdma_batch_ms": 36531.80465,
+      "max_actual_rdma_batch_ms": 36531.80465
+    }
+  ],
+  "scope": "Same recorded per-node operation/status/byte-count sequence, excluding timestamps. Timing differences in these groups cannot be attributed to different replication work alone."
+}

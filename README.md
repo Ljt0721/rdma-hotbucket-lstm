@@ -3,10 +3,24 @@
 Research prototype for testing whether low-frequency LSTM prediction can improve severe read
 hotspots in a small RDMA-style entity-state key-value store after data-copy cost is counted.
 
-The project is intentionally built in stages. The current stage combines a deterministic C++
-simulator with an offline PyTorch training pipeline. The simulator creates moving bucket hotspots,
-routes GET/PUT requests across memory nodes, applies temporary read replicas, and can export raw
-window-level demand without allowing a balancing policy to alter the training trace.
+The project has three separate execution paths: a deterministic C++ simulator, a dashboard
+that can send real RDMA replica copies, and a command-line remote KV service where CRUD and
+replication both run across VMs. Prediction is currently prepared offline from past-only inputs;
+an online neural control loop is not implemented. These paths have different measurement limits
+and their results must not be combined as one end-to-end benchmark.
+
+## Resume checkpoint: 29 November 2026
+
+Start with [the project-state index](docs/project-state-2026-11-29.md) for the current
+code paths, VM builds, saved experiments and remaining work. The latest complete model
+comparison is dated 13 November: fifteen predictors plus no action use one shared rule.
+It establishes neither a stable winner nor an LSTM speedup on real remote CRUD.
+
+The working branch is `research/rdma-kv-baseline`. Source, tests, the small project-trained
+checkpoints and selected result summaries are versioned. Raw RPC logs, training corpora,
+downloaded foundation weights and generated archives remain on the lab machine; see
+[the evidence retention policy](results/README.md). No historical experiment is relabelled
+as a result of this checkpoint.
 
 ## Current status
 
@@ -20,11 +34,15 @@ window-level demand without allowing a balancing policy to alter the training tr
 - Temporary bucket replicas backed by copied entity bytes, TTL reclamation, and GET read splitting
 - Write-amplification and configurable copy-cost model
 - No-action, reactive, recent-window, and cost-aware LSTM policies
+- A paper-derived KVSwitch-style baseline in the same policy interface
 - Reproducible CSV logs and unit tests
 - Policy-independent traces with stable, step, ramp, gradual, burst, and random hotspots
-- Chronological train/validation/test construction using six windows to predict the next window
+- Chronological train/validation/test construction with task-specific history and forecast horizons
 - A small shared LSTM with early stopping, checkpoints, metrics, and test prediction export
+- Controlled LSTM, TCN, TSMixer, DLinear, and LightGBM predictor comparison
 - A conditional hotspot-load head consistent with probability-weighted copy benefit
+- Real Twitter cache-trace replay with paired copy/no-copy utility labels
+- Guarded-residual Utility-LSTM with event-triggered inference and a placement safety margin
 - Frozen prediction replay with copy cost, measured inference overhead, and paired comparisons
 - Versioned bucket bundles containing real entity bytes, allocation boundaries, TTL, and checksum
 - RDMA replica services that validate and commit bucket bundles before returning an ACK
@@ -36,6 +54,12 @@ The trained LSTM is connected to the replication policy through a prediction CSV
 accepted copy decision to the selected RDMA replica service and updates routing only after the
 remote node validates and commits the bucket. Soft-RoCE is useful for protocol correctness, but
 physical-RNIC measurements are still required for hardware performance claims.
+
+The November 2026 foundation-model screen tested Toto 2.0, Chronos-2/Bolt, TiRex-2,
+and TimesFM 3 alongside simple forecasting baselines on the RTX 4060. It does not replace
+the current controller or establish a KV speedup. Results, model-call costs, data limits
+and reproduction commands are in
+[`docs/foundation-model-screen-2026-11-13.md`](docs/foundation-model-screen-2026-11-13.md).
 
 The open-source selection and staged implementation plan are documented in
 [`docs/open-source-survey.md`](docs/open-source-survey.md). The project deliberately reuses small,
@@ -125,10 +149,16 @@ python -m ml.build_dataset
 python -m ml.train --epochs 3 --device cpu
 ```
 
-The model sees six recent 30-second measurements for one bucket. Its outputs are the probability
-that the bucket will be a severe GET hotspot in the next window and the predicted next-window GET
-share. Training artifacts are written to `models/lstm/`; raw and prepared data remain untracked
-under `data/`. See [`ml/README.md`](ml/README.md) for the exact fields and split rules.
+The persistence model sees six recent 30-second measurements for one bucket after its first severe
+window. It predicts whether at least two of the next three windows will remain severe and estimates
+their mean GET share. Training artifacts are written to `models/lstm/`; raw and prepared data remain
+untracked under `data/`. See [`ml/README.md`](ml/README.md) for the exact fields and split rules.
+
+The topology-transfer experiment trains one shared checkpoint on 2/32, 4/64, and 8/128
+Node/Bucket configurations, uses the unseen 3/48 configuration for validation, then performs the
+final frozen test on 5/80 and 7/112. It uses relative features rather than Node IDs, Bucket IDs, or
+topology sizes. The commands and current results are in
+[`docs/topology-transfer-experiment.md`](docs/topology-transfer-experiment.md).
 
 Export frozen test predictions, measure one ten-bucket CPU inference, and replay all four policies:
 
@@ -158,6 +188,20 @@ The validation-only gate correction and fresh-seed confirmation are recorded in
 [`docs/prediction-improvement.md`](docs/prediction-improvement.md).
 The calibrated conditional-regression experiment is recorded in
 [`docs/conditional-hotspot-regression.md`](docs/conditional-hotspot-regression.md).
+The original frozen-model comparison is recorded in
+[`docs/model-comparison-experiment.md`](docs/model-comparison-experiment.md). In that experiment,
+no learned model beat the recent-window baseline because learned decisions were restricted to
+already severe buckets. The later
+[`pre-hot utility experiment`](docs/prehot-utility-experiment.md) removed that unintended gate,
+trained on selective pre-hot copy utility, and reduced mean completion time by 3.27% against
+Recent-window on a new 48-trace confirmation corpus. This is a controlled simulator result, not
+yet a physical-RNIC or production-workload claim.
+
+The public-request-trace extension is documented in
+[`docs/real-twitter-utility-experiment.md`](docs/real-twitter-utility-experiment.md). On ten longer
+Twitter clusters excluded from model development, the frozen guarded-residual controller reduced
+aggregate replay time by 1.761% against Recent-window. The paired bootstrap interval still crosses
+zero, so this is promising simulator evidence rather than a claim of consistent production gain.
 
 ## Live dashboard
 
@@ -199,6 +243,12 @@ only windows earlier than its target. Local mode replays those predictions in th
 simulator; Real RDMA mode sends the prediction file to the compute VM and performs every accepted
 copy with `IBV_WR_RDMA_WRITE`. This is reproducible offline inference, not online retraining.
 
+The **Same-trace policy comparison** button runs no action, reactive copying, KVSwitch-style
+prediction, recent-window prediction, and cost-aware LSTM with the same seed and request order. It
+also replays 10,000 CREATEs and 1,000 DELETEs against a real C++ in-memory entity store. The table
+keeps actual local CRUD execution time separate from modeled distributed completion time and node
+overload rate. See `docs/baseline-reproduction.md` for the scope of every baseline.
+
 ### One-time setup after cloning
 
 The current Windows lab machine already has these dependencies. On a fresh checkout, install Git,
@@ -207,7 +257,7 @@ Node.js LTS, Python, CMake, and a C++17 compiler, then run:
 ```powershell
 git clone --recurse-submodules https://github.com/Ljt0721/rdma-hotbucket-lstm.git
 cd rdma-hotbucket-lstm
-git checkout agent/open-source-survey
+git switch research/rdma-kv-baseline
 git submodule update --init --recursive
 
 python -m pip install -r ml/requirements.txt
@@ -218,8 +268,8 @@ npm install
 cd ..
 ```
 
-The trained checkpoint and default HBKV entity snapshot are versioned in the repository, so normal
-dashboard use does not require retraining the LSTM.
+The topology-transfer checkpoint and default HBKV entity snapshot are versioned in the repository,
+so normal dashboard use does not require retraining the LSTM.
 
 ### Local simulation from a stopped project
 
@@ -466,6 +516,87 @@ cd dashboard
 npm run verify:live
 ```
 
+## Actual remote KV path
+
+The separate `hotbucket_rdma_kv` executable runs CREATE/GET/UPDATE/DELETE on memory-node processes.
+Request and response payloads cross the VMs using persistent RDMA sessions. It adds acknowledged
+replica installation, invalidation before writes, version checks and physical window-based expiry.
+It currently supports one single-threaded writer/coordinator, not independent writers or recovery.
+This path is **not yet wired to the dashboard or an online LSTM controller**. The separate
+shared-rule runner can replay frozen predictor outputs through this path. The November 13
+update adds bounded parallel GET batches across nodes, while writes and replica changes
+remain behind read barriers. The runner now defaults to the isolated
+`/home/ljt/rdma-remote-kv-20261113` build; older binaries do not accept its new batch option.
+
+With the updated isolated build deployed on both VMs, verify and run a new paired remote batch:
+
+```powershell
+python -u scripts/run_remote_kv.py --verify-only --output-dir results/remote-kv-new-verification
+python -u scripts/run_remote_kv.py --repeat 5 --warmup 1 --output-dir results/remote-kv-new-comparison
+python scripts/audit_remote_kv.py --input-dir results/remote-kv-new-comparison
+python scripts/plot_remote_kv.py --input-dir results/remote-kv-new-comparison
+```
+
+The runner saves the unoptimized no-copy control, exact workload, application logs, receiver logs
+and measured batch wall times. This initial sequential correctness benchmark is not an overload
+throughput test. Setup and measurement limits are in
+[the implementation record](docs/remote-kv-implementation.md). Earlier simulator figures below
+remain simulator figures; they are not retroactively relabelled as remote-KV measurements.
+
+The parallel/serial experiment, raw measurements, timing instability, and the distinction
+between the dashboard LSTM and experimental Utility-LSTM are documented in
+[`docs/parallel-kv-and-lstm-status-2026-11-13.md`](docs/parallel-kv-and-lstm-status-2026-11-13.md).
+
+The separate shared-rule pilot connects frozen outputs from fifteen predictors to
+one replication/placement rule and replays identical remote CRUD. It uses the isolated
+`/home/ljt/rdma-shared-rule-20261113` KV protocol-v3 build, not the dashboard build.
+Actual RDMA batch time and offline forecast cost remain separate measurements. See
+[`docs/shared-rule-model-comparison-2026-11-13.md`](docs/shared-rule-model-comparison-2026-11-13.md).
+
+## Saved paired paper-policy experiments
+
+The November experiment includes `no-action` (no adaptive copying), reactive copying,
+KVSwitch-style, NetKV-inspired, Recent-window and Utility-LSTM under one command-line harness.
+The two paper-derived policies are documented adaptations, not complete author-system reproductions.
+The saved batches include 300 measured model replays and 90 VM-copy replays, with dedicated
+unoptimized controls, raw per-window CSVs and receiver logs. Methods, results and measurement limits
+are in [the experiment record](docs/paper-baseline-experiment-2026-11-08.md).
+
+To regenerate plots and independently verify existing data without rerunning VMs:
+
+```powershell
+python scripts/audit_paper_baselines.py --input-dir results/paper-baselines-2026-11-08/vm-repeated
+python scripts/plot_paper_baselines.py --input-dir results/paper-baselines-2026-11-08/vm-repeated
+```
+
+To repeat the model batch, first build the current simulator and choose a **new** output folder:
+
+```powershell
+.\scripts\build_windows.ps1 -OutputDirectory build-paper-baselines
+python scripts/run_paper_baselines.py `
+  --transport simulation --repeat 5 --warmup 1 `
+  --calibration results/paper-baselines-2026-11-08/calibration/summary.json `
+  --threshold-settings results/paper-baselines-2026-11-08/threshold-validation-model/selected.json `
+  --output-dir results/paper-baselines-new-model-run
+```
+
+With both VMs running and the isolated November build present on both guests, the VM-copy batch is:
+
+```powershell
+python scripts/run_paper_baselines.py `
+  --transport soft-roce --entities 1024 --bucket-size-mib 0 --repeat 5 --warmup 1 `
+  --trace-ids twitter-cluster019 twitter-cluster020 twitter-cluster022 `
+  --calibration results/paper-baselines-2026-11-08/calibration/summary.json `
+  --threshold-settings results/paper-baselines-2026-11-08/threshold-validation-vm/selected.json `
+  --output-dir results/paper-baselines-new-vm-run
+```
+
+This script starts and cleans up its own receiver services. It never overwrites an existing output
+folder. The VM run transfers actual serialized bucket bytes, while GET/PUT still run in the local
+C++ store and distributed service time remains modeled. Frozen LSTM predictions are replayed; this
+is not live model inference or a full remote KV benchmark. The small VM batch did not show an LSTM
+advantage. Its no-action and negative results are saved alongside every other policy.
+
 ## Repository layout
 
 ```text
@@ -476,21 +607,24 @@ ml/                 Trace generation, dataset preparation, LSTM model, and train
 scripts/            Repeatable multi-policy experiment runner
 configs/            Reproducible run examples and parameter notes
 docs/               Research design and upstream attribution
-results/            Generated CSV files (ignored by Git)
+results/            Selected evidence in Git; raw generated data retained locally
 third_party/         External research artifacts as Git submodules
 ```
 
 ## Next implementation milestones
 
-1. Send replica-expiry commands to the remote service so physical and simulated lifetimes match.
-2. Calibrate copy, metadata, and request service costs on physical RDMA hardware.
-3. Create a validation-only model experiment for abrupt hotspots; do not tune against the consumed
-   formal test interval.
-4. Generate a new untouched test corpus and repeat the primary comparison after calibration.
+1. Stabilize repeated no-action and Recent-window timing before interpreting small improvements.
+2. Validate model output scaling and account for future writes and replica invalidation cost.
+3. Connect a small frozen predictor set to an online remote-KV experiment with identical requests.
+4. Reserve new workloads for final comparison, then scale entity count and client concurrency.
+5. Use physical RNIC measurements before making hardware-RDMA performance claims.
 
 ## Research rule
 
-LSTM will predict future bucket demand, but it will not directly order a copy. A separate
-cost-aware rule will compare expected benefit with copy cost and wrong-prediction risk. A negative
-result is valid: if LSTM does not reduce end-to-end completion time, the thesis will report that a
-simpler policy is more suitable under the tested conditions.
+The original LSTM predicts whether an observed hot bucket will remain hot. The Utility-LSTM variant
+instead learns whether a copy repays its measured cost from paired simulator outcomes. Neither
+model selects a destination node. A separate controller checks available nodes and rejects actions
+whose optimistic benefit cannot cover copy cost plus a safety margin. The latest unseen-cluster
+replay improved accounted simulator time, but its confidence interval still includes zero. The
+later shared-rule remote experiment does not establish a neural speedup. The thesis must report
+both observations and their uncertainty rather than assuming the learned method always wins.

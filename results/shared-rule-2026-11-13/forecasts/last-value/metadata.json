@@ -1,0 +1,16 @@
+{
+  "status": "complete",
+  "model": "last-value",
+  "device": "cpu",
+  "setup_ms": 1.914000000397209,
+  "total_prediction_ms": 0.2908000024035573,
+  "calls": 14,
+  "forecasts_sha256": "2370efcdc722fdf0ada5c06a19125ac7f2e46803de4b858c0698534670526035",
+  "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+  "torch": "2.14.1+cu126",
+  "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+  "details": {
+    "model": "last-value"
+  },
+  "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+}

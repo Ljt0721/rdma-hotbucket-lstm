@@ -1,0 +1,36 @@
+{
+  "status": "passed",
+  "models_verified": [
+    "last-value",
+    "recent-trend",
+    "ewma",
+    "ridge",
+    "small-lstm",
+    "toto-4m",
+    "toto-22m",
+    "chronos-2",
+    "chronos-bolt-tiny",
+    "tirex-2",
+    "timesfm-3",
+    "toto-313m"
+  ],
+  "failed_models": [],
+  "validation_cases": 576,
+  "validation_traces": 6,
+  "dataset_sha256": "e6ebc89995cbe7d2fe172d4811300837cee5f9c2f951825a129c9a1c38ac4945",
+  "model_sources": {
+    "last-value": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\context32-v3",
+    "recent-trend": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\context32-v3",
+    "ewma": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\context32-v3",
+    "ridge": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\context32-v3",
+    "small-lstm": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\context32-v3",
+    "toto-4m": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\context32-v3",
+    "toto-22m": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\context32-v3",
+    "chronos-2": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\context32-v3",
+    "chronos-bolt-tiny": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\context32-v3",
+    "tirex-2": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\context32-v3",
+    "timesfm-3": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\context32-v3",
+    "toto-313m": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\context32-toto313-v4"
+  },
+  "scope": "Recomputed saved forecast metrics, not a KV replay or a blind final test. CPU latency is the measured Windows public-API path."
+}

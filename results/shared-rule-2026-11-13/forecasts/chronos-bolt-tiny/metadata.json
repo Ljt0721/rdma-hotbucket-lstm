@@ -1,0 +1,19 @@
+{
+  "status": "complete",
+  "model": "chronos-bolt-tiny",
+  "device": "cuda",
+  "setup_ms": 250.12900000001537,
+  "total_prediction_ms": 623.5843000031309,
+  "calls": 14,
+  "forecasts_sha256": "fd9fc17101c6e4fd66adab205f49c65f4bf9f1628c9863b205e0b9e0600f29ab",
+  "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+  "torch": "2.14.1+cu126",
+  "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+  "details": {
+    "model": "chronos-bolt-tiny",
+    "checkpoint": "amazon/chronos-bolt-tiny",
+    "revision": "a0e552de83495b5c28c14c71c374f3e33280b340",
+    "fitted_on": "none; frozen public pretrained checkpoint"
+  },
+  "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+}

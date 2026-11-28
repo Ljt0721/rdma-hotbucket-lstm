@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "measured_runs": 6,
+  "no_action_controls": 3,
+  "business_operations_per_run": 2216,
+  "measured_remote_rpcs": 13581,
+  "read_batch_size": 32,
+  "boundary": "Single deterministic synthetic trace, bounded per-node request concurrency, shared-host Soft-RoCE. Not proof of multi-host overload mitigation or LSTM superiority."
+}

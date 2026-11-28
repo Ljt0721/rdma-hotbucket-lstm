@@ -1,0 +1,18 @@
+{
+  "status": "complete",
+  "model": "ridge",
+  "device": "cpu",
+  "setup_ms": 8002.992100002302,
+  "total_prediction_ms": 3.459599996858742,
+  "calls": 14,
+  "forecasts_sha256": "8891cc3953e4c58fe12bb9a8ae763293ea1001fc6c0cc1ba98a94db7e40fdda7",
+  "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+  "torch": "2.14.1+cu126",
+  "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+  "details": {
+    "model": "ridge",
+    "fitted_on": "none; reused frozen local artifact",
+    "artifact_sha256": "5a6cc6f63e6eada84c78ba35194764fe459168220daa4b085898ddf0be0e8fc2"
+  },
+  "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+}

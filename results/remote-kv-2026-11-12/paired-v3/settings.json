@@ -1,0 +1,24 @@
+{
+  "status": "complete",
+  "nodes": 5,
+  "buckets": 16,
+  "repeat": 5,
+  "warmup": 1,
+  "seed": 42,
+  "workload_sha256": "a6ff030100ebf0949ef1ebd19a383413cf81508e16db5085160a16e826620010",
+  "scope": "Synthetic deterministic CRUD, actual remote RDMA request AND response. Single outstanding request, one writer; not an overload/throughput scalability experiment. No live LSTM inference.",
+  "remote_root": "/home/ljt/rdma-remote-kv-20261112",
+  "verify_only": false,
+  "policies": [
+    "no-action",
+    "reactive-copy"
+  ],
+  "source_sha256": {
+    "src\\remote_kv.cpp": "26021cc8c3df6a35f5e384192e97714ff1989d77254d9936cf444e78657118e8",
+    "rdma\\rdma_replication.cpp": "d1dcf4de9364af67280cf97bf0a74e96a3413b66a38507eadac5505f56866faf",
+    "rdma\\rdma_kv_main.cpp": "69759c9484b7444bf1d9aae8d12f3906f915a849456e97e7409a56a9fbf88933",
+    "scripts\\run_remote_kv.py": "c138058cae45c13e435e9309bb8c4258a940c33289817e5121013b5793955175"
+  },
+  "rdma-memory": "memory-node\nlink rxe_ens37/1 state ACTIVE physical_state LINK_UP netdev ens37 \n",
+  "rdma-client": "compute-client\nlink rxe_ens37/1 state ACTIVE physical_state LINK_UP netdev ens37 \n"
+}

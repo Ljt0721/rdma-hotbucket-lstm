@@ -1,0 +1,19 @@
+{
+  "status": "complete",
+  "model": "utility-lstm-gate",
+  "device": "cuda",
+  "setup_ms": 8.992200004286133,
+  "total_prediction_ms": 43.085700017400086,
+  "calls": 14,
+  "forecasts_sha256": "b23efdd914ea0976c633c19ee915beabd4856c12fed708bba5cac1b3ad39bef9",
+  "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+  "torch": "2.14.1+cu126",
+  "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+  "details": {
+    "artifact": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\models\\comparison\\twitter-relative-temporal\\utility-lstm-regret\\hotbucket_utility_lstm.pt",
+    "artifact_sha256": "bb0d8d16802e75e582ae3755cb3a415de7f55d04876422298303ac63c658f233",
+    "fitted_on": "none; frozen existing checkpoint",
+    "adapter": "benefit-probability gate plus current GET count; simulator-trained utility-ms head NOT used"
+  },
+  "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+}

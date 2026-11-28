@@ -1,0 +1,16 @@
+{
+  "status": "complete",
+  "model": "ewma",
+  "device": "cpu",
+  "setup_ms": 1.454800003557466,
+  "total_prediction_ms": 13.999199989484623,
+  "calls": 14,
+  "forecasts_sha256": "ccc1e140af6c570623b763ae9f5e31cd7ed838666beb97087a7a96f49c75c545",
+  "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+  "torch": "2.14.1+cu126",
+  "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+  "details": {
+    "model": "ewma"
+  },
+  "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+}

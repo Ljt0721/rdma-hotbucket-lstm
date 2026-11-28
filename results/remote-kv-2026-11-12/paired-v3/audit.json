@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "measured_runs": 10,
+  "no_action_controls": 5,
+  "business_operations_per_run": 952,
+  "measured_remote_rpcs": 10010,
+  "boundary": "Single deterministic synthetic trace, one outstanding request, shared-host Soft-RoCE. Not evidence of hotspot throughput gain or LSTM superiority."
+}

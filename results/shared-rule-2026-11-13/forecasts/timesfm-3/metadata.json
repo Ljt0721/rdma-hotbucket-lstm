@@ -1,0 +1,21 @@
+{
+  "status": "complete",
+  "model": "timesfm-3",
+  "device": "cuda",
+  "setup_ms": 11422.278500001994,
+  "total_prediction_ms": 8073.730600008275,
+  "calls": 14,
+  "forecasts_sha256": "ff584998cda5fca19d51575d4f73af2eb5314327a8b39e67b7d868bb972292e6",
+  "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+  "torch": "2.14.1+cu126",
+  "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+  "details": {
+    "model": "timesfm-3",
+    "checkpoint": "google/timesfm-3.0-pytorch",
+    "revision": "43046b85ec22d584a13f8098c2ed39c889e129c2",
+    "fitted_on": "none; frozen public pretrained checkpoint",
+    "weight_license": "timesfm-non-commercial-license-v1.0; academic non-production test only",
+    "symmetric_averaging": false
+  },
+  "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+}

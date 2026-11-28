@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "transport": "simulation",
+  "total_runs_including_warmup": 360,
+  "measured_runs": 300,
+  "no_action_controls": 50,
+  "verified_measured_rdma_copies": 0,
+  "checks": [
+    "input and output SHA256",
+    "complete paired policy/repetition grid",
+    "same bucket-window GET/PUT demand",
+    "actual local CRUD counts and zero failures",
+    "zero replicas in no-action",
+    "dedicated no-action summary matches raw-run index"
+  ],
+  "run_time_source_snapshot_verified": true,
+  "lstm_recent_schedule_comparison": null,
+  "boundary": "This audit checks recorded telemetry and local CRUD, not remote mutable-KV correctness or full-system speedup."
+}

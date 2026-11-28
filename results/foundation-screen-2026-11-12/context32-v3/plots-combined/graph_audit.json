@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "dataset_sha256": "e6ebc89995cbe7d2fe172d4811300837cee5f9c2f951825a129c9a1c38ac4945",
+  "graph_directory": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\toto4m-cpu-graph-v5",
+  "validation_cases": 576,
+  "identical_hotspot_classifications": true,
+  "paired_cpu_speedup": 1.8395050066968937,
+  "accuracy": {
+    "get_mae": 6.260251522064209,
+    "get_wape_pct": 5.78806209564209,
+    "trace_macro_wape_pct": 63.551714382754454,
+    "persistent_hot_f1": 0.5714285714285714,
+    "true_hot_cases": 7,
+    "predicted_hot_cases": 7,
+    "true_positive": 4,
+    "false_positive": 3,
+    "false_negative": 3
+  },
+  "scope": "Saved-artifact audit; not a new timing or end-to-end KV test."
+}

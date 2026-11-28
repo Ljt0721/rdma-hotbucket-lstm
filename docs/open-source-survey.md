@@ -30,6 +30,9 @@ considered. A paper artifact without a clear reuse licence is studied but not co
 | [dmemsys/FUSEE](https://github.com/dmemsys/FUSEE) | Replicated metadata, client-side memory management, microbenchmarks, and KV operations | Large testbed, older Ubuntu/ConnectX assumptions, and no detected root licence | Study source and paper only; do not copy code |
 | [SJTU-IPADS/xstore](https://github.com/SJTU-IPADS/xstore) | Separates learned-model training, serialization, and RDMA lookup; shows model overhead must be measured | Predicts key positions rather than future load; SATA licence | Architecture reference only |
 | [dlekkas/netcache](https://github.com/dlekkas/netcache) | Count-Min Sketch, hot-key reports, controller decisions, and LFU-style eviction | Requires P4/BMv2; no detected root licence; detects current demand | Study hotspot measurement, but implement our own bucket counters |
+| [netx-repo/netcache-p4](https://github.com/netx-repo/netcache-p4) | Apache-2.0 BMv2 implementation of the SOSP 2017 NetCache design | Requires a programmable-switch environment and caches values rather than creating memory-node replicas | Reproducible external cache reference, not a same-path policy |
+| [efficient/HERD](https://github.com/efficient/HERD) | Apache-2.0 artifact for the SIGCOMM 2014 one-round-trip RDMA KV path | Targets old ConnectX/OFED environments and does not address hotspot placement | Reuse request-path lessons; `rdma_bench` already contains HERD examples |
+| [KVSwitch paper](https://doi.org/10.3390/electronics8091008) | Two-window weighted hot-item estimate, adaptive threshold, ring replica placement, and GET redirection | No official source artifact was found; original implementation targets a Tofino switch | Reimplement the published equation as a clearly labelled bucket-level adaptation |
 | [brianfrankcooper/YCSB](https://github.com/brianfrankcooper/YCSB) | Standard GET/UPDATE workload mixes, skew controls, and repeatable benchmarking conventions | Java framework is unnecessary for the custom C++ prototype; default traces do not move hotspots | Reproduce the relevant workload rules in our trace generator and add moving hotspots |
 | [valkey-io/valkey](https://github.com/valkey-io/valkey) | Mature KV server with experimental Linux RDMA transport | Very large codebase and different data/replication design | Optional external comparison only, not the thesis base |
 | [pytorch/pytorch](https://github.com/pytorch/pytorch) | Maintained `torch.nn.LSTM`, data loading, training, and model export | A full framework; inference must remain outside the request path | Install as a Python dependency |
@@ -103,6 +106,7 @@ system's own previous actions.
 3. `IReplicationPolicy`
    - no proactive action;
    - reactive severe-hotspot copying;
+   - KVSwitch-style two-window prediction and threshold replication;
    - recent-window prediction with the same cost rule;
    - LSTM prediction with the same cost rule.
 

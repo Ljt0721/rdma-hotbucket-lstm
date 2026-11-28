@@ -1,0 +1,49 @@
+{
+  "transport": "soft-roce",
+  "status": "complete",
+  "policies": [
+    "no-action",
+    "reactive",
+    "kvswitch",
+    "netkv-inspired",
+    "recent-window",
+    "lstm"
+  ],
+  "trace_ids": [
+    "twitter-cluster022",
+    "twitter-cluster019",
+    "twitter-cluster020"
+  ],
+  "repeat": 5,
+  "warmup": 1,
+  "entities": 1024,
+  "bucket_size_mib_floor": 0.0,
+  "prediction_sha256": "61a4eda14e538a10bb369559d9a01258ac524af42f74478ce41c0fe02ff51989",
+  "calibration": {
+    "method": "smallest-payload anchor",
+    "fixed_cost_ms": 2.679421968130909,
+    "milliseconds_per_mib": 123.7667605252799,
+    "copy_bandwidth_mib_per_ms": 0.008079713775781872,
+    "effective_mib_per_second": 8.07971377578187,
+    "r_squared": 0.9982666084233072
+  },
+  "paper_threshold_scales": {
+    "kvswitch": 8,
+    "netkv-inspired": 8
+  },
+  "data_scope": "Existing previously inspected development corpus; bucket-window counts replayed in deterministic bucket order, not original per-key order. GET/PUT use representative keys. CREATE/DELETE are synthetic.",
+  "measurement_scope": "Service completion is modeled; Soft-RoCE mode substitutes actual acknowledged copy latency. CRUD is local C++ CPU work, not remote KV operations. Frozen prediction lookup plus a 0.09815 ms inference charge is not live neural inference.",
+  "baseline_scope": "KVSwitch bucket adaptation and NetKV-inspired fixed-threshold frequency/virtual-key placement. One copy per window, common routing/TTL; not original switch/DPDK systems.",
+  "source_sha256": {
+    "src\\policies.cpp": "eb7b5a2b858e0bb62f9185886c776ec70bbba1bfb0fd89e3bab60490ee16ba03",
+    "src\\main.cpp": "340d23feda58b3c179e053de4efd302d7b97a23e106d1b297255be6b17b39ed6",
+    "scripts\\run_paper_baselines.py": "71cd156f014509f0991def96ab6e94dbb4b3ced250384bc4f70b7cc47ac151fc"
+  },
+  "trace_sha256": {
+    "twitter-cluster022": "e464c709ad59f5f65942722ccd1a8eaeb9e1eace2df697fb2ec505592a5a92d0",
+    "twitter-cluster019": "3fa7592e6fe2099ad54fcad4acdde7b7bbe6e3a28b6d7a1c00f51b16b41972d1",
+    "twitter-cluster020": "178f1777b21a7aac869507c61bc6ea1322f9599425a9af8069e98237b3db4cb7"
+  },
+  "health_rdma-memory": "memory-node\nlink rxe_ens37/1 state ACTIVE physical_state LINK_UP netdev ens37 \n",
+  "health_rdma-client": "compute-client\nlink rxe_ens37/1 state ACTIVE physical_state LINK_UP netdev ens37 \n"
+}

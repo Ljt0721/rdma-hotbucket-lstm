@@ -1,0 +1,19 @@
+{
+  "status": "complete",
+  "model": "persistence-lstm",
+  "device": "cuda",
+  "setup_ms": 35.88830000080634,
+  "total_prediction_ms": 43.220100000326056,
+  "calls": 14,
+  "forecasts_sha256": "d94b9a69ff7d9bbf33a66e6dd4649a98bb3ba99918986f60f938a94ee902126b",
+  "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+  "torch": "2.14.1+cu126",
+  "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+  "details": {
+    "artifact": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\models\\lstm\\twitter-topology-transfer\\hotbucket_lstm.pt",
+    "artifact_sha256": "6d9abf764f80bfbcba04c571017725f16ad2b9289083b0606e48639b2edfd6b7",
+    "fitted_on": "none; frozen existing checkpoint",
+    "adapter": "probability plus predicted GET share times latest cluster demand"
+  },
+  "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+}

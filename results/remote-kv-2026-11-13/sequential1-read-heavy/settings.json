@@ -1,0 +1,26 @@
+{
+  "status": "complete",
+  "nodes": 5,
+  "buckets": 16,
+  "repeat": 3,
+  "warmup": 1,
+  "seed": 42,
+  "workload_sha256": "ea5a56b8143f662655fa7d81de2505bd7abefee37b325d75c3bcbefd9a2b05e1",
+  "scope": "Synthetic deterministic CRUD, actual remote RDMA request AND response. Bounded concurrent GETs across nodes, one outstanding RPC per node, writes/control behind read barriers. Shared-host Soft-RoCE, not physical-RNIC scaling. No live LSTM inference.",
+  "read_batch_size": 1,
+  "workload_kind": "read-heavy",
+  "remote_root": "/home/ljt/rdma-remote-kv-20261113",
+  "verify_only": false,
+  "policies": [
+    "no-action",
+    "reactive-copy"
+  ],
+  "source_sha256": {
+    "src\\remote_kv.cpp": "a227a9a59e47e1df033e769be4d5868c3342be8bd104e3f1b21d2b7c10a97180",
+    "rdma\\rdma_replication.cpp": "d1dcf4de9364af67280cf97bf0a74e96a3413b66a38507eadac5505f56866faf",
+    "rdma\\rdma_kv_main.cpp": "07e82debc62874f59fbc3a8aece99d8c921e0a2bb1b78c14224d042e92948696",
+    "scripts\\run_remote_kv.py": "da91978f77290e30295af4cb4d1ed7f246a9c7a7fbaf9ff1b0dfb4bf06f95977"
+  },
+  "rdma-memory": "memory-node\nlink rxe_ens37/1 state ACTIVE physical_state LINK_UP netdev ens37 \n",
+  "rdma-client": "compute-client\nlink rxe_ens37/1 state ACTIVE physical_state LINK_UP netdev ens37 \n"
+}

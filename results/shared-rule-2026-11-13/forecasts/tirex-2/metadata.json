@@ -1,0 +1,22 @@
+{
+  "status": "complete",
+  "model": "tirex-2",
+  "device": "cuda",
+  "setup_ms": 8242.653799999971,
+  "total_prediction_ms": 3092.464299996209,
+  "calls": 14,
+  "forecasts_sha256": "d9370ef36abac6b002242e0ee2acbebec71f09ac916c03e3f34dd2a6c6ea2d63",
+  "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+  "torch": "2.14.1+cu126",
+  "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+  "details": {
+    "model": "tirex-2",
+    "checkpoint": "NX-AI/TiRex-2",
+    "revision": "30788a311699acba7e6393ad9700ea7b7cb9bb2d",
+    "fitted_on": "none; frozen public pretrained checkpoint",
+    "pad_context": false,
+    "execution": "native eager PyTorch fallback; no Triton or CUDA graphs",
+    "streaming": "full observed context recomputed per call; no state-carrying API claim"
+  },
+  "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+}

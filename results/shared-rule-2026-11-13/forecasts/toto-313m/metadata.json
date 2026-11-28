@@ -1,0 +1,19 @@
+{
+  "status": "complete",
+  "model": "toto-313m",
+  "device": "cuda",
+  "setup_ms": 12352.083200006746,
+  "total_prediction_ms": 4614.375699995435,
+  "calls": 14,
+  "forecasts_sha256": "cf0b4f7178417b862a33ec8cafe9fd9fc7810e6298a7818cba3ae55e8f976e0c",
+  "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+  "torch": "2.14.1+cu126",
+  "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+  "details": {
+    "model": "toto-313m",
+    "checkpoint": "Datadog/Toto-2.0-313m",
+    "revision": "a7bab288f5e95f8606f8306f86659357e1c001ef",
+    "fitted_on": "none; frozen public pretrained checkpoint"
+  },
+  "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+}

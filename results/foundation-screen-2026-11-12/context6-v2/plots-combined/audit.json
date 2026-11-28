@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "models_verified": [
+    "last-value",
+    "recent-trend",
+    "ewma",
+    "ridge",
+    "small-lstm",
+    "chronos-2",
+    "chronos-bolt-tiny",
+    "tirex-2",
+    "timesfm-3"
+  ],
+  "failed_models": [],
+  "validation_cases": 1440,
+  "validation_traces": 16,
+  "dataset_sha256": "7241195c8e964856e04893cce351a6dc7b83f09773bcb91d48cbea0261f1dd27",
+  "model_sources": {
+    "last-value": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\context6-v2",
+    "recent-trend": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\context6-v2",
+    "ewma": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\context6-v2",
+    "ridge": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\context6-v2",
+    "small-lstm": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\context6-v2",
+    "chronos-2": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\context6-v2",
+    "chronos-bolt-tiny": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\context6-v2",
+    "tirex-2": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\context6-v2",
+    "timesfm-3": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\results\\foundation-screen-2026-11-12\\context6-timesfm-v3"
+  },
+  "scope": "Recomputed saved forecast metrics, not a KV replay or a blind final test. CPU latency is the measured Windows public-API path."
+}

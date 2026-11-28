@@ -1,0 +1,18 @@
+{
+  "status": "complete",
+  "model": "small-lstm",
+  "device": "cuda",
+  "setup_ms": 888.7430999966455,
+  "total_prediction_ms": 27.873600003658794,
+  "calls": 14,
+  "forecasts_sha256": "25c79b7ee82b4eac5a46f8affb70af44ba436d3755561f8b261e31c35cf8f556",
+  "plan_sha256": "e766a31705cd688dc20812ea7be4f45a5fb02fe67d9d40c5510ea9a1126f0a61",
+  "torch": "2.14.1+cu126",
+  "source_sha256": "2ff905a13fce9814567974f745836e638b848fac3fe0f546dc6aad9802195d93",
+  "details": {
+    "model": "small-lstm",
+    "fitted_on": "none; reused frozen local artifact",
+    "artifact_sha256": "79e5d93de29bb9da126ca22fef50a2eeed7742f41050b3c07faedff225f2d6cd"
+  },
+  "scope": "Frozen offline past-only demand forecasts/gate adapters. Not online VM inference. Preload and two warm-up calls excluded and separately recorded."
+}
