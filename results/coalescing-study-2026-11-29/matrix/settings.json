@@ -1,0 +1,28 @@
+{
+  "status": "complete",
+  "repeat": 3,
+  "completed": [
+    "block-00-coalesced",
+    "block-00-plain",
+    "block-01-coalesced",
+    "block-01-plain",
+    "block-02-coalesced",
+    "block-02-plain"
+  ],
+  "orders": [
+    [
+      "coalesced",
+      "plain"
+    ],
+    [
+      "coalesced",
+      "plain"
+    ],
+    [
+      "coalesced",
+      "plain"
+    ]
+  ],
+  "source_sha256": "c09d2aadbc3c813a6a7a06d1c607822a06980f0105f1883833f2ff08644e65a6",
+  "scope": "Predeclared two-backend factorial; model order randomized inside each block. No training during timing. Existing synthetic development trace, not independent production validation."
+}

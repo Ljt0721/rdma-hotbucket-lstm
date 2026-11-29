@@ -58,6 +58,8 @@ def configure_cluster(args, plan):
         raise ValueError("unsupported experiment dimensions")
     if plan.get("horizon", 3) != 3 or plan.get("ttl", 3) != 3:
         raise ValueError("current replay supports horizon/TTL three only")
+    if plan.get("physical_load") and not plan.get("coalesce_reads"):
+        raise ValueError("physical-load accounting requires read coalescing")
 
 
 def main():
@@ -108,6 +110,10 @@ def main():
             ROOT / "rdma/rdma_kv_main.cpp", ROOT / "rdma/rdma_replication.cpp",
             ROOT / "include/hotbucket/shared_forecast_rule.hpp", ROOT / "src/remote_kv.cpp"]}}
     def save_settings(): (root / "settings.json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
+    for relative in settings["source_sha256"]:
+        destination = root / "source" / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / relative, destination)
     save_settings()
     workload = read_csv(inputs / "workload.csv")
     summaries = []
@@ -134,6 +140,8 @@ def main():
             if policy == "shared-forecast": command.extend(["--forecast-file", remote_inputs + f"/inputs/predictions/{model}/forecasts.csv"])
             if "forecast_min_gets" in plan: command.extend(["--forecast-min-gets", str(plan["forecast_min_gets"])])
             if plan.get("route_aware_load", False): command.extend(["--route-aware-load", "1"])
+            for field, flag in (("coalesce_reads", "--coalesce-reads"), ("physical_load", "--physical-load")):
+                if plan.get(field): command.extend([flag, "1"])
             command = transport_command(args, command)
             (directory / "command.json").write_text(json.dumps(command, indent=2))
             with services(args, directory):
@@ -165,6 +173,8 @@ def main():
                 directory, summary = run("replay", model, repetition)
                 if int(summary["failures"]) != 0: raise ValueError("failed operation in timing comparison")
                 audit = audit_run(directory, workload, "no-action" if model == "no-action" else "shared-forecast")
+                for field in ("logical_gets", "backend_gets", "coalesced_gets"):
+                    if field in audit and int(summary[field]) != audit[field]: raise ValueError("incorrect GET accounting")
                 charged = float(summary["prediction_charge_ms"])
                 expected = expected_costs.get(model, 0)
                 if not math.isclose(charged, expected, abs_tol=.001): raise ValueError("incorrect model-call accounting")
@@ -179,6 +189,7 @@ def main():
                     "workload_sha256": plan["workload_sha256"], "operations_sha256": sha256(directory / "operations.csv"),
                     "rpc_sha256": sha256(directory / "rpc.csv"), "events_sha256": sha256(directory / "events.csv"),
                     "decisions_sha256": sha256(directory / "decisions.csv")}
+                row.update({field: audit[field] for field in ("logical_gets", "backend_gets", "coalesced_gets") if field in audit})
                 summaries.append(row)
                 write_csv(root / "summary.csv", summaries)
                 write_csv(root / "no_action_summary.csv", [r for r in summaries if r["model"] == "no-action"])

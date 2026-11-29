@@ -89,3 +89,25 @@ def test_ablation_preserves_parent_forecast_bytes(tmp_path, monkeypatch):
     assert forecast.read_bytes() == original == (output / "forecasts/recent-window/forecasts.csv").read_bytes()
     assert "forecast_min_gets" not in json.loads(plan.read_text())
     assert json.loads((output / "inputs/plan.json").read_text())["forecast_min_gets"] == 0
+
+
+def test_physical_load_audit_scales_forecasts_before_the_copy_rule(tmp_path, monkeypatch):
+    analysis, runner = modules(monkeypatch)
+    plan = dict(nodes=2, buckets=2, threshold=20, forecast_min_gets=0, read_cost_ms=1,
+        write_cost_ms=1, copy_cost_ms=5, horizon=3, ttl=3, physical_load=True, route_aware_load=True)
+    rows = [dict(operation="WINDOW", window=0, key=0, node=0, replica=0, backend_get=0)]
+    rows += [dict(operation="GET", window=0, key=2 * (i % 40), node=0, replica=0, backend_get=int(i < 40))
+             for i in range(80)]
+    rows.append(dict(operation="WINDOW", window=1, key=0, node=0, replica=0, backend_get=0))
+    runner.write_csv(tmp_path / "operations.csv", rows)
+    decision = dict(window=1, applied=1, bucket=0, target=1, predicted_gets=40, confidence=1,
+                    estimated_benefit_ms=60, estimated_copy_ms=5, estimated_net_ms=55, prediction_ms=.1)
+    runner.write_csv(tmp_path / "decisions.csv", [decision])
+    runner.write_csv(tmp_path / "events.csv", [dict(window=1, bucket=0, target=1)])
+    forecast = [dict(window=1, bucket=0, predicted_gets=80, confidence=1, prediction_ms=.1)]
+    result = analysis.audit_decisions(tmp_path, forecast, plan)
+    assert result["copies_recomputed"] == 1 and result["unserved_copies"] == 1
+    decision["predicted_gets"] = 80
+    runner.write_csv(tmp_path / "decisions.csv", [decision])
+    with pytest.raises(ValueError, match="arithmetic differs"):
+        analysis.audit_decisions(tmp_path, forecast, plan)

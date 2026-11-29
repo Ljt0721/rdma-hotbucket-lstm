@@ -1,0 +1,12 @@
+{
+  "status": "complete",
+  "plan_sha256": "144bef3337fccad1883601c4240f7a2860b86318378c0b811944c50659644eb0",
+  "forecasts_sha256": "3abf4e2d49dcc7ba523f049f4819b36f12ae194854ff7b393ef419daae27ab4d",
+  "checkpoint_sha256": "e8993627e32d47afd6c7ecc2b85dc75fce4a3429cfde56995a7319640d003201",
+  "model_id": "shared__poisson-ewma__00",
+  "total_prediction_ms": 1.6488999999998422,
+  "source_sha256": "f6380ef6d14a7a2435f255867efd92a93a4d1c5af890314cfb4166aee8ef6278",
+  "adapter": "Predicted offered reads before the first mutation, divided by the shared three-window horizon.",
+  "scope": "Frozen existing development-selected checkpoint, CPU export only; no live VM inference or wall-time tuning.",
+  "parent_plan_sha256": "ddeddd8db913383647a32a0355b42f85410d5b2871d73b1ca547bb158b71d55d"
+}

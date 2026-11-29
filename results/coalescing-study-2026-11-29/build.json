@@ -1,0 +1,7 @@
+{
+  "source_archive_sha256": "84b5914b3031e05dba10177719a6886abf54a2fc0de59da4f056f37288049466",
+  "binary_sha256": "d0fa75a033960940ee3287ab957538944dfffa28acb4ebe4220eecdab71ef20a",
+  "remote_root": "/home/ljt/rdma-coalescing-20261129",
+  "linux_ctest_suites_passed": 3,
+  "scope": "One isolated Release build copied identically to both Ubuntu guests. Software RoCE, not physical RNIC."
+}

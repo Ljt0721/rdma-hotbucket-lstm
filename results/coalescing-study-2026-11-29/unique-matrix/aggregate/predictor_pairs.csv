@@ -1,0 +1,13 @@
+variant,model,repetition,accounted_change_vs_rw_pct,same_network_work_as_rw
+plain,no-action,0,-11.115174615278923,False
+plain,no-action,1,-10.515039099398926,False
+plain,no-action,2,-4.676692451508279,False
+plain,recent-window,0,0.0,True
+plain,recent-window,1,0.0,True
+plain,recent-window,2,0.0,True
+coalesced,no-action,0,-11.204425384079185,False
+coalesced,no-action,1,-4.607888046265728,False
+coalesced,no-action,2,-16.318263480220516,False
+coalesced,recent-window,0,0.0,True
+coalesced,recent-window,1,0.0,True
+coalesced,recent-window,2,0.0,True

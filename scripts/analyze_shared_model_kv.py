@@ -78,6 +78,7 @@ def audit_decisions(directory, forecast_rows, plan):
     applied = {int(row["window"]): row for row in events}
     live, replica_reads = {}, {}
     gets, puts = [0.] * plan["buckets"], [0.] * plan["buckets"]
+    logical_gets = [0.] * plan["buckets"]
     reads, writes = [0.] * plan["nodes"], [0.] * plan["nodes"]
     route_aware = plan.get("route_aware_load", False)
     bucket_node_reads = [[0.] * plan["nodes"] for _ in gets] if route_aware else None
@@ -91,7 +92,12 @@ def audit_decisions(directory, forecast_rows, plan):
                 if bucket_node_reads is not None:
                     replicated = [bucket in live for bucket in range(plan["buckets"])]
                     decision_reads = reproject_read_loads(gets, bucket_node_reads, replicated, plan["nodes"])
-                chosen = shared_choice(plan, forecasts[window], gets, puts, decision_reads, writes, live)
+                adjusted = forecasts[window]
+                if plan.get("physical_load"):
+                    adjusted = [dict(r, predicted_gets=float(r["predicted_gets"]) *
+                        (gets[int(r["bucket"])] / logical_gets[int(r["bucket"])] if logical_gets[int(r["bucket"])] else 0))
+                        for r in adjusted]
+                chosen = shared_choice(plan, adjusted, gets, puts, decision_reads, writes, live)
                 actual = recorded[window]
                 if int(actual["applied"]) != int(chosen is not None): raise ValueError("shared-rule apply gate differs")
                 if chosen:
@@ -112,6 +118,7 @@ def audit_decisions(directory, forecast_rows, plan):
                 checked += 1
             elif window in applied: raise ValueError("copy without a forecast")
             gets, puts = [0.] * plan["buckets"], [0.] * plan["buckets"]
+            logical_gets = [0.] * plan["buckets"]
             reads, writes = [0.] * plan["nodes"], [0.] * plan["nodes"]
             if route_aware:
                 bucket_node_reads = [[0.] * plan["nodes"] for _ in gets]
@@ -124,9 +131,11 @@ def audit_decisions(directory, forecast_rows, plan):
                     born = live[bucket][1] - plan["ttl"]
                     replica_reads[born, bucket, node] += 1
                 elif node != bucket % plan["nodes"]: raise ValueError("primary GET used wrong home")
-                gets[bucket] += 1; reads[node] += 1
+                logical_gets[bucket] += 1
+                weight = int(row["backend_get"]) if plan.get("physical_load") else 1
+                gets[bucket] += weight; reads[node] += weight
                 if bucket_node_reads is not None:
-                    bucket_node_reads[bucket][node] += 1
+                    bucket_node_reads[bucket][node] += weight
             else:
                 live.pop(bucket, None)
                 puts[bucket] += 1; writes[node] += 1
@@ -218,6 +227,9 @@ def main():
             raise ValueError("different forecast gate across methods")
         if plan.get("route_aware_load", False) and command[command.index("--route-aware-load") + 1] != "1":
             raise ValueError("route projection flag missing or inconsistent")
+        for field, flag in (("coalesce_reads", "--coalesce-reads"), ("physical_load", "--physical-load")):
+            enabled = flag in command and command[command.index(flag) + 1] == "1"
+            if enabled != bool(plan.get(field)): raise ValueError("read optimization flag differs from plan")
     controls = [r for r in rows if r["model"] == "no-action"]
     result = {"status": "passed", "models_plus_control": len(settings["models"]) + 1, "runs": len(rows),
         "receiver_matched_rpcs": rpcs, "controller_windows_independently_recomputed": decision_count,

@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "runs": 30,
+  "receiver_matched_rpcs": 49950,
+  "independently_recomputed_decisions": 576,
+  "workload_sha256": "4480b17b6675beebe276ab96f1f5c16fe3b6ceeebb8ad58d02b8b6b66dc52fd5",
+  "scope": "Descriptive local paired development study. Offline forecasts plus separately charged call time, shared-host Soft-RoCE; no live end-to-end AI, physical-RNIC or production-speedup claim."
+}

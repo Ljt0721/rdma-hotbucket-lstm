@@ -1,0 +1,12 @@
+{
+  "status": "complete",
+  "plan_sha256": "144bef3337fccad1883601c4240f7a2860b86318378c0b811944c50659644eb0",
+  "forecasts_sha256": "282e21f9794653f24afe90be4b3e9ad7be82794de40cd02c1203a0d69cb91dd1",
+  "checkpoint_sha256": "c6edc9e6f7b8183cb95c34d35e236407c87173d97187df5647d08bce28ded4ff",
+  "model_id": "public-only__lightgbm__01",
+  "total_prediction_ms": 2.209900000001319,
+  "source_sha256": "f6380ef6d14a7a2435f255867efd92a93a4d1c5af890314cfb4166aee8ef6278",
+  "adapter": "Predicted offered reads before the first mutation, divided by the shared three-window horizon.",
+  "scope": "Frozen existing development-selected checkpoint, CPU export only; no live VM inference or wall-time tuning.",
+  "parent_plan_sha256": "ddeddd8db913383647a32a0355b42f85410d5b2871d73b1ca547bb158b71d55d"
+}

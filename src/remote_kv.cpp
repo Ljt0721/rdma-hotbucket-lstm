@@ -264,8 +264,30 @@ KvReadResult RemoteKvCluster::Get(std::uint64_t key) {
     try { return DecodeReadResult(plan.node, plan.request, Call(plan.node, plan.request)); }
     catch (...) { healthy_ = false; routes_.clear(); throw; }
 }
-std::vector<KvReadResult> RemoteKvCluster::GetMany(const std::vector<std::uint64_t>& keys) {
+std::vector<KvReadResult> RemoteKvCluster::GetMany(const std::vector<std::uint64_t>& keys, bool coalesce) {
     if (!healthy_) throw std::runtime_error("KV client poisoned by an earlier failure");
+    if (coalesce) {
+        // Scope is one mutation-free batch, never a cache across calls or writes.
+        std::map<std::uint64_t, std::size_t> positions;
+        std::vector<std::uint64_t> unique;
+        std::vector<std::size_t> mapping;
+        for (const auto key : keys) {
+            const auto inserted = positions.emplace(key, unique.size());
+            if (inserted.second) unique.push_back(key);
+            mapping.push_back(inserted.first->second);
+        }
+        if (unique.size() == keys.size()) return GetMany(keys, false);
+        const auto fetched = GetMany(unique, false);
+        std::vector<bool> emitted(unique.size());
+        std::vector<KvReadResult> expanded;
+        expanded.reserve(keys.size());
+        for (const auto index : mapping) {
+            expanded.push_back(fetched[index]);
+            expanded.back().backend_read = !emitted[index];
+            emitted[index] = true;
+        }
+        return expanded;
+    }
     std::vector<PlannedRead> plans;
     plans.reserve(keys.size());
     std::vector<std::vector<std::size_t>> work(endpoints_.size());

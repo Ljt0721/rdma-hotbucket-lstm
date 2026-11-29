@@ -22,8 +22,11 @@ KvMessage Request(KvOp op, std::uint64_t key = 4) {
 struct Endpoint : KvEndpoint {
     std::shared_ptr<KvMemoryStore> store;
     std::shared_ptr<bool> fail_drop;
-    Endpoint(std::shared_ptr<KvMemoryStore> s, std::shared_ptr<bool> f) : store(std::move(s)), fail_drop(std::move(f)) {}
+    std::shared_ptr<std::atomic<std::size_t>> gets;
+    Endpoint(std::shared_ptr<KvMemoryStore> s, std::shared_ptr<bool> f, std::shared_ptr<std::atomic<std::size_t>> g)
+        : store(std::move(s)), fail_drop(std::move(f)), gets(std::move(g)) {}
     KvMessage Call(const KvMessage& q) override {
+        if (q.op == KvOp::GetPrimary || q.op == KvOp::GetReplica) ++*gets;
         if (*fail_drop && q.op == KvOp::DropReplica) throw std::runtime_error("injected disconnection");
         return store->Execute(DecodeKvMessage(EncodeKvMessage(q)));
     }
@@ -32,11 +35,12 @@ struct Fixture {
     std::shared_ptr<KvMemoryStore> primary = std::make_shared<KvMemoryStore>(0, 2, 4);
     std::shared_ptr<KvMemoryStore> replica = std::make_shared<KvMemoryStore>(1, 2, 4);
     std::shared_ptr<bool> fail_drop = std::make_shared<bool>(false);
+    std::shared_ptr<std::atomic<std::size_t>> gets = std::make_shared<std::atomic<std::size_t>>(0);
     std::unique_ptr<RemoteKvCluster> client;
     Fixture() {
         std::vector<std::unique_ptr<KvEndpoint>> peers;
-        peers.push_back(std::make_unique<Endpoint>(primary, fail_drop));
-        peers.push_back(std::make_unique<Endpoint>(replica, fail_drop));
+        peers.push_back(std::make_unique<Endpoint>(primary, fail_drop, gets));
+        peers.push_back(std::make_unique<Endpoint>(replica, fail_drop, gets));
         client = std::make_unique<RemoteKvCluster>(4, std::move(peers));
     }
 };
@@ -209,6 +213,47 @@ void TestParallelResponseValidation() {
         Require(failed && !cluster.healthy(), "malformed parallel result must poison coordinator");
     }
 }
+void TestCoalescedReads() {
+    Fixture f;
+    f.client->Create(4, Bytes("old")); f.client->Create(1, Bytes("drone"));
+    const auto check = [&](const std::vector<std::uint64_t>& keys, std::size_t count) {
+        const auto before = f.gets->load();
+        const auto rows = f.client->GetMany(keys, true);
+        std::size_t physical = 0;
+        for (const auto& row : rows) physical += row.backend_read;
+        Require(rows.size() == keys.size() && physical == count && *f.gets - before == count,
+                "coalescing must perform exactly one backend GET per unique key");
+        return rows;
+    };
+    const auto rows = check({4, 1, 4, 8, 8, 1}, 3);
+    Require(rows[0].backend_read && rows[1].backend_read && !rows[2].backend_read &&
+            rows[3].backend_read && !rows[4].backend_read && !rows[5].backend_read,
+            "first occurrences alone must be marked as backend reads");
+    Require(rows[2].record.value == Bytes("old") && rows[4].status == KvStatus::NotFound &&
+            rows[5].record.value == Bytes("drone"), "shared values and misses preserve input order");
+    check({4, 1, 8}, 3); check({}, 0);
+    f.client->Replicate(0, 1, 3);
+    bool used_replica = false;
+    for (int i = 0; i < 4; ++i) {
+        const auto reads = check({4, 4, 4}, 1);
+        used_replica |= reads[0].replica;
+        Require(reads[0].replica == reads[2].replica && reads[0].record.version == reads[2].record.version,
+                "duplicate reads must share the actual route and version");
+    }
+    Require(used_replica, "coalescing must retain replica routing across batches");
+    f.client->Update(4, Bytes("updated"));
+    const auto updated = check({4, 4}, 1);
+    Require(!updated[1].replica && updated[1].record.value == Bytes("updated"), "no shared old value after update");
+    f.client->Delete(4);
+    Require(check({4, 4}, 1)[1].status == KvStatus::NotFound, "no shared old value after delete");
+    f.client->Create(4, Bytes("reborn"));
+    Require(check({4, 4}, 1)[1].record.value == Bytes("reborn"), "no cached miss after recreate");
+    f.client->Replicate(0, 1, 3); *f.fail_drop = true;
+    try { f.client->Update(4, Bytes("bad")); } catch (const std::runtime_error&) {}
+    bool rejected = false;
+    try { f.client->GetMany({4, 4}, true); } catch (const std::runtime_error&) { rejected = true; }
+    Require(rejected, "coalescing cannot bypass a poisoned client");
+}
 void TestSharedForecastRule() {
     SharedRuleConfig config; config.nodes = 2; config.read_ms = 1; config.write_ms = 1; config.copy_ms = 5;
     const std::vector<double> gets{40, 0}, puts{0, 0}, reads{40, 0}, writes{0, 0};
@@ -267,6 +312,7 @@ int main() {
         TestCodec(); TestCrudAndCoherence(); TestExpiryAndRejectedSnapshot(); TestFailClosedAndCapacity();
         TestParallelReadsAndFailureBarrier();
         TestParallelResponseValidation();
+        TestCoalescedReads();
         TestSharedForecastRule();
         TestReadLoadProjection();
         std::cout << "remote KV core tests passed\n";

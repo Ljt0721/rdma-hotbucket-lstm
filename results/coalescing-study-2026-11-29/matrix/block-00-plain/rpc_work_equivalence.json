@@ -1,0 +1,44 @@
+{
+  "groups": [
+    {
+      "rpc_work_sha256": "67501e319545c7216c08bf554a885d799c8ab4aa8044c14118bd7e2e5d9febd5",
+      "members": [
+        {
+          "model": "no-action",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 11844.215855
+        }
+      ],
+      "min_actual_rdma_batch_ms": 11844.215855,
+      "max_actual_rdma_batch_ms": 11844.215855
+    },
+    {
+      "rpc_work_sha256": "2863f090f8c375b0c27608beea97657a85c0eec452b8dc1f385738e75a3bce73",
+      "members": [
+        {
+          "model": "recent-window",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 8983.009304
+        },
+        {
+          "model": "utility-lightgbm",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 8417.941792
+        },
+        {
+          "model": "survival-lstm",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 11289.781069
+        },
+        {
+          "model": "poisson-ewma",
+          "repetition": 0,
+          "actual_rdma_batch_ms": 11197.25332
+        }
+      ],
+      "min_actual_rdma_batch_ms": 8417.941792,
+      "max_actual_rdma_batch_ms": 11289.781069
+    }
+  ],
+  "scope": "Same recorded per-node operation/status/byte-count sequence, excluding timestamps. Timing differences in these groups cannot be attributed to different replication work alone."
+}

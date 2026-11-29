@@ -105,3 +105,24 @@ def test_wait_mode_is_explicit_and_old_runner_stays_unchanged(monkeypatch):
     assert m.transport_command(SimpleNamespace(cq_wait="event"), command) == ["env", "HOTBUCKET_CQ_WAIT=event", *command]
     with pytest.raises(ValueError, match="wait mode"):
         m.transport_command(SimpleNamespace(cq_wait="invalid"), command)
+
+
+def test_shared_get_audit_checks_physical_rpc_and_write_barriers(monkeypatch):
+    m = module(monkeypatch)
+    def get(index, batch, source, direct, version="1"):
+        return dict(index=str(index), window="0", operation="GET", key="4", node="0", replica="0",
+                    status="0", version=version, value_checksum="123", backend_get=str(direct),
+                    read_batch=str(batch), shared_from_index=str(source))
+    rows = [get(0, 0, 0, 1), get(1, 0, 0, 0), get(2, 2, 2, 1)]
+    calls = [dict(node="0", operation="GET_PRIMARY", key="4", status="0")] * 2
+    assert m.audit_read_sharing(rows, calls) == dict(logical_gets=3, backend_gets=2, coalesced_gets=1)
+    with pytest.raises(ValueError, match="actual backend"):
+        m.audit_read_sharing(rows, calls[:1])
+    rows[1]["version"] = "2"
+    with pytest.raises(ValueError, match="differs from its source"):
+        m.audit_read_sharing(rows, calls)
+    rows[1]["version"] = "1"
+    rows.insert(1, dict(index="1", operation="UPDATE", backend_get="0"))
+    with pytest.raises(ValueError, match="start at its first GET"):
+        m.audit_read_sharing(rows, calls)
+    assert m.audit_read_sharing([dict(operation="GET")], []) == {}

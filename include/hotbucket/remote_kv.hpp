@@ -70,6 +70,7 @@ struct KvReadResult {
     KvRecord record;
     std::size_t node{};
     bool replica{};
+    bool backend_read{true};
 };
 
 // One caller/writer coordinator. GetMany joins node-local workers before returning;
@@ -83,7 +84,7 @@ public:
                     std::uint64_t expected_version = 0);
     KvStatus Delete(std::uint64_t key, std::uint64_t expected_version = 0);
     KvReadResult Get(std::uint64_t key);
-    std::vector<KvReadResult> GetMany(const std::vector<std::uint64_t>& keys);
+    std::vector<KvReadResult> GetMany(const std::vector<std::uint64_t>& keys, bool coalesce = false);
     std::size_t Replicate(std::uint32_t bucket, std::size_t target, std::uint64_t ttl);
     void AdvanceWindow(std::uint64_t window);
     bool HasReplica(std::uint32_t bucket) const;

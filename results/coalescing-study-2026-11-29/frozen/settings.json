@@ -1,0 +1,18 @@
+{
+  "status": "complete",
+  "parent": "results\\controller-study-2026-11-29\\layout-seed3701\\buckets-80",
+  "parent_plan_sha256": "ddeddd8db913383647a32a0355b42f85410d5b2871d73b1ca547bb158b71d55d",
+  "source_sha256": "f6380ef6d14a7a2435f255867efd92a93a4d1c5af890314cfb4166aee8ef6278",
+  "screen_settings_sha256": "376e8ddf91b98aa5ce356d9640fe71f3dbe18c942d3b8489e29256ea587b139b",
+  "variants": [
+    "plain",
+    "coalesced"
+  ],
+  "models": [
+    "recent-window",
+    "survival-lstm",
+    "poisson-ewma",
+    "utility-lightgbm"
+  ],
+  "selection": "LSTM/RW retained unchanged. LightGBM is the earlier inner-tune winner, not selected by this replay. Poisson is the frozen analytical baseline."
+}

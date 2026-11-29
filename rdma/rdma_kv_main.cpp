@@ -32,6 +32,7 @@ struct Options {
     std::size_t read_batch_size = 1;
     std::string forecast_file;
     bool route_aware_load = false;
+    bool coalesce_reads = false, physical_load = false;
     SharedRuleConfig rule;
 };
 Options Parse(int argc, char** argv) {
@@ -60,6 +61,11 @@ Options Parse(int argc, char** argv) {
             Require(value == "0" || value == "1", "route-aware-load must be 0 or 1");
             q.route_aware_load = value == "1";
         }
+        else if (name == "--coalesce-reads" || name == "--physical-load") {
+            Require(value == "0" || value == "1", "read optimization flags must be 0 or 1");
+            if (name == "--coalesce-reads") q.coalesce_reads = value == "1";
+            else q.physical_load = value == "1";
+        }
         else throw std::invalid_argument("unknown option: " + name);
     }
     if (!q.nodes || q.nodes > 64 || !q.buckets || q.buckets > 65536 || q.node >= q.nodes ||
@@ -68,6 +74,7 @@ Options Parse(int argc, char** argv) {
     q.rule.nodes = q.nodes; q.rule.threshold = static_cast<double>(q.threshold);
     if (q.policy == "shared-forecast" && q.forecast_file.empty()) throw std::invalid_argument("forecast file required");
     if (!q.read_batch_size || q.read_batch_size > 1024) throw std::invalid_argument("read batch size must be 1..1024");
+    Require(!q.physical_load || q.coalesce_reads, "physical-load requires coalesce-reads");
     return q;
 }
 const char* OpName(KvOp op) {
@@ -230,7 +237,7 @@ int main(int argc, char** argv) {
         Require(rpc && operations && events, "cannot open output files");
         rpc << std::fixed << std::setprecision(6);
         rpc << "node,sequence,operation,key,bucket,status,request_bytes,response_bytes,request_write_ms,rpc_ms,start_ms,finish_ms\n";
-        operations << "index,window,operation,key,status,node,replica,version,value_checksum,elapsed_ms\n" << std::fixed << std::setprecision(6);
+        operations << "index,window,operation,key,status,node,replica,version,value_checksum,elapsed_ms,backend_get,read_batch,shared_from_index\n" << std::fixed << std::setprecision(6);
         events << "window,bucket,target,copied_message_bytes,elapsed_ms\n" << std::fixed << std::setprecision(6);
         decisions << "window,applied,bucket,target,predicted_gets,confidence,estimated_benefit_ms,estimated_copy_ms,estimated_net_ms,prediction_ms\n" << std::fixed << std::setprecision(6);
         std::vector<std::unique_ptr<KvEndpoint>> endpoints;
@@ -246,12 +253,14 @@ int main(int argc, char** argv) {
         const auto batch_started = Clock::now();
         std::size_t app_ops = 0, copies = 0, verified = 0;
         std::size_t read_batches = 0, max_read_batch = 0;
+        std::size_t logical_gets = 0, backend_gets = 0;
         double prediction_charge_ms = 0;
         if (q.mode == "verify") { verified = Verify(cluster, q, peers); copies = 3; }
         else {
             std::map<std::uint64_t, std::vector<std::uint8_t>> oracle;
             std::map<std::uint32_t, std::size_t> recent_gets;
             std::vector<double> offered_gets(q.buckets), offered_puts(q.buckets), node_reads(q.nodes), node_writes(q.nodes);
+            std::vector<double> logical_bucket_gets(q.buckets);
             std::vector<std::vector<double>> bucket_node_reads(q.buckets, std::vector<double>(q.nodes));
             bool observed_window = false;
             for (std::size_t position = 0; position < trace.size(); ++position) {
@@ -261,8 +270,9 @@ int main(int argc, char** argv) {
                     std::vector<std::uint64_t> keys;
                     for (auto i = position; i < trace.size() && keys.size() < q.read_batch_size &&
                          trace[i].op == "GET" && trace[i].window == op.window; ++i) keys.push_back(trace[i].key);
-                    const auto reads = cluster.GetMany(keys);
+                    const auto reads = cluster.GetMany(keys, q.coalesce_reads);
                     const auto batch_elapsed = Ms(started);
+                    std::map<std::uint64_t, std::size_t> representatives;
                     ++read_batches; max_read_batch = std::max(max_read_batch, keys.size());
                     for (std::size_t i = 0; i < keys.size(); ++i) {
                         const auto& source = trace[position + i]; const auto& value = reads[i];
@@ -275,11 +285,18 @@ int main(int argc, char** argv) {
                             checksum = KvChecksum(value.record.value); ++verified;
                         }
                         ++app_ops; ++recent_gets[static_cast<std::uint32_t>(source.key % q.buckets)];
-                        ++offered_gets[source.key % q.buckets]; ++node_reads[value.node];
-                        ++bucket_node_reads[source.key % q.buckets][value.node];
+                        ++logical_gets; backend_gets += value.backend_read;
+                        ++logical_bucket_gets[source.key % q.buckets];
+                        if (!q.physical_load || value.backend_read) {
+                            ++offered_gets[source.key % q.buckets]; ++node_reads[value.node];
+                            ++bucket_node_reads[source.key % q.buckets][value.node];
+                        }
+                        const auto representative = representatives.emplace(source.key, source.index).first->second;
                         operations << source.index << ',' << source.window << ",GET," << source.key << ','
                                    << static_cast<unsigned>(value.status) << ',' << value.node << ',' << value.replica
-                                   << ',' << value.record.version << ',' << checksum << ',' << batch_elapsed << '\n';
+                                   << ',' << value.record.version << ',' << checksum << ',' << batch_elapsed << ','
+                                   << value.backend_read << ',' << op.index << ','
+                                   << (q.coalesce_reads ? representative : source.index) << '\n';
                     }
                     position += keys.size() - 1;
                     continue;
@@ -292,11 +309,18 @@ int main(int argc, char** argv) {
                     if (q.policy == "shared-forecast" && forecasts.count(op.window)) {
                         Require(observed_window, "forecast cannot precede observed history");
                         const auto& forecast = forecasts.at(op.window);
+                        auto predictions = forecast.predictions;
+                        if (q.physical_load) {
+                            for (auto& prediction : predictions) {
+                                const auto count = logical_bucket_gets[prediction.bucket];
+                                prediction.gets *= count > 0 ? offered_gets[prediction.bucket] / count : 0;
+                            }
+                        }
                         std::vector<bool> replicated(q.buckets);
                         for (std::size_t bucket = 0; bucket < q.buckets; ++bucket) replicated[bucket] = cluster.HasReplica(static_cast<std::uint32_t>(bucket));
                         const auto projected_reads = q.route_aware_load
                             ? ReprojectReadLoads(offered_gets, bucket_node_reads, replicated, q.nodes) : node_reads;
-                        const auto decision = ChooseSharedCopy(q.rule, forecast.predictions, offered_gets, offered_puts, projected_reads, node_writes, replicated);
+                        const auto decision = ChooseSharedCopy(q.rule, predictions, offered_gets, offered_puts, projected_reads, node_writes, replicated);
                         prediction_charge_ms += forecast.prediction_ms;
                         if (decision.apply) {
                             const auto copy_started = Clock::now();
@@ -320,6 +344,7 @@ int main(int argc, char** argv) {
                     }
                     recent_gets.clear();
                     std::fill(offered_gets.begin(), offered_gets.end(), 0); std::fill(offered_puts.begin(), offered_puts.end(), 0);
+                    std::fill(logical_bucket_gets.begin(), logical_bucket_gets.end(), 0);
                     std::fill(node_reads.begin(), node_reads.end(), 0); std::fill(node_writes.begin(), node_writes.end(), 0);
                     for (auto& counts : bucket_node_reads) std::fill(counts.begin(), counts.end(), 0);
                     observed_window = true;
@@ -346,10 +371,12 @@ int main(int argc, char** argv) {
                             checksum = KvChecksum(result.record.value); ++verified;
                         }
                         ++recent_gets[static_cast<std::uint32_t>(op.key % q.buckets)];
+                        ++logical_gets; ++backend_gets;
                     }
                     Require(status == expected, "CRUD returned wrong status at input row " + std::to_string(op.index));
                     if (observed_window) {
                         if (op.op == "GET") {
+                            ++logical_bucket_gets[op.key % q.buckets];
                             ++offered_gets[op.key % q.buckets]; ++node_reads[node];
                             ++bucket_node_reads[op.key % q.buckets][node];
                         }
@@ -357,7 +384,8 @@ int main(int argc, char** argv) {
                     }
                 }
                 operations << op.index << ',' << op.window << ',' << op.op << ',' << op.key << ',' << static_cast<unsigned>(status)
-                           << ',' << node << ',' << replica << ',' << version << ',' << checksum << ',' << Ms(started) << '\n';
+                           << ',' << node << ',' << replica << ',' << version << ',' << checksum << ',' << Ms(started)
+                           << ',' << (op.op == "GET") << ',' << op.index << ',' << op.index << '\n';
             }
         }
         const auto batch_ms = Ms(batch_started);
@@ -370,6 +398,8 @@ int main(int argc, char** argv) {
                   << "\nreplica_installs=" << installs << "\nreplica_drops=" << drops << "\nreplica_gets=" << replica_gets
                   << "\nread_batch_size=" << q.read_batch_size << "\nparallel_read_batches=" << read_batches
                   << "\nmax_read_batch=" << max_read_batch
+                  << "\nlogical_gets=" << logical_gets << "\nbackend_gets=" << backend_gets
+                  << "\ncoalesced_gets=" << logical_gets - backend_gets
                   << "\nprediction_charge_ms=" << prediction_charge_ms
                   << "\naccounted_total_ms=" << batch_ms + prediction_charge_ms
                   << "\nfailures=0\n";

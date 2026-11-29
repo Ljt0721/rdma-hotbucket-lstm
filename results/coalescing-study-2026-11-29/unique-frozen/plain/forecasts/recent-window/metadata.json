@@ -1,0 +1,8 @@
+{
+  "status": "complete",
+  "plan_sha256": "3ffaf0246a7d029ac7b7b54f2bc75821a992a23d03858787af57656b561cd920",
+  "forecasts_sha256": "7fbd013f79bef0140d0a908d762aea519c8eb256a7dec88475b2108f1d03a885",
+  "total_prediction_ms": 0.0,
+  "scope": "Last closed window count, deterministic generated table. Negligible forecast time not measured; zero charged identically to both backend arms.",
+  "parent_plan_sha256": "ac407adbbda0e34ec872ef67107aa2878a87599e2360eb0f7351cbce135e6969"
+}

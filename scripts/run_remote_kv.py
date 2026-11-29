@@ -11,6 +11,7 @@ import random
 import shlex
 import subprocess
 import time
+from collections import Counter
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -170,6 +171,7 @@ def audit_run(directory, workload, policy):
                 verified += 1
         if int(actual["status"]) != status:
             raise ValueError("unexpected application status")
+    read_audit = audit_read_sharing(operations, calls)
     receiver = {}
     for path in directory.glob("server-node-*.log"):
         for line in path.read_text().splitlines():
@@ -198,8 +200,44 @@ def audit_run(directory, workload, policy):
     if policy == "no-action" and any(r["operation"] in ("SNAPSHOT", "INSTALL", "GET_REPLICA", "DROP") for r in calls):
         raise ValueError("unoptimized control made a replica operation")
     return {"status": "passed", "rows": len(operations), "verified_gets": verified,
+            **read_audit,
             "peak_overlapping_get_rpcs": peak_get_overlap(calls),
             "receiver_matched_rpcs": len(calls), "workload_sha256": sha256(directory.parent.parent / "inputs/workload.csv")}
+
+
+def audit_read_sharing(operations, calls):
+    if not operations or "backend_get" not in operations[0]:
+        return {}  # Historical evidence predates this explicit provenance schema.
+    representatives, expected, logical, physical = {}, Counter(), 0, 0
+    batch = None
+    for row in operations:
+        index, flag = int(row["index"]), int(row["backend_get"])
+        if flag not in (0, 1): raise ValueError("invalid backend GET flag")
+        if row["operation"] != "GET":
+            if flag: raise ValueError("non-GET counted as a backend GET")
+            representatives.clear(); batch = None
+            continue
+        current = int(row["window"]), int(row["read_batch"])
+        if batch != current:
+            if current[1] != index: raise ValueError("read batch must start at its first GET")
+            representatives.clear(); batch = current
+        logical += 1
+        source = int(row["shared_from_index"])
+        if flag:
+            if source != index: raise ValueError("direct GET has a foreign source")
+            representatives.setdefault(row["key"], row)
+            physical += 1
+            expected[(row["node"], "GET_REPLICA" if int(row["replica"]) else "GET_PRIMARY", row["key"], row["status"])] += 1
+        else:
+            original = representatives.get(row["key"])
+            if original is None or source != int(original["index"]) or source >= index:
+                raise ValueError("shared GET has no earlier direct source in the same batch")
+            for field in ("status", "node", "replica", "version", "value_checksum"):
+                if row[field] != original[field]: raise ValueError("shared GET differs from its source")
+    actual = Counter((r["node"], r["operation"], r["key"], r["status"]) for r in calls
+                     if r["operation"] in ("GET_PRIMARY", "GET_REPLICA"))
+    if actual != expected: raise ValueError("logical GET provenance differs from actual backend GETs")
+    return dict(logical_gets=logical, backend_gets=physical, coalesced_gets=logical - physical)
 
 
 def main():

@@ -1,0 +1,17 @@
+{
+  "status": "complete",
+  "parent": "results\\coalescing-study-2026-11-29\\unique-parent",
+  "parent_plan_sha256": "ac407adbbda0e34ec872ef67107aa2878a87599e2360eb0f7351cbce135e6969",
+  "source_sha256": "af62160cae583c87a6498ac243094cdde6659db4d9104fa74b682044603e4ead",
+  "screen_settings_sha256": "376e8ddf91b98aa5ce356d9640fe71f3dbe18c942d3b8489e29256ea587b139b",
+  "variants": [
+    "plain",
+    "coalesced"
+  ],
+  "models": [
+    "recent-window",
+    "poisson-ewma",
+    "utility-lightgbm"
+  ],
+  "selection": "LSTM/RW retained unchanged. LightGBM is the earlier inner-tune winner, not selected by this replay. Poisson is the frozen analytical baseline."
+}

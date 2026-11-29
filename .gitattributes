@@ -8,3 +8,4 @@ results/event-wait-2026-11-29/** -text whitespace=cr-at-eol
 results/replica-survival-2026-11-29/** -text whitespace=cr-at-eol
 results/gpu-runtime-2026-11-29/** -text whitespace=cr-at-eol
 results/controller-study-2026-11-29/** -text whitespace=cr-at-eol
+results/coalescing-study-2026-11-29/** -text whitespace=cr-at-eol

@@ -206,3 +206,27 @@ third_party/timesfm-foundation-reference/
 !results/controller-study-2026-11-29/power-summary/README.md
 !results/controller-study-2026-11-29/execution-source/*.py
 !results/controller-study-2026-11-29/execution-source/*.json
+
+# Bounded read-sharing factorial; raw network/receiver logs stay local with hashes.
+!results/coalescing-study-2026-11-29/build.json
+!results/coalescing-study-2026-11-29/build-source.tar.gz
+!results/coalescing-study-2026-11-29/frozen/settings.json
+!results/coalescing-study-2026-11-29/frozen/export-source.py
+!results/coalescing-study-2026-11-29/frozen/*/inputs/*.json
+!results/coalescing-study-2026-11-29/frozen/*/inputs/*.csv
+!results/coalescing-study-2026-11-29/frozen/*/inputs/*.npz
+!results/coalescing-study-2026-11-29/frozen/*/forecasts/*/*
+!results/coalescing-study-2026-11-29/unique-parent/inputs/*
+!results/coalescing-study-2026-11-29/unique-parent/forecasts/*/*
+!results/coalescing-study-2026-11-29/unique-frozen/settings.json
+!results/coalescing-study-2026-11-29/unique-frozen/export-source.py
+!results/coalescing-study-2026-11-29/unique-frozen/*/inputs/*
+!results/coalescing-study-2026-11-29/unique-frozen/*/forecasts/*/*
+!results/coalescing-study-2026-11-29/*matrix/settings.json
+!results/coalescing-study-2026-11-29/*matrix/runner-source.py
+!results/coalescing-study-2026-11-29/*matrix/block-*/summary.csv
+!results/coalescing-study-2026-11-29/*matrix/block-*/no_action_summary.csv
+!results/coalescing-study-2026-11-29/*matrix/block-*/settings.json
+!results/coalescing-study-2026-11-29/*matrix/block-*/audit.json
+!results/coalescing-study-2026-11-29/*matrix/block-*/rpc_work_equivalence.json
+!results/coalescing-study-2026-11-29/*matrix/aggregate/*

@@ -618,6 +618,12 @@ third_party/         External research artifacts as Git submodules
 
 ## Next implementation milestones
 
+The [read-coalescing factorial study](docs/coalescing-and-predictor-study-2026-11-29.md)
+compares frozen predictors with and without batch-local duplicate GET suppression.
+It retains no-action controls and distinguishes actual network-work reduction from
+timing variation among predictors that make identical decisions. This is an opt-in
+remote-KV experiment, not a new dashboard feature or a proven learned-model gain.
+
 The subsequent [controller and utility study](docs/controller-and-utility-study-2026-11-29.md)
 adds indexed bucket snapshots, an opt-in expired-route accounting fix, paired
 granularity tests and cost-focused model selection. Its experiment build is isolated
