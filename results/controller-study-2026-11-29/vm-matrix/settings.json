@@ -1,0 +1,40 @@
+{
+  "status": "complete",
+  "repeat": 3,
+  "orders": [
+    [
+      "layout-20",
+      "layout-80",
+      "route-legacy",
+      "route-fixed"
+    ],
+    [
+      "layout-80",
+      "route-legacy",
+      "layout-20",
+      "route-fixed"
+    ],
+    [
+      "layout-20",
+      "route-legacy",
+      "route-fixed",
+      "layout-80"
+    ]
+  ],
+  "completed": [
+    "block-00-layout-20",
+    "block-00-layout-80",
+    "block-00-route-legacy",
+    "block-00-route-fixed",
+    "block-01-layout-80",
+    "block-01-route-legacy",
+    "block-01-layout-20",
+    "block-01-route-fixed",
+    "block-02-layout-20",
+    "block-02-route-legacy",
+    "block-02-route-fixed",
+    "block-02-layout-80"
+  ],
+  "source_sha256": "f5a684d9304cb58935e7fd22842a4969438e548995edaef94cdcf839e65fa376",
+  "scope": "Predeclared randomized controller/layout development matrix, no heavy training during timing. Three repeats describe local variability, not a universal SOTA claim."
+}

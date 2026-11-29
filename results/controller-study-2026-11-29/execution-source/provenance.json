@@ -1,0 +1,6 @@
+{
+  "runner_sha256": "f294c047c32a19286623fcc45992951489014ef4f9ec47ec036755b2502616ac",
+  "cohorts_with_matching_recorded_hash": 18,
+  "method": "Reconstructed after execution by removing only the later horizon/TTL validation guard from the current runner; bytes match every recorded cohort hash. Not claimed to have been captured at startup.",
+  "post_run_guard": "Current runner rejects horizons/TTLs other than the compiled three-window value. All executed plans already used three/three."
+}

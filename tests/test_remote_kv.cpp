@@ -6,6 +6,7 @@
 #include <chrono>
 #include <condition_variable>
 #include <iostream>
+#include <limits>
 #include <memory>
 #include <mutex>
 #include <stdexcept>
@@ -226,6 +227,40 @@ void TestSharedForecastRule() {
     config.copy_ms = 1000;
     Require(!ChooseSharedCopy(config, {{0, 40, 1}}, gets, puts, reads, writes, none).apply, "shared cost gate");
 }
+void TestReadLoadProjection() {
+    SharedRuleConfig config; config.nodes = 2; config.copy_ms = 5;
+    const std::vector<double> gets{50, 6}, puts(2), writes(2);
+    const std::vector<std::vector<double>> bucket_node_reads{{25, 25}, {3, 3}};
+    const std::vector<bool> live{false, true};
+    const auto projected = ReprojectReadLoads(gets, bucket_node_reads, live, config.nodes);
+    Require(projected == std::vector<double>{53, 3}, "expired reads return home, live reads keep their split");
+    const std::vector<SharedForecast> forecasts{{0, 26, 1}};
+    Require(!ChooseSharedCopy(config, forecasts, gets, puts, {28, 28}, writes, live).apply,
+            "legacy phantom load blocks the copy");
+    const auto chosen = ChooseSharedCopy(config, forecasts, gets, puts, projected, writes, live);
+    Require(chosen.apply && chosen.bucket == 0 && chosen.target == 1 && chosen.net_ms == 34,
+            "projected load restores positive copy payoff");
+
+    const auto rejects = [](const std::vector<double>& offered, const std::vector<std::vector<double>>& routed,
+                            const std::vector<bool>& replicated, std::size_t nodes) {
+        try { ReprojectReadLoads(offered, routed, replicated, nodes); }
+        catch (const std::invalid_argument&) { return; }
+        throw std::runtime_error("malformed read projection must be rejected");
+    };
+    const auto nan = std::numeric_limits<double>::quiet_NaN();
+    const auto inf = std::numeric_limits<double>::infinity();
+    const auto max = std::numeric_limits<double>::max();
+    rejects(gets, bucket_node_reads, live, 0);
+    rejects(gets, {{25, 25}}, live, 2);
+    rejects(gets, bucket_node_reads, {false}, 2);
+    rejects(gets, {{50}, {3, 3}}, live, 2);
+    rejects({-1}, {{0, 0}}, {false}, 2);
+    rejects({inf}, {{0, 0}}, {true}, 2);
+    rejects({50}, {{51, -1}}, {false}, 2);
+    rejects({50}, {{50, nan}}, {true}, 2);
+    rejects({49}, {{25, 25}}, {false}, 2);
+    rejects({max, max}, {{max}, {max}}, {true, true}, 1);
+}
 }
 int main() {
     try {
@@ -233,6 +268,7 @@ int main() {
         TestParallelReadsAndFailureBarrier();
         TestParallelResponseValidation();
         TestSharedForecastRule();
+        TestReadLoadProjection();
         std::cout << "remote KV core tests passed\n";
         return EXIT_SUCCESS;
     } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return EXIT_FAILURE; }

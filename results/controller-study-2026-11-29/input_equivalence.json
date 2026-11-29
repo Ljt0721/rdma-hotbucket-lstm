@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "common_layout_crud_rows": 2373,
+  "layout_primary_homes_identical": true,
+  "route_forecasts_and_charges_identical": true,
+  "source_sha256": "e74290fd33ef11703ba19eb63957849a16ebf70cbc46cf7da0101c41fd93f1bd",
+  "scope": "Input equivalence and current fixed-horizon assumptions; not a performance or model generalization result."
+}

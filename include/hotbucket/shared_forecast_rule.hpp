@@ -23,6 +23,37 @@ struct SharedRuleDecision {
     double predicted_gets{}, confidence{}, benefit_ms{}, copy_ms{}, net_ms{};
 };
 
+inline std::vector<double> ReprojectReadLoads(const std::vector<double>& offered_gets,
+        const std::vector<std::vector<double>>& bucket_node_reads,
+        const std::vector<bool>& replicated, std::size_t nodes) {
+    if (!nodes || bucket_node_reads.size() != offered_gets.size() || replicated.size() != offered_gets.size()) {
+        throw std::invalid_argument("invalid read projection dimensions");
+    }
+    std::vector<double> projected(nodes);
+    for (std::size_t bucket = 0; bucket < offered_gets.size(); ++bucket) {
+        const auto offered = offered_gets[bucket];
+        const auto& reads = bucket_node_reads[bucket];
+        if (reads.size() != nodes) throw std::invalid_argument("invalid read projection row dimensions");
+        if (!std::isfinite(offered) || offered < 0) throw std::invalid_argument("invalid offered GET count");
+        double total = 0;
+        for (const auto count : reads) {
+            if (!std::isfinite(count) || count < 0) throw std::invalid_argument("invalid routed GET count");
+            total += count;
+        }
+        if (total != offered) throw std::invalid_argument("routed GET counts do not match offered GETs");
+        // Only routes still live at the decision boundary keep their prior split.
+        if (replicated[bucket]) {
+            for (std::size_t node = 0; node < nodes; ++node) projected[node] += reads[node];
+        } else {
+            projected[bucket % nodes] += offered;
+        }
+    }
+    for (const auto count : projected) {
+        if (!std::isfinite(count)) throw std::invalid_argument("projected GET count overflow");
+    }
+    return projected;
+}
+
 inline SharedRuleDecision ChooseSharedCopy(const SharedRuleConfig& config,
         const std::vector<SharedForecast>& forecasts, const std::vector<double>& offered_gets,
         const std::vector<double>& offered_puts, const std::vector<double>& routed_reads,

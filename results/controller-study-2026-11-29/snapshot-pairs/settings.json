@@ -1,0 +1,12 @@
+{
+  "status": "complete",
+  "entities": 100000,
+  "snapshots": 1000,
+  "repeat": 5,
+  "binary_sha256": {
+    "scan": "add8da6820f017eec16f358db87756abbe3760428db9bac6bbd6dcc253039ec2  /home/ljt/rdma-controller-opt-20261129/build/hotbucket_snapshot_baseline",
+    "indexed": "ece449ddd42d2001aa022ad8121e14f975d923ba574a42db11e8cb02b218bdb1  /home/ljt/rdma-controller-opt-20261129/build/hotbucket_snapshot_benchmark"
+  },
+  "source_sha256": "1fd011d594b472dc9b0c2b59cf070e01d984417b6f6af29be7c4a89d4f84ffd0",
+  "scope": "CPU in-memory component only, not 100k remote CRUD or measured RDMA replication time. Same values, queried buckets and snapshot byte checks."
+}

@@ -1,0 +1,56 @@
+{
+  "groups": [
+    {
+      "rpc_work_sha256": "afec7cf39c51b6c966693e0afdd0bf6caf26b9f64497b8843fc9dd507b5ebfc8",
+      "members": [
+        {
+          "model": "no-action",
+          "repetition": 1,
+          "actual_rdma_batch_ms": 11341.65184
+        }
+      ],
+      "min_actual_rdma_batch_ms": 11341.65184,
+      "max_actual_rdma_batch_ms": 11341.65184
+    },
+    {
+      "rpc_work_sha256": "bf9834242e43eeaf67a6341467571d9db7026591e3c0248532dd53d68892a574",
+      "members": [
+        {
+          "model": "survival-lstm",
+          "repetition": 1,
+          "actual_rdma_batch_ms": 12131.135936
+        },
+        {
+          "model": "write-aware-ewma",
+          "repetition": 1,
+          "actual_rdma_batch_ms": 11048.924588
+        },
+        {
+          "model": "ewma",
+          "repetition": 1,
+          "actual_rdma_batch_ms": 10307.907947
+        },
+        {
+          "model": "survival-gru",
+          "repetition": 1,
+          "actual_rdma_batch_ms": 10832.422042
+        }
+      ],
+      "min_actual_rdma_batch_ms": 10307.907947,
+      "max_actual_rdma_batch_ms": 12131.135936
+    },
+    {
+      "rpc_work_sha256": "ff660c11c4de56a1f6a839727fe988db0b4e4e4cc05473f3b0dd43948c005fd8",
+      "members": [
+        {
+          "model": "recent-window",
+          "repetition": 1,
+          "actual_rdma_batch_ms": 8617.965236
+        }
+      ],
+      "min_actual_rdma_batch_ms": 8617.965236,
+      "max_actual_rdma_batch_ms": 8617.965236
+    }
+  ],
+  "scope": "Same recorded per-node operation/status/byte-count sequence, excluding timestamps. Timing differences in these groups cannot be attributed to different replication work alone."
+}

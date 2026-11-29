@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <utility>
 #include <vector>
 
 namespace hotbucket {
@@ -54,7 +55,7 @@ private:
     };
     std::size_t node_, nodes_, buckets_, capacity_bytes_, used_bytes_{};
     std::uint64_t window_{}, version_{};
-    std::map<std::uint64_t, KvRecord> primary_;
+    std::map<std::pair<std::uint32_t, std::uint64_t>, KvRecord> primary_;
     std::map<std::uint32_t, Replica> replicas_;
     std::map<std::uint32_t, std::uint64_t> replica_generation_floor_;
 };

@@ -14,6 +14,32 @@ from run_remote_kv import read_csv, audit_run
 from run_shared_model_kv import validate_forecasts, audit_graceful_close
 
 
+def reproject_read_loads(offered_gets, bucket_node_reads, replicated, nodes):
+    if nodes <= 0 or len(bucket_node_reads) != len(offered_gets) or len(replicated) != len(offered_gets):
+        raise ValueError("invalid read projection dimensions")
+    projected = [0.] * nodes
+    for bucket, (offered, reads, live) in enumerate(zip(offered_gets, bucket_node_reads, replicated)):
+        if len(reads) != nodes:
+            raise ValueError("invalid read projection row dimensions")
+        if not math.isfinite(offered) or offered < 0:
+            raise ValueError("invalid offered GET count")
+        total = 0.
+        for count in reads:
+            if not math.isfinite(count) or count < 0:
+                raise ValueError("invalid routed GET count")
+            total += count
+        if total != offered:
+            raise ValueError("routed GET counts do not match offered GETs")
+        if live:
+            for node, count in enumerate(reads):
+                projected[node] += count
+        else:
+            projected[bucket % nodes] += offered
+    if not all(map(math.isfinite, projected)):
+        raise ValueError("projected GET count overflow")
+    return projected
+
+
 def shared_choice(plan, forecasts, gets, puts, reads, writes, live):
     costs = [reads[n] * plan["read_cost_ms"] + writes[n] * plan["write_cost_ms"] for n in range(plan["nodes"])]
     best = None
@@ -53,13 +79,19 @@ def audit_decisions(directory, forecast_rows, plan):
     live, replica_reads = {}, {}
     gets, puts = [0.] * plan["buckets"], [0.] * plan["buckets"]
     reads, writes = [0.] * plan["nodes"], [0.] * plan["nodes"]
+    route_aware = plan.get("route_aware_load", False)
+    bucket_node_reads = [[0.] * plan["nodes"] for _ in gets] if route_aware else None
     started, checked, copied = False, 0, 0
     for row in read_csv(directory / "operations.csv"):
         op, window, key = row["operation"], int(row["window"]), int(row["key"])
         if op == "WINDOW":
             live = {b: route for b, route in live.items() if route[1] > window}
             if window in forecasts:
-                chosen = shared_choice(plan, forecasts[window], gets, puts, reads, writes, live)
+                decision_reads = reads
+                if bucket_node_reads is not None:
+                    replicated = [bucket in live for bucket in range(plan["buckets"])]
+                    decision_reads = reproject_read_loads(gets, bucket_node_reads, replicated, plan["nodes"])
+                chosen = shared_choice(plan, forecasts[window], gets, puts, decision_reads, writes, live)
                 actual = recorded[window]
                 if int(actual["applied"]) != int(chosen is not None): raise ValueError("shared-rule apply gate differs")
                 if chosen:
@@ -81,6 +113,8 @@ def audit_decisions(directory, forecast_rows, plan):
             elif window in applied: raise ValueError("copy without a forecast")
             gets, puts = [0.] * plan["buckets"], [0.] * plan["buckets"]
             reads, writes = [0.] * plan["nodes"], [0.] * plan["nodes"]
+            if route_aware:
+                bucket_node_reads = [[0.] * plan["nodes"] for _ in gets]
             started = True
         elif started:
             bucket, node = key % plan["buckets"], int(row["node"])
@@ -91,6 +125,8 @@ def audit_decisions(directory, forecast_rows, plan):
                     replica_reads[born, bucket, node] += 1
                 elif node != bucket % plan["nodes"]: raise ValueError("primary GET used wrong home")
                 gets[bucket] += 1; reads[node] += 1
+                if bucket_node_reads is not None:
+                    bucket_node_reads[bucket][node] += 1
             else:
                 live.pop(bucket, None)
                 puts[bucket] += 1; writes[node] += 1
@@ -140,7 +176,8 @@ def main():
     rows = read_csv(root / "summary.csv")
     if [row for row in rows if row["model"] == "no-action"] != read_csv(root / "no_action_summary.csv"):
         raise ValueError("missing no-action controls")
-    expected = {(m, r) for m in ["no-action"] + settings["models"] for r in range(settings["repeat"])}
+    start = settings.get("repetition_offset", 0)
+    expected = {(m, r) for m in ["no-action"] + settings["models"] for r in range(start, start + settings["repeat"])}
     observed = Counter((r["model"], int(r["repetition"])) for r in rows)
     if set(observed) != expected or any(n != 1 for n in observed.values()): raise ValueError("incomplete model/repeat grid")
     rpcs, decision_count, equivalent = 0, 0, defaultdict(list)
@@ -179,6 +216,8 @@ def main():
             if float(command[command.index(flag) + 1]) != value: raise ValueError("different rule parameter across methods")
         if "forecast_min_gets" in plan and float(command[command.index("--forecast-min-gets") + 1]) != plan["forecast_min_gets"]:
             raise ValueError("different forecast gate across methods")
+        if plan.get("route_aware_load", False) and command[command.index("--route-aware-load") + 1] != "1":
+            raise ValueError("route projection flag missing or inconsistent")
     controls = [r for r in rows if r["model"] == "no-action"]
     result = {"status": "passed", "models_plus_control": len(settings["models"]) + 1, "runs": len(rows),
         "receiver_matched_rpcs": rpcs, "controller_windows_independently_recomputed": decision_count,

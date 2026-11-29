@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "blocks": 12,
+  "randomized_repeats": 3,
+  "runs": 60,
+  "receiver_matched_rpcs": 179823,
+  "controller_windows_independently_recomputed": 1440,
+  "by_variant": {
+    "route-legacy": {
+      "runs": 12,
+      "receiver_matched_rpcs": 44520,
+      "controller_windows_independently_recomputed": 360
+    },
+    "route-fixed": {
+      "runs": 12,
+      "receiver_matched_rpcs": 44547,
+      "controller_windows_independently_recomputed": 360
+    },
+    "layout-20": {
+      "runs": 18,
+      "receiver_matched_rpcs": 45363,
+      "controller_windows_independently_recomputed": 360
+    },
+    "layout-80": {
+      "runs": 18,
+      "receiver_matched_rpcs": 45393,
+      "controller_windows_independently_recomputed": 360
+    }
+  }
+}

@@ -1,0 +1,89 @@
+model_id,family,params,public_inner_tune_mean_normalized_regret,frozen_for_validation
+ewma__00,ewma,"{""context"": 2, ""read_alpha"": 0.1}",0.10360408463417739,False
+ewma__01,ewma,"{""context"": 2, ""read_alpha"": 0.3}",0.10026787102455229,False
+ewma__02,ewma,"{""context"": 2, ""read_alpha"": 0.5}",0.09875558802574742,False
+ewma__03,ewma,"{""context"": 2, ""read_alpha"": 0.8}",0.09545264522790345,False
+ewma__04,ewma,"{""context"": 3, ""read_alpha"": 0.1}",0.10137187914242177,False
+ewma__05,ewma,"{""context"": 3, ""read_alpha"": 0.3}",0.09987920133141978,False
+ewma__06,ewma,"{""context"": 3, ""read_alpha"": 0.5}",0.09732152970494773,False
+ewma__07,ewma,"{""context"": 3, ""read_alpha"": 0.8}",0.09633020637102223,False
+ewma__08,ewma,"{""context"": 6, ""read_alpha"": 0.1}",0.10000004330878418,False
+ewma__09,ewma,"{""context"": 6, ""read_alpha"": 0.3}",0.09456179765790754,True
+ewma__10,ewma,"{""context"": 6, ""read_alpha"": 0.5}",0.09606509805090231,False
+ewma__11,ewma,"{""context"": 6, ""read_alpha"": 0.8}",0.09620811090763179,False
+last-window-trend__00,last-window-trend,"{""context"": 2, ""multiplier"": 0.0}",0.09907673546810655,True
+last-window-trend__01,last-window-trend,"{""context"": 2, ""multiplier"": 0.25}",0.0991659678660645,False
+last-window-trend__02,last-window-trend,"{""context"": 2, ""multiplier"": 0.5}",0.10248491683662667,False
+last-window-trend__03,last-window-trend,"{""context"": 2, ""multiplier"": 1.0}",0.12544492840781024,False
+write-aware-ewma__00,write-aware-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.1}",0.1090942085739877,False
+write-aware-ewma__01,write-aware-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.1}",0.10400536223219345,False
+write-aware-ewma__02,write-aware-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.1}",0.10288810596944734,False
+write-aware-ewma__03,write-aware-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.3}",0.10291040693190823,False
+write-aware-ewma__04,write-aware-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.3}",0.10545678831263397,False
+write-aware-ewma__05,write-aware-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.3}",0.10339635654392106,False
+write-aware-ewma__06,write-aware-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.5}",0.10317454952418295,False
+write-aware-ewma__07,write-aware-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.5}",0.10036733375201612,False
+write-aware-ewma__08,write-aware-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.5}",0.09979926780736581,False
+write-aware-ewma__09,write-aware-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.8}",0.1034262565636475,False
+write-aware-ewma__10,write-aware-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.8}",0.10027159428082588,False
+write-aware-ewma__11,write-aware-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.8}",0.09938486635431501,False
+write-aware-ewma__12,write-aware-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.1}",0.11154658340905259,False
+write-aware-ewma__13,write-aware-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.1}",0.10934328579083001,False
+write-aware-ewma__14,write-aware-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.1}",0.125840907734759,False
+write-aware-ewma__15,write-aware-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.3}",0.11582796007191783,False
+write-aware-ewma__16,write-aware-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.3}",0.11466917318274768,False
+write-aware-ewma__17,write-aware-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.3}",0.12703873349986544,False
+write-aware-ewma__18,write-aware-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.5}",0.08152284799488682,False
+write-aware-ewma__19,write-aware-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.5}",0.08813597811500325,False
+write-aware-ewma__20,write-aware-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.5}",0.09532992507913222,False
+write-aware-ewma__21,write-aware-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.8}",0.08997443881037244,False
+write-aware-ewma__22,write-aware-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.8}",0.09557066509934012,False
+write-aware-ewma__23,write-aware-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.8}",0.0978779167294858,False
+write-aware-ewma__24,write-aware-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.1}",0.11557118638324901,False
+write-aware-ewma__25,write-aware-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.1}",0.11434169799639374,False
+write-aware-ewma__26,write-aware-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.1}",0.11391049527344368,False
+write-aware-ewma__27,write-aware-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.3}",0.10318124176097646,False
+write-aware-ewma__28,write-aware-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.3}",0.10417125514317216,False
+write-aware-ewma__29,write-aware-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.3}",0.10189516307378668,False
+write-aware-ewma__30,write-aware-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.5}",0.07237567739662969,False
+write-aware-ewma__31,write-aware-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.5}",0.0723484843254526,False
+write-aware-ewma__32,write-aware-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.5}",0.07016303582665744,True
+write-aware-ewma__33,write-aware-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.8}",0.07893099398261014,False
+write-aware-ewma__34,write-aware-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.8}",0.07492263942384356,False
+write-aware-ewma__35,write-aware-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.8}",0.07255024884369436,False
+poisson-ewma__00,poisson-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.1}",0.1179412822272495,False
+poisson-ewma__01,poisson-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.1}",0.11284048407211786,False
+poisson-ewma__02,poisson-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.1}",0.11142857647888246,False
+poisson-ewma__03,poisson-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.3}",0.11132393897029294,False
+poisson-ewma__04,poisson-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.3}",0.10990878060311302,False
+poisson-ewma__05,poisson-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.3}",0.11156904276421424,False
+poisson-ewma__06,poisson-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.5}",0.11525407651723638,False
+poisson-ewma__07,poisson-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.5}",0.11178901168407793,False
+poisson-ewma__08,poisson-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.5}",0.10627459017966452,False
+poisson-ewma__09,poisson-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.8}",0.11611609794076258,False
+poisson-ewma__10,poisson-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.8}",0.11238927625723891,False
+poisson-ewma__11,poisson-ewma,"{""context"": 2, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.8}",0.11123414596774253,False
+poisson-ewma__12,poisson-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.1}",0.11992754374725037,False
+poisson-ewma__13,poisson-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.1}",0.11771382188498154,False
+poisson-ewma__14,poisson-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.1}",0.11691474735992591,False
+poisson-ewma__15,poisson-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.3}",0.11160594693465864,False
+poisson-ewma__16,poisson-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.3}",0.10956581557258036,False
+poisson-ewma__17,poisson-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.3}",0.10768106103518452,False
+poisson-ewma__18,poisson-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.5}",0.10895397861788689,False
+poisson-ewma__19,poisson-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.5}",0.10615424125751108,False
+poisson-ewma__20,poisson-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.5}",0.10438002337200296,False
+poisson-ewma__21,poisson-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.8}",0.0764022687873102,False
+poisson-ewma__22,poisson-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.8}",0.07256923379074272,False
+poisson-ewma__23,poisson-ewma,"{""context"": 3, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.8}",0.07223183667243135,False
+poisson-ewma__24,poisson-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.1}",0.15453008773114116,False
+poisson-ewma__25,poisson-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.1}",0.15354816241590558,False
+poisson-ewma__26,poisson-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.1}",0.15535473055969315,False
+poisson-ewma__27,poisson-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.3}",0.10141829682361496,False
+poisson-ewma__28,poisson-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.3}",0.1010627011368513,False
+poisson-ewma__29,poisson-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.3}",0.09894513452908657,False
+poisson-ewma__30,poisson-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.5}",0.10435478723682143,False
+poisson-ewma__31,poisson-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.5}",0.10565803379797425,False
+poisson-ewma__32,poisson-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.5}",0.10274257399275796,False
+poisson-ewma__33,poisson-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.0, ""read_alpha"": 0.8}",0.07544962259343417,False
+poisson-ewma__34,poisson-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.05, ""read_alpha"": 0.8}",0.07177218856107721,False
+poisson-ewma__35,poisson-ewma,"{""context"": 6, ""prior_mutation_rate"": 0.2, ""read_alpha"": 0.8}",0.07075724934656002,True

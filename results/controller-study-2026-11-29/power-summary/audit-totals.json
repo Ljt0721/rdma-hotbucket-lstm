@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "restored": true,
+  "schemes": {
+    "original": "64a64f24-65b9-4b56-befd-5ec1eaced9b3",
+    "performance": "27fa6203-3987-4dcc-918d-748559d549ec"
+  },
+  "pairs": 9,
+  "runs": 18,
+  "receiver_matched_rpcs": 66756,
+  "controller_windows_independently_recomputed": 480,
+  "by_condition": {
+    "original": {
+      "runs": 9,
+      "receiver_matched_rpcs": 33378,
+      "controller_windows_independently_recomputed": 240
+    },
+    "performance": {
+      "runs": 9,
+      "receiver_matched_rpcs": 33378,
+      "controller_windows_independently_recomputed": 240
+    }
+  }
+}

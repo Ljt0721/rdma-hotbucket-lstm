@@ -1,0 +1,16 @@
+{
+  "status": "complete",
+  "plan_sha256": "b953dd40fb76a4acd6e4f0e02098cf31d33c0607962da322e3470ef8acbc4e2e",
+  "forecasts_sha256": "e37bfab534a88c45d89024010b51aed8fd615d9c64163cdac290915707c1bd57",
+  "total_prediction_ms": 9.245200000006726,
+  "setup_ms": 20.41409999999999,
+  "checkpoint_sha256": "1336e2745f758d98d62e2e14e712ff9609d0aff65fc315e71afe47493a18f95b",
+  "source_sha256": "3423ea4c7b5fa5447ccdcc6d7961ad4a17122b4367ed2a337d56cf0f6e2dcdd5",
+  "adapter": "Mean equivalent useful GETs over the fixed three-window lifetime",
+  "seed_choice": "validation",
+  "checkpoint": "lstm-seed43.pt",
+  "ewma_alpha": null,
+  "scope": "CPU past-only frozen forecasts. No live neural inference during replay; call time accounted separately.",
+  "parent_plan_sha256": "b3797a271e36381bccbf9e62e633237a3dc00e91f8d6b08985a069a73a5c42b3",
+  "ablation": "Only route-aware load projection changed; forecast bytes/costs unchanged."
+}

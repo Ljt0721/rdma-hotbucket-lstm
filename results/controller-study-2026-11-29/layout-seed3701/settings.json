@@ -1,0 +1,11 @@
+{
+  "status": "complete",
+  "seed": 2026113701,
+  "layouts": [
+    20,
+    80
+  ],
+  "source_sha256": "4ed517f34c6efd2acf2765b8eebe5c4dc8b151102ac5d7f40b864b87a2bcc269",
+  "common_workload_sha256": "4480b17b6675beebe276ab96f1f5c16fe3b6ceeebb8ad58d02b8b6b66dc52fd5",
+  "scope": "Designed granularity stress test, not a claim about production frequency of false sharing. No outcome-selected trace or model."
+}

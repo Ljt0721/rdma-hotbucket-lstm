@@ -1,0 +1,22 @@
+model_id,family,regime,variant,params,public_inner_fit_cases,synthetic_inner_fit_cases,public_inner_tune_mean_normalized_regret,frozen_for_validation,overall_inner_choice
+shared__never-copy__00,never-copy,shared,0,{},0,0,1.0,True,False
+shared__always-copy-eligible__00,always-copy-eligible,shared,0,{},0,0,8.98632779776846,True,False
+shared__ewma__00,ewma,shared,0,{},0,0,0.09456179765790754,True,False
+shared__write-aware-ewma__00,write-aware-ewma,shared,0,{},0,0,0.12794414419439204,True,False
+shared__poisson-ewma__00,poisson-ewma,shared,0,"{""prior_windows"": 1, ""prior_write_rate"": 0.05}",0,0,0.1010627011368513,True,False
+public-only__prefix-mean__00,prefix-mean,public-only,0,"{""prior"": 16}",4255,0,0.08342903374724296,True,False
+public-only__prefix-mean__01,prefix-mean,public-only,1,"{""prior"": 64}",4255,0,0.08342903374724296,False,False
+public-only__lightgbm__00,lightgbm,public-only,0,"{""leaves"": 7}",4255,0,0.058253748908460246,False,False
+public-only__lightgbm__01,lightgbm,public-only,1,"{""leaves"": 15}",4255,0,0.05812972899872404,True,True
+public-only__hist-gradient__00,hist-gradient,public-only,0,"{""leaves"": 7}",4255,0,0.06924169622021267,True,False
+public-only__hist-gradient__01,hist-gradient,public-only,1,"{""leaves"": 15}",4255,0,0.07054634169061187,False,False
+public-only__weighted-logistic__00,weighted-logistic,public-only,0,"{""regularization_c"": 0.1}",4255,0,0.0699747426560686,True,False
+public-only__weighted-logistic__01,weighted-logistic,public-only,1,"{""regularization_c"": 1.0}",4255,0,0.1054815750258777,False,False
+mixed__prefix-mean__00,prefix-mean,mixed,0,"{""prior"": 16}",4255,2895,0.0844897380854474,True,False
+mixed__prefix-mean__01,prefix-mean,mixed,1,"{""prior"": 64}",4255,2895,0.0844897380854474,False,False
+mixed__lightgbm__00,lightgbm,mixed,0,"{""leaves"": 7}",4255,2895,0.06496856583224253,True,False
+mixed__lightgbm__01,lightgbm,mixed,1,"{""leaves"": 15}",4255,2895,0.06665589916287858,False,False
+mixed__hist-gradient__00,hist-gradient,mixed,0,"{""leaves"": 7}",4255,2895,0.0655192037091922,False,False
+mixed__hist-gradient__01,hist-gradient,mixed,1,"{""leaves"": 15}",4255,2895,0.06448105458903285,True,False
+mixed__weighted-logistic__00,weighted-logistic,mixed,0,"{""regularization_c"": 0.1}",4255,2895,0.0721927259203824,True,False
+mixed__weighted-logistic__01,weighted-logistic,mixed,1,"{""regularization_c"": 1.0}",4255,2895,0.07409419575130254,False,False

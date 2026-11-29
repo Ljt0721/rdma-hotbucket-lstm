@@ -7,3 +7,4 @@ results/shared-rule-2026-11-13/** -text whitespace=cr-at-eol
 results/event-wait-2026-11-29/** -text whitespace=cr-at-eol
 results/replica-survival-2026-11-29/** -text whitespace=cr-at-eol
 results/gpu-runtime-2026-11-29/** -text whitespace=cr-at-eol
+results/controller-study-2026-11-29/** -text whitespace=cr-at-eol

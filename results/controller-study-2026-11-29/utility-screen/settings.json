@@ -1,0 +1,623 @@
+{
+  "dataset": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\data\\training\\replica-severe1024-2026-11-29\\cases.npz",
+  "dataset_sha256": "143e269c0aead185a6e076b76e9e52c86a66ca133cd1996e9d07feeb75a0fbe1",
+  "dataset_metadata": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\data\\training\\replica-severe1024-2026-11-29\\metadata.json",
+  "dataset_metadata_sha256": "f7ba47a6d36f670efe0e37fc93d82d5546ae000ba2e7a5e4f3304350878a19b8",
+  "status": "complete",
+  "scope": "Development only; offered pre-mutation reads and read-equivalent proxies, not measured RDMA utility.",
+  "source_sha256": "6f3d4aa825576ac1d45dda085ca1666a146facc7692570c4f561be47b1d0e416",
+  "versions": {
+    "numpy": "2.0.2",
+    "scikit-learn": "1.6.1",
+    "lightgbm": "4.6.0",
+    "joblib": "1.5.2",
+    "threadpoolctl": "3.5.0"
+  },
+  "seed": 42,
+  "jobs": 4,
+  "context": 6,
+  "horizon": 3,
+  "regimes": [
+    "public-only",
+    "mixed"
+  ],
+  "costs": [
+    1,
+    4,
+    16,
+    64,
+    256
+  ],
+  "read_savings": 0.5,
+  "feature_names": [
+    "relative_get_lag6",
+    "relative_get_lag5",
+    "relative_get_lag4",
+    "relative_get_lag3",
+    "relative_get_lag2",
+    "relative_get_lag1",
+    "relative_mutation_lag6",
+    "relative_mutation_lag5",
+    "relative_mutation_lag4",
+    "relative_mutation_lag3",
+    "relative_mutation_lag2",
+    "relative_mutation_lag1",
+    "log_get_lag6",
+    "log_get_lag5",
+    "log_get_lag4",
+    "log_get_lag3",
+    "log_get_lag2",
+    "log_get_lag1",
+    "log_mutation_lag6",
+    "log_mutation_lag5",
+    "log_mutation_lag4",
+    "log_mutation_lag3",
+    "log_mutation_lag2",
+    "log_mutation_lag1",
+    "write_present_lag6",
+    "write_present_lag5",
+    "write_present_lag4",
+    "write_present_lag3",
+    "write_present_lag2",
+    "write_present_lag1",
+    "read_fraction_lag6",
+    "read_fraction_lag5",
+    "read_fraction_lag4",
+    "read_fraction_lag3",
+    "read_fraction_lag2",
+    "read_fraction_lag1",
+    "write_frequency",
+    "quiet_age_capped_at_context",
+    "adjacent_write_frequency",
+    "log_get_ewma",
+    "log_mutation_ewma",
+    "get_short_minus_long_log"
+  ],
+  "ewma_alpha": 0.3,
+  "table_demand_edges": [
+    25,
+    50,
+    100,
+    200
+  ],
+  "table_quiet_age_edges": [
+    2,
+    4,
+    6
+  ],
+  "public_split": "cut=floor(3*train_end/4); fit origin+horizon<=cut; tune origin>=cut",
+  "source_cuts": {
+    "twitter-cluster003": {
+      "train_end": 22,
+      "cut": 16,
+      "fit": 1205,
+      "tune": 574,
+      "purged": 269
+    },
+    "twitter-cluster004": {
+      "train_end": 14,
+      "cut": 10,
+      "fit": 62,
+      "tune": 54,
+      "purged": 62
+    },
+    "twitter-cluster007": {
+      "train_end": 15,
+      "cut": 11,
+      "fit": 8,
+      "tune": 3,
+      "purged": 0
+    },
+    "twitter-cluster010": {
+      "train_end": 11890,
+      "cut": 8917,
+      "fit": 0,
+      "tune": 0,
+      "purged": 0
+    },
+    "twitter-cluster013": {
+      "train_end": 16,
+      "cut": 12,
+      "fit": 0,
+      "tune": 0,
+      "purged": 0
+    },
+    "twitter-cluster017": {
+      "train_end": 32,
+      "cut": 24,
+      "fit": 1377,
+      "tune": 503,
+      "purged": 168
+    },
+    "twitter-cluster026": {
+      "train_end": 879,
+      "cut": 659,
+      "fit": 9,
+      "tune": 0,
+      "purged": 0
+    },
+    "twitter-cluster037": {
+      "train_end": 8,
+      "cut": 6,
+      "fit": 0,
+      "tune": 0,
+      "purged": 0
+    },
+    "twitter-cluster039": {
+      "train_end": 22,
+      "cut": 16,
+      "fit": 0,
+      "tune": 0,
+      "purged": 0
+    },
+    "twitter-cluster048": {
+      "train_end": 20,
+      "cut": 15,
+      "fit": 0,
+      "tune": 0,
+      "purged": 0
+    },
+    "twitter-cluster053": {
+      "train_end": 21,
+      "cut": 15,
+      "fit": 165,
+      "tune": 80,
+      "purged": 23
+    },
+    "twitter-cluster054": {
+      "train_end": 34,
+      "cut": 25,
+      "fit": 1329,
+      "tune": 557,
+      "purged": 162
+    },
+    "twitter-cluster031": {
+      "train_end": 16,
+      "cut": 12,
+      "fit": 0,
+      "tune": 0,
+      "purged": 0
+    },
+    "twitter-cluster045": {
+      "train_end": 4901,
+      "cut": 3675,
+      "fit": 100,
+      "tune": 2,
+      "purged": 0
+    },
+    "twitter-cluster049": {
+      "train_end": 17,
+      "cut": 12,
+      "fit": 0,
+      "tune": 0,
+      "purged": 0
+    },
+    "twitter-cluster038": {
+      "train_end": 18,
+      "cut": 13,
+      "fit": 0,
+      "tune": 0,
+      "purged": 0
+    },
+    "twitter-cluster050": {
+      "train_end": 11822,
+      "cut": 8866,
+      "fit": 0,
+      "tune": 0,
+      "purged": 0
+    }
+  },
+  "synthetic_split": "sorted unique TRAIN series IDs, seed-42 permutation, first floor(3*N/4) fit",
+  "synthetic_fit_series": [
+    "synthetic-train-0001",
+    "synthetic-train-0002",
+    "synthetic-train-0004",
+    "synthetic-train-0005",
+    "synthetic-train-0006",
+    "synthetic-train-0007",
+    "synthetic-train-0009",
+    "synthetic-train-0013",
+    "synthetic-train-0014",
+    "synthetic-train-0019",
+    "synthetic-train-0020",
+    "synthetic-train-0021",
+    "synthetic-train-0022",
+    "synthetic-train-0024",
+    "synthetic-train-0026",
+    "synthetic-train-0028",
+    "synthetic-train-0029",
+    "synthetic-train-0031",
+    "synthetic-train-0032",
+    "synthetic-train-0033",
+    "synthetic-train-0034",
+    "synthetic-train-0035",
+    "synthetic-train-0037",
+    "synthetic-train-0038",
+    "synthetic-train-0040",
+    "synthetic-train-0045",
+    "synthetic-train-0048",
+    "synthetic-train-0049",
+    "synthetic-train-0050",
+    "synthetic-train-0053",
+    "synthetic-train-0054",
+    "synthetic-train-0055",
+    "synthetic-train-0056",
+    "synthetic-train-0057",
+    "synthetic-train-0059",
+    "synthetic-train-0061",
+    "synthetic-train-0063",
+    "synthetic-train-0064",
+    "synthetic-train-0067",
+    "synthetic-train-0068",
+    "synthetic-train-0069",
+    "synthetic-train-0071",
+    "synthetic-train-0072",
+    "synthetic-train-0073",
+    "synthetic-train-0074",
+    "synthetic-train-0075",
+    "synthetic-train-0079",
+    "synthetic-train-0080",
+    "synthetic-train-0081",
+    "synthetic-train-0082",
+    "synthetic-train-0084",
+    "synthetic-train-0085",
+    "synthetic-train-0086",
+    "synthetic-train-0088",
+    "synthetic-train-0089",
+    "synthetic-train-0091",
+    "synthetic-train-0092",
+    "synthetic-train-0093",
+    "synthetic-train-0094",
+    "synthetic-train-0095",
+    "synthetic-train-0096",
+    "synthetic-train-0097",
+    "synthetic-train-0098",
+    "synthetic-train-0099",
+    "synthetic-train-0100",
+    "synthetic-train-0101",
+    "synthetic-train-0102",
+    "synthetic-train-0103",
+    "synthetic-train-0104",
+    "synthetic-train-0106",
+    "synthetic-train-0109",
+    "synthetic-train-0110",
+    "synthetic-train-0115",
+    "synthetic-train-0116",
+    "synthetic-train-0118",
+    "synthetic-train-0119",
+    "synthetic-train-0120",
+    "synthetic-train-0121",
+    "synthetic-train-0123",
+    "synthetic-train-0125",
+    "synthetic-train-0127"
+  ],
+  "synthetic_tune_series": [
+    "synthetic-train-0008",
+    "synthetic-train-0012",
+    "synthetic-train-0015",
+    "synthetic-train-0016",
+    "synthetic-train-0017",
+    "synthetic-train-0018",
+    "synthetic-train-0023",
+    "synthetic-train-0027",
+    "synthetic-train-0036",
+    "synthetic-train-0041",
+    "synthetic-train-0043",
+    "synthetic-train-0044",
+    "synthetic-train-0052",
+    "synthetic-train-0058",
+    "synthetic-train-0060",
+    "synthetic-train-0065",
+    "synthetic-train-0066",
+    "synthetic-train-0070",
+    "synthetic-train-0076",
+    "synthetic-train-0077",
+    "synthetic-train-0078",
+    "synthetic-train-0087",
+    "synthetic-train-0090",
+    "synthetic-train-0107",
+    "synthetic-train-0111",
+    "synthetic-train-0113",
+    "synthetic-train-0114",
+    "synthetic-train-0126"
+  ],
+  "fit_weights": "equal rows, except the gate uses mean-normalized absolute net gain per cost",
+  "objective": "public inner-tune mean over costs of (oracle gain - net gain)/max(1, oracle gain)",
+  "tie_break": "lexicographically first model_id",
+  "selection": "freeze winner per regime/family, plus all baselines; pick overall by same inner score",
+  "overall_inner_choice": "public-only__lightgbm__01",
+  "configs": [
+    {
+      "model_id": "shared__never-copy__00",
+      "family": "never-copy",
+      "regime": "shared",
+      "variant": 0,
+      "params": {},
+      "public_inner_fit_cases": 0,
+      "synthetic_inner_fit_cases": 0,
+      "public_inner_tune_mean_normalized_regret": 1.0,
+      "frozen_for_validation": true,
+      "overall_inner_choice": false
+    },
+    {
+      "model_id": "shared__always-copy-eligible__00",
+      "family": "always-copy-eligible",
+      "regime": "shared",
+      "variant": 0,
+      "params": {},
+      "public_inner_fit_cases": 0,
+      "synthetic_inner_fit_cases": 0,
+      "public_inner_tune_mean_normalized_regret": 8.98632779776846,
+      "frozen_for_validation": true,
+      "overall_inner_choice": false
+    },
+    {
+      "model_id": "shared__ewma__00",
+      "family": "ewma",
+      "regime": "shared",
+      "variant": 0,
+      "params": {},
+      "public_inner_fit_cases": 0,
+      "synthetic_inner_fit_cases": 0,
+      "public_inner_tune_mean_normalized_regret": 0.09456179765790754,
+      "frozen_for_validation": true,
+      "overall_inner_choice": false
+    },
+    {
+      "model_id": "shared__write-aware-ewma__00",
+      "family": "write-aware-ewma",
+      "regime": "shared",
+      "variant": 0,
+      "params": {},
+      "public_inner_fit_cases": 0,
+      "synthetic_inner_fit_cases": 0,
+      "public_inner_tune_mean_normalized_regret": 0.12794414419439204,
+      "frozen_for_validation": true,
+      "overall_inner_choice": false
+    },
+    {
+      "model_id": "shared__poisson-ewma__00",
+      "family": "poisson-ewma",
+      "regime": "shared",
+      "variant": 0,
+      "params": {
+        "prior_write_rate": 0.05,
+        "prior_windows": 1
+      },
+      "public_inner_fit_cases": 0,
+      "synthetic_inner_fit_cases": 0,
+      "public_inner_tune_mean_normalized_regret": 0.1010627011368513,
+      "frozen_for_validation": true,
+      "overall_inner_choice": false
+    },
+    {
+      "model_id": "public-only__prefix-mean__00",
+      "family": "prefix-mean",
+      "regime": "public-only",
+      "variant": 0,
+      "params": {
+        "prior": 16
+      },
+      "public_inner_fit_cases": 4255,
+      "synthetic_inner_fit_cases": 0,
+      "public_inner_tune_mean_normalized_regret": 0.08342903374724296,
+      "frozen_for_validation": true,
+      "overall_inner_choice": false
+    },
+    {
+      "model_id": "public-only__prefix-mean__01",
+      "family": "prefix-mean",
+      "regime": "public-only",
+      "variant": 1,
+      "params": {
+        "prior": 64
+      },
+      "public_inner_fit_cases": 4255,
+      "synthetic_inner_fit_cases": 0,
+      "public_inner_tune_mean_normalized_regret": 0.08342903374724296,
+      "frozen_for_validation": false,
+      "overall_inner_choice": false
+    },
+    {
+      "model_id": "public-only__lightgbm__00",
+      "family": "lightgbm",
+      "regime": "public-only",
+      "variant": 0,
+      "params": {
+        "leaves": 7
+      },
+      "public_inner_fit_cases": 4255,
+      "synthetic_inner_fit_cases": 0,
+      "public_inner_tune_mean_normalized_regret": 0.058253748908460246,
+      "frozen_for_validation": false,
+      "overall_inner_choice": false
+    },
+    {
+      "model_id": "public-only__lightgbm__01",
+      "family": "lightgbm",
+      "regime": "public-only",
+      "variant": 1,
+      "params": {
+        "leaves": 15
+      },
+      "public_inner_fit_cases": 4255,
+      "synthetic_inner_fit_cases": 0,
+      "public_inner_tune_mean_normalized_regret": 0.05812972899872404,
+      "frozen_for_validation": true,
+      "overall_inner_choice": true
+    },
+    {
+      "model_id": "public-only__hist-gradient__00",
+      "family": "hist-gradient",
+      "regime": "public-only",
+      "variant": 0,
+      "params": {
+        "leaves": 7
+      },
+      "public_inner_fit_cases": 4255,
+      "synthetic_inner_fit_cases": 0,
+      "public_inner_tune_mean_normalized_regret": 0.06924169622021267,
+      "frozen_for_validation": true,
+      "overall_inner_choice": false
+    },
+    {
+      "model_id": "public-only__hist-gradient__01",
+      "family": "hist-gradient",
+      "regime": "public-only",
+      "variant": 1,
+      "params": {
+        "leaves": 15
+      },
+      "public_inner_fit_cases": 4255,
+      "synthetic_inner_fit_cases": 0,
+      "public_inner_tune_mean_normalized_regret": 0.07054634169061187,
+      "frozen_for_validation": false,
+      "overall_inner_choice": false
+    },
+    {
+      "model_id": "public-only__weighted-logistic__00",
+      "family": "weighted-logistic",
+      "regime": "public-only",
+      "variant": 0,
+      "params": {
+        "regularization_c": 0.1
+      },
+      "public_inner_fit_cases": 4255,
+      "synthetic_inner_fit_cases": 0,
+      "public_inner_tune_mean_normalized_regret": 0.0699747426560686,
+      "frozen_for_validation": true,
+      "overall_inner_choice": false
+    },
+    {
+      "model_id": "public-only__weighted-logistic__01",
+      "family": "weighted-logistic",
+      "regime": "public-only",
+      "variant": 1,
+      "params": {
+        "regularization_c": 1.0
+      },
+      "public_inner_fit_cases": 4255,
+      "synthetic_inner_fit_cases": 0,
+      "public_inner_tune_mean_normalized_regret": 0.1054815750258777,
+      "frozen_for_validation": false,
+      "overall_inner_choice": false
+    },
+    {
+      "model_id": "mixed__prefix-mean__00",
+      "family": "prefix-mean",
+      "regime": "mixed",
+      "variant": 0,
+      "params": {
+        "prior": 16
+      },
+      "public_inner_fit_cases": 4255,
+      "synthetic_inner_fit_cases": 2895,
+      "public_inner_tune_mean_normalized_regret": 0.0844897380854474,
+      "frozen_for_validation": true,
+      "overall_inner_choice": false
+    },
+    {
+      "model_id": "mixed__prefix-mean__01",
+      "family": "prefix-mean",
+      "regime": "mixed",
+      "variant": 1,
+      "params": {
+        "prior": 64
+      },
+      "public_inner_fit_cases": 4255,
+      "synthetic_inner_fit_cases": 2895,
+      "public_inner_tune_mean_normalized_regret": 0.0844897380854474,
+      "frozen_for_validation": false,
+      "overall_inner_choice": false
+    },
+    {
+      "model_id": "mixed__lightgbm__00",
+      "family": "lightgbm",
+      "regime": "mixed",
+      "variant": 0,
+      "params": {
+        "leaves": 7
+      },
+      "public_inner_fit_cases": 4255,
+      "synthetic_inner_fit_cases": 2895,
+      "public_inner_tune_mean_normalized_regret": 0.06496856583224253,
+      "frozen_for_validation": true,
+      "overall_inner_choice": false
+    },
+    {
+      "model_id": "mixed__lightgbm__01",
+      "family": "lightgbm",
+      "regime": "mixed",
+      "variant": 1,
+      "params": {
+        "leaves": 15
+      },
+      "public_inner_fit_cases": 4255,
+      "synthetic_inner_fit_cases": 2895,
+      "public_inner_tune_mean_normalized_regret": 0.06665589916287858,
+      "frozen_for_validation": false,
+      "overall_inner_choice": false
+    },
+    {
+      "model_id": "mixed__hist-gradient__00",
+      "family": "hist-gradient",
+      "regime": "mixed",
+      "variant": 0,
+      "params": {
+        "leaves": 7
+      },
+      "public_inner_fit_cases": 4255,
+      "synthetic_inner_fit_cases": 2895,
+      "public_inner_tune_mean_normalized_regret": 0.0655192037091922,
+      "frozen_for_validation": false,
+      "overall_inner_choice": false
+    },
+    {
+      "model_id": "mixed__hist-gradient__01",
+      "family": "hist-gradient",
+      "regime": "mixed",
+      "variant": 1,
+      "params": {
+        "leaves": 15
+      },
+      "public_inner_fit_cases": 4255,
+      "synthetic_inner_fit_cases": 2895,
+      "public_inner_tune_mean_normalized_regret": 0.06448105458903285,
+      "frozen_for_validation": true,
+      "overall_inner_choice": false
+    },
+    {
+      "model_id": "mixed__weighted-logistic__00",
+      "family": "weighted-logistic",
+      "regime": "mixed",
+      "variant": 0,
+      "params": {
+        "regularization_c": 0.1
+      },
+      "public_inner_fit_cases": 4255,
+      "synthetic_inner_fit_cases": 2895,
+      "public_inner_tune_mean_normalized_regret": 0.0721927259203824,
+      "frozen_for_validation": true,
+      "overall_inner_choice": false
+    },
+    {
+      "model_id": "mixed__weighted-logistic__01",
+      "family": "weighted-logistic",
+      "regime": "mixed",
+      "variant": 1,
+      "params": {
+        "regularization_c": 1.0
+      },
+      "public_inner_fit_cases": 4255,
+      "synthetic_inner_fit_cases": 2895,
+      "public_inner_tune_mean_normalized_regret": 0.07409419575130254,
+      "frozen_for_validation": false,
+      "overall_inner_choice": false
+    }
+  ],
+  "refit": "selected learned configs refit on all existing TRAIN rows allowed by their regime",
+  "sampling": "row-micro scores on the saved candidate population; upstream caps are retained",
+  "validation": "existing external development validation, separate domains, not used for selection",
+  "prediction_layout": "model x case [x cost]; NaN means no point forecast or no gate score",
+  "gate_score": "utility-weighted classifier score, not a calibrated probability of benefit"
+}

@@ -618,6 +618,12 @@ third_party/         External research artifacts as Git submodules
 
 ## Next implementation milestones
 
+The subsequent [controller and utility study](docs/controller-and-utility-study-2026-11-29.md)
+adds indexed bucket snapshots, an opt-in expired-route accounting fix, paired
+granularity tests and cost-focused model selection. Its experiment build is isolated
+from the dashboard; in-memory microbenchmarks, prediction proxies and actual remote
+replays are reported separately.
+
 The November 29 training update adds device-resident batches, optional fused AdamW,
 hardware telemetry and request-order labels. `python -m ml.replica_survival train
 --device auto ...` uses the GPU for the small recurrent models and CPU for the MLP.

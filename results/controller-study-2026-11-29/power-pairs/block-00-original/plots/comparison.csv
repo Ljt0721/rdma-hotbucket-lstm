@@ -1,0 +1,4 @@
+model,runs,actual_rdma_batch_ms,common_no_copy_prefix_rpc_envelope_ms,post_prefix_rpc_envelope_ms,sample_sd_ms,offline_prediction_charge_ms,accounted_stage_total_ms,copies,replica_gets,unserved_copies,rpc_work_sha256,descriptive_change_vs_no_action_pct
+no-action,1,10134.055189,1639.9575490000002,8494.03671,,0.0,10134.055189,0.0,0.0,0.0,39e569e4f89d14e594728f33498f0315fb7b0e62e5dd99b688cd333bc549a21b,0.0
+recent-window,1,9533.778322,1638.2006509999999,7895.507100999999,,1.12,9534.898322,17.0,664.0,3.0,27fd14bbcdbdab2cb3496e09c9b571fbcd2d7a56c25f7c7c8d5003e558a43a08,5.912311072179237
+survival-lstm,1,9440.139745,1540.818581,7899.249365,,9.2452,9449.384945,17.0,664.0,3.0,f8ddb393f2700c6dc9f140cd1e0f0ef6893d3185c03fb16fbaad4294f85c4f9f,6.756132971756217

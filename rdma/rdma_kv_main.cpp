@@ -31,6 +31,7 @@ struct Options {
     std::size_t nodes = 5, buckets = 16, node = 0, port = 7800, threshold = 20;
     std::size_t read_batch_size = 1;
     std::string forecast_file;
+    bool route_aware_load = false;
     SharedRuleConfig rule;
 };
 Options Parse(int argc, char** argv) {
@@ -55,6 +56,10 @@ Options Parse(int argc, char** argv) {
         else if (name == "--write-cost-ms") q.rule.write_ms = std::stod(value);
         else if (name == "--copy-cost-ms") q.rule.copy_ms = std::stod(value);
         else if (name == "--forecast-min-gets") q.rule.forecast_min_gets = std::stod(value);
+        else if (name == "--route-aware-load") {
+            Require(value == "0" || value == "1", "route-aware-load must be 0 or 1");
+            q.route_aware_load = value == "1";
+        }
         else throw std::invalid_argument("unknown option: " + name);
     }
     if (!q.nodes || q.nodes > 64 || !q.buckets || q.buckets > 65536 || q.node >= q.nodes ||
@@ -247,6 +252,7 @@ int main(int argc, char** argv) {
             std::map<std::uint64_t, std::vector<std::uint8_t>> oracle;
             std::map<std::uint32_t, std::size_t> recent_gets;
             std::vector<double> offered_gets(q.buckets), offered_puts(q.buckets), node_reads(q.nodes), node_writes(q.nodes);
+            std::vector<std::vector<double>> bucket_node_reads(q.buckets, std::vector<double>(q.nodes));
             bool observed_window = false;
             for (std::size_t position = 0; position < trace.size(); ++position) {
                 const auto& op = trace[position];
@@ -270,6 +276,7 @@ int main(int argc, char** argv) {
                         }
                         ++app_ops; ++recent_gets[static_cast<std::uint32_t>(source.key % q.buckets)];
                         ++offered_gets[source.key % q.buckets]; ++node_reads[value.node];
+                        ++bucket_node_reads[source.key % q.buckets][value.node];
                         operations << source.index << ',' << source.window << ",GET," << source.key << ','
                                    << static_cast<unsigned>(value.status) << ',' << value.node << ',' << value.replica
                                    << ',' << value.record.version << ',' << checksum << ',' << batch_elapsed << '\n';
@@ -287,7 +294,9 @@ int main(int argc, char** argv) {
                         const auto& forecast = forecasts.at(op.window);
                         std::vector<bool> replicated(q.buckets);
                         for (std::size_t bucket = 0; bucket < q.buckets; ++bucket) replicated[bucket] = cluster.HasReplica(static_cast<std::uint32_t>(bucket));
-                        const auto decision = ChooseSharedCopy(q.rule, forecast.predictions, offered_gets, offered_puts, node_reads, node_writes, replicated);
+                        const auto projected_reads = q.route_aware_load
+                            ? ReprojectReadLoads(offered_gets, bucket_node_reads, replicated, q.nodes) : node_reads;
+                        const auto decision = ChooseSharedCopy(q.rule, forecast.predictions, offered_gets, offered_puts, projected_reads, node_writes, replicated);
                         prediction_charge_ms += forecast.prediction_ms;
                         if (decision.apply) {
                             const auto copy_started = Clock::now();
@@ -312,6 +321,7 @@ int main(int argc, char** argv) {
                     recent_gets.clear();
                     std::fill(offered_gets.begin(), offered_gets.end(), 0); std::fill(offered_puts.begin(), offered_puts.end(), 0);
                     std::fill(node_reads.begin(), node_reads.end(), 0); std::fill(node_writes.begin(), node_writes.end(), 0);
+                    for (auto& counts : bucket_node_reads) std::fill(counts.begin(), counts.end(), 0);
                     observed_window = true;
                 } else {
                     ++app_ops;
@@ -339,7 +349,10 @@ int main(int argc, char** argv) {
                     }
                     Require(status == expected, "CRUD returned wrong status at input row " + std::to_string(op.index));
                     if (observed_window) {
-                        if (op.op == "GET") { ++offered_gets[op.key % q.buckets]; ++node_reads[node]; }
+                        if (op.op == "GET") {
+                            ++offered_gets[op.key % q.buckets]; ++node_reads[node];
+                            ++bucket_node_reads[op.key % q.buckets][node];
+                        }
                         else { ++offered_puts[op.key % q.buckets]; ++node_writes[node]; }
                     }
                 }

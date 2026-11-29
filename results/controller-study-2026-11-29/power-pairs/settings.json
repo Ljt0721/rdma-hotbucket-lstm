@@ -1,0 +1,32 @@
+{
+  "status": "complete",
+  "original_scheme": "64a64f24-65b9-4b56-befd-5ec1eaced9b3",
+  "performance_scheme": "27fa6203-3987-4dcc-918d-748559d549ec",
+  "repeat": 3,
+  "settle_seconds": 10.0,
+  "orders": [
+    [
+      "original",
+      "performance"
+    ],
+    [
+      "performance",
+      "original"
+    ],
+    [
+      "performance",
+      "original"
+    ]
+  ],
+  "completed": [
+    "block-00-original",
+    "block-00-performance",
+    "block-01-performance",
+    "block-01-original",
+    "block-02-performance",
+    "block-02-original"
+  ],
+  "restored": true,
+  "source_sha256": "92f208813939cba6397513dc83a810bdfa828156fd2cd0c4209d515d11d459bd",
+  "scope": "User-approved temporary Windows power-plan switch, same frozen development workload and executable. No GPU stress or other apps closed; OEM fan/TGP mode is not independently verified."
+}

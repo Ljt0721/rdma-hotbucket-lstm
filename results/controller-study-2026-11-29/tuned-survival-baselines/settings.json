@@ -1,0 +1,226 @@
+{
+  "dataset": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\data\\training\\replica-severe1024-2026-11-29\\cases.npz",
+  "dataset_sha256": "143e269c0aead185a6e076b76e9e52c86a66ca133cd1996e9d07feeb75a0fbe1",
+  "dataset_metadata": "C:\\Users\\csqlj\\Desktop\\\u6bd5\u8bbe\\rdma-hotbucket-lstm\\data\\training\\replica-severe1024-2026-11-29\\metadata.json",
+  "dataset_metadata_sha256": "f7ba47a6d36f670efe0e37fc93d82d5546ae000ba2e7a5e4f3304350878a19b8",
+  "status": "complete",
+  "scope": "Development only; offered pre-mutation reads and read-equivalent proxies, not measured RDMA utility.",
+  "source_sha256": {
+    "tuner-source.py": "bf7a2229ba69689cd00c12e52af186c9bdcc7c48533137e1c296d15e797ddef1",
+    "utility-screen-source.py": "6f3d4aa825576ac1d45dda085ca1666a146facc7692570c4f561be47b1d0e416"
+  },
+  "numpy_version": "2.0.2",
+  "candidate_count": 88,
+  "context_options": [
+    2,
+    3,
+    6
+  ],
+  "horizon": 3,
+  "bin_seconds": 30,
+  "time_grid": "Original windows and origins only; no rereading, rebinning, or horizon changes.",
+  "read_alphas": [
+    0.1,
+    0.3,
+    0.5,
+    0.8
+  ],
+  "trend_multipliers": [
+    0.0,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "prior_mutation_rates_per_window": [
+    0.0,
+    0.05,
+    0.2
+  ],
+  "prior_windows": 1,
+  "write_alpha": 0.3,
+  "ewma_effective_exposure": "1/sum(squared normalized EWMA weights)",
+  "costs": [
+    1,
+    4,
+    16,
+    64,
+    256
+  ],
+  "read_savings": 0.5,
+  "source_cuts": {
+    "twitter-cluster003": {
+      "train_end": 22,
+      "cut": 16,
+      "fit": 1205,
+      "tune": 574,
+      "purged": 269
+    },
+    "twitter-cluster004": {
+      "train_end": 14,
+      "cut": 10,
+      "fit": 62,
+      "tune": 54,
+      "purged": 62
+    },
+    "twitter-cluster007": {
+      "train_end": 15,
+      "cut": 11,
+      "fit": 8,
+      "tune": 3,
+      "purged": 0
+    },
+    "twitter-cluster010": {
+      "train_end": 11890,
+      "cut": 8917,
+      "fit": 0,
+      "tune": 0,
+      "purged": 0
+    },
+    "twitter-cluster013": {
+      "train_end": 16,
+      "cut": 12,
+      "fit": 0,
+      "tune": 0,
+      "purged": 0
+    },
+    "twitter-cluster017": {
+      "train_end": 32,
+      "cut": 24,
+      "fit": 1377,
+      "tune": 503,
+      "purged": 168
+    },
+    "twitter-cluster026": {
+      "train_end": 879,
+      "cut": 659,
+      "fit": 9,
+      "tune": 0,
+      "purged": 0
+    },
+    "twitter-cluster037": {
+      "train_end": 8,
+      "cut": 6,
+      "fit": 0,
+      "tune": 0,
+      "purged": 0
+    },
+    "twitter-cluster039": {
+      "train_end": 22,
+      "cut": 16,
+      "fit": 0,
+      "tune": 0,
+      "purged": 0
+    },
+    "twitter-cluster048": {
+      "train_end": 20,
+      "cut": 15,
+      "fit": 0,
+      "tune": 0,
+      "purged": 0
+    },
+    "twitter-cluster053": {
+      "train_end": 21,
+      "cut": 15,
+      "fit": 165,
+      "tune": 80,
+      "purged": 23
+    },
+    "twitter-cluster054": {
+      "train_end": 34,
+      "cut": 25,
+      "fit": 1329,
+      "tune": 557,
+      "purged": 162
+    },
+    "twitter-cluster031": {
+      "train_end": 16,
+      "cut": 12,
+      "fit": 0,
+      "tune": 0,
+      "purged": 0
+    },
+    "twitter-cluster045": {
+      "train_end": 4901,
+      "cut": 3675,
+      "fit": 100,
+      "tune": 2,
+      "purged": 0
+    },
+    "twitter-cluster049": {
+      "train_end": 17,
+      "cut": 12,
+      "fit": 0,
+      "tune": 0,
+      "purged": 0
+    },
+    "twitter-cluster038": {
+      "train_end": 18,
+      "cut": 13,
+      "fit": 0,
+      "tune": 0,
+      "purged": 0
+    },
+    "twitter-cluster050": {
+      "train_end": 11822,
+      "cut": 8866,
+      "fit": 0,
+      "tune": 0,
+      "purged": 0
+    }
+  },
+  "public_inner_counts": {
+    "fit": 4255,
+    "tune": 1773,
+    "purged": 684
+  },
+  "split": "utility_screen.purged_inner_split intersected with public TRAIN rows",
+  "fit": "None: per-origin estimates from history; no parameters fit on rows in any partition.",
+  "objective": "Public inner-tune mean over costs of (oracle gain - net gain)/max(1, oracle gain).",
+  "tie_break": "lexicographically first model_id within family",
+  "frozen_winners": [
+    {
+      "model_id": "ewma__09",
+      "family": "ewma",
+      "params": {
+        "context": 6,
+        "read_alpha": 0.3
+      },
+      "public_inner_tune_mean_normalized_regret": 0.09456179765790754,
+      "frozen_for_validation": true
+    },
+    {
+      "model_id": "last-window-trend__00",
+      "family": "last-window-trend",
+      "params": {
+        "context": 2,
+        "multiplier": 0.0
+      },
+      "public_inner_tune_mean_normalized_regret": 0.09907673546810655,
+      "frozen_for_validation": true
+    },
+    {
+      "model_id": "write-aware-ewma__32",
+      "family": "write-aware-ewma",
+      "params": {
+        "context": 6,
+        "read_alpha": 0.5,
+        "prior_mutation_rate": 0.2
+      },
+      "public_inner_tune_mean_normalized_regret": 0.07016303582665744,
+      "frozen_for_validation": true
+    },
+    {
+      "model_id": "poisson-ewma__35",
+      "family": "poisson-ewma",
+      "params": {
+        "context": 6,
+        "read_alpha": 0.8,
+        "prior_mutation_rate": 0.2
+      },
+      "public_inner_tune_mean_normalized_regret": 0.07075724934656002,
+      "frozen_for_validation": true
+    }
+  ],
+  "validation": "Existing public and synthetic development domains scored separately after selection.",
+  "label": "Future offered GETs before first observed mutation in file order; synthetic series remain writes-first."
+}

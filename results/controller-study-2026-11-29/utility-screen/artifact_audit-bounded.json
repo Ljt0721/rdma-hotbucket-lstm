@@ -1,0 +1,84 @@
+{
+  "status": "passed",
+  "scope": "Existing development data and offered pre-mutation read-equivalent utility proxies, not measured RDMA utility.",
+  "hashes": {
+    "cases.npz": "143e269c0aead185a6e076b76e9e52c86a66ca133cd1996e9d07feeb75a0fbe1",
+    "dataset_metadata": "f7ba47a6d36f670efe0e37fc93d82d5546ae000ba2e7a5e4f3304350878a19b8",
+    "dataset_metadata_snapshot": "f7ba47a6d36f670efe0e37fc93d82d5546ae000ba2e7a5e4f3304350878a19b8",
+    "screen_source_snapshot": "6f3d4aa825576ac1d45dda085ca1666a146facc7692570c4f561be47b1d0e416",
+    "screen_source_workspace": "bd43e1c168cf44b46b1daa79fe37a2c97cda14cda418658ad81a1d82b5919a55",
+    "dataset_label_source_snapshot": "bfb7eaabeba80bcc0b6f67768ae39e3b5f54ca8a928fa4050a90757fa4cba28c",
+    "workspace_source_matches_snapshot": false
+  },
+  "checkpoint_sha256": {
+    "mixed__hist-gradient__01": "ad51f1b64199da840422efe6dd5462e16a02ae45b9be8e46f68716ecf48ea019",
+    "mixed__lightgbm__00": "ada654618cf3b911aa3b43ec636a8ceaeba1e682a85b84e8ad2988c74c4b312c",
+    "mixed__prefix-mean__00": "adadb480d3fea348300eaa0461839ba466499298d863dbec66f95e714d84d92a",
+    "mixed__weighted-logistic__00": "70e7af5b249573f079e930ccac175cb2da378b1bb37adfc5e628ec87fd1a994c",
+    "public-only__hist-gradient__00": "2608413dbbc2d5ba19638b2de3dda994f0435de16ff28f47fb740ec9d3820ac1",
+    "public-only__lightgbm__01": "c6edc9e6f7b8183cb95c34d35e236407c87173d97187df5647d08bce28ded4ff",
+    "public-only__prefix-mean__00": "43e4506fe870620797e9af35de0ca68f99568aecd5a800f0874461b908aeba45",
+    "public-only__weighted-logistic__00": "d6c5958f2cf907c5ec8868a0612d7018013ad78b1a6b9d4062f1cbfbb1bd9e05",
+    "shared__always-copy-eligible__00": "a1434ca62b6d4f669d56b0a20618946b6e46dcedd47630f01d36d3c03b6d6c0b",
+    "shared__ewma__00": "526651b51c26e615922dea61f3c770bcf8155e6a5395657bbb4bc5d0589a193f",
+    "shared__never-copy__00": "02ec6fde9980a369b8f72c8cd7c958f693bda54cd83335c74b3c6f91cf28785d",
+    "shared__poisson-ewma__00": "e8993627e32d47afd6c7ecc2b85dc75fce4a3429cfde56995a7319640d003201",
+    "shared__write-aware-ewma__00": "325ae8862e3520e7dc4261642eb6d85bf1708454a6b7eddb4901746a3843e5e9"
+  },
+  "checkpoint_restore": "matched saved validation forecasts and decisions",
+  "checkpoint_limit": "Artifact checks do not independently attest which rows were used to fit a checkpoint.",
+  "inner_split_counts": {
+    "public": {
+      "fit": 4255,
+      "tune": 1773,
+      "purged": 684
+    },
+    "synthetic": {
+      "fit": 2895,
+      "tune": 1059,
+      "purged": 0
+    }
+  },
+  "inner_choice": "public-only__lightgbm__01",
+  "all_inner_selection_scores": {
+    "shared__never-copy__00": 1.0,
+    "shared__always-copy-eligible__00": 8.98632779776846,
+    "shared__ewma__00": 0.09456179765790754,
+    "shared__write-aware-ewma__00": 0.12794414419439204,
+    "shared__poisson-ewma__00": 0.1010627011368513,
+    "public-only__prefix-mean__00": 0.08342903374724296,
+    "public-only__prefix-mean__01": 0.08342903374724296,
+    "public-only__lightgbm__00": 0.058253748908460246,
+    "public-only__lightgbm__01": 0.05812972899872404,
+    "public-only__hist-gradient__00": 0.06924169622021267,
+    "public-only__hist-gradient__01": 0.07054634169061187,
+    "public-only__weighted-logistic__00": 0.0699747426560686,
+    "public-only__weighted-logistic__01": 0.1054815750258777,
+    "mixed__prefix-mean__00": 0.0844897380854474,
+    "mixed__prefix-mean__01": 0.0844897380854474,
+    "mixed__lightgbm__00": 0.06496856583224253,
+    "mixed__lightgbm__01": 0.06665589916287858,
+    "mixed__hist-gradient__00": 0.0655192037091922,
+    "mixed__hist-gradient__01": 0.06448105458903285,
+    "mixed__weighted-logistic__00": 0.0721927259203824,
+    "mixed__weighted-logistic__01": 0.07409419575130254
+  },
+  "frozen_models": [
+    "mixed__hist-gradient__01",
+    "mixed__lightgbm__00",
+    "mixed__prefix-mean__00",
+    "mixed__weighted-logistic__00",
+    "public-only__hist-gradient__00",
+    "public-only__lightgbm__01",
+    "public-only__prefix-mean__00",
+    "public-only__weighted-logistic__00",
+    "shared__always-copy-eligible__00",
+    "shared__ewma__00",
+    "shared__never-copy__00",
+    "shared__poisson-ewma__00",
+    "shared__write-aware-ewma__00"
+  ],
+  "inner_score_rows": 210,
+  "validation_score_rows": 130,
+  "negative_validation_net_gain_rows": 3
+}

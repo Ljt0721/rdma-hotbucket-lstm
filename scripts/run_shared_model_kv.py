@@ -51,6 +51,15 @@ def audit_graceful_close(directory, nodes):
     return nodes
 
 
+def configure_cluster(args, plan):
+    args.nodes = int(plan["nodes"])
+    args.buckets = int(plan["buckets"])
+    if not 2 <= args.nodes <= 64 or not 1 <= args.buckets <= 65536:
+        raise ValueError("unsupported experiment dimensions")
+    if plan.get("horizon", 3) != 3 or plan.get("ttl", 3) != 3:
+        raise ValueError("current replay supports horizon/TTL three only")
+
+
 def main():
     import numpy as np
     parser = argparse.ArgumentParser(description=__doc__)
@@ -59,6 +68,7 @@ def main():
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--models", nargs="+")
     parser.add_argument("--repeat", type=int, default=1)
+    parser.add_argument("--repetition-offset", type=int, default=0)
     parser.add_argument("--remote-root", default="/home/ljt/rdma-shared-rule-20261113")
     parser.add_argument("--memory-host", default="rdma-memory")
     parser.add_argument("--client-host", default="rdma-client")
@@ -66,9 +76,9 @@ def main():
     parser.add_argument("--port-base", type=int, default=7860)
     parser.add_argument("--cq-wait", choices=("sleep", "event"))
     args = parser.parse_args()
-    if args.repeat < 1: parser.error("positive repetition count required")
+    if args.repeat < 1 or args.repetition_offset < 0: parser.error("positive repetition count and nonnegative offset required")
     plan = json.loads((args.inputs / "plan.json").read_text())
-    args.nodes = plan["nodes"]
+    configure_cluster(args, plan)
     models = args.models or plan["models"]
     if len(set(models)) != len(models) or not set(models) <= set(plan["models"]): parser.error("invalid model set")
     root = args.output_dir.resolve()
@@ -90,7 +100,7 @@ def main():
         shutil.copytree(folder, inputs / "predictions" / name)
     with tarfile.open(root / "inputs.tar.gz", "w:gz") as bundle:
         bundle.add(inputs, arcname="inputs")
-    settings = {"status": "running", "repeat": args.repeat, "models": models, "plan": plan,
+    settings = {"status": "running", "repeat": args.repeat, "repetition_offset": args.repetition_offset, "models": models, "plan": plan,
         "remote_root": args.remote_root, "port_base": args.port_base, "cq_wait": args.cq_wait,
         "inference": "Offline frozen past-only predictions; separately accounted actual export call costs. NOT live VM model inference.",
         "scope": "One synthetic workload, shared-host Soft-RoCE, exploratory randomized model order. Not an independent-workload SOTA or production-speedup claim.",
@@ -123,6 +133,7 @@ def main():
                 "--copy-cost-ms", str(plan["copy_cost_ms"])]
             if policy == "shared-forecast": command.extend(["--forecast-file", remote_inputs + f"/inputs/predictions/{model}/forecasts.csv"])
             if "forecast_min_gets" in plan: command.extend(["--forecast-min-gets", str(plan["forecast_min_gets"])])
+            if plan.get("route_aware_load", False): command.extend(["--route-aware-load", "1"])
             command = transport_command(args, command)
             (directory / "command.json").write_text(json.dumps(command, indent=2))
             with services(args, directory):
@@ -145,7 +156,7 @@ def main():
         if verification.get("verification_passed") != "1": raise ValueError("remote verification failed")
         print("Remote CRUD, parallel-read and coherence verification passed", flush=True)
         settings["orders"] = []
-        for repetition in range(args.repeat):
+        for repetition in range(args.repetition_offset, args.repetition_offset + args.repeat):
             order = ["no-action"] + list(models)
             random.Random(plan["seed"] + repetition).shuffle(order)
             settings["orders"].append(order)

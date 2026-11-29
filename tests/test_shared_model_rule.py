@@ -35,6 +35,18 @@ def test_candidate_and_timing_audit_rejects_extra_targets(tmp_path, monkeypatch)
         runner.validate_forecasts(path, counts, plan)
 
 
+def test_servers_and_client_receive_the_same_bucket_count(monkeypatch):
+    from types import SimpleNamespace
+    _, runner = modules(monkeypatch)
+    args = SimpleNamespace()
+    runner.configure_cluster(args, dict(nodes=5, buckets=320))
+    assert args.nodes == 5 and args.buckets == 320
+    with pytest.raises(ValueError, match="dimensions"):
+        runner.configure_cluster(args, dict(nodes=0, buckets=16))
+    with pytest.raises(ValueError, match="horizon/TTL"):
+        runner.configure_cluster(args, dict(nodes=5, buckets=320, horizon=4, ttl=4))
+
+
 def test_graceful_close_must_follow_last_business_sequence(tmp_path, monkeypatch):
     _, runner = modules(monkeypatch)
     runner.write_csv(tmp_path / "rpc.csv", [dict(node=0, sequence=1)])

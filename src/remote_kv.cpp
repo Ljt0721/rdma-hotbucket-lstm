@@ -146,7 +146,10 @@ KvMessage KvMemoryStore::Execute(const KvMessage& q) {
         return out;
     }
     if (q.op == KvOp::SnapshotBucket) {
-        for (const auto& item : primary_) if (item.first % buckets_ == q.bucket) out.records.push_back(item.second);
+        for (auto it = primary_.lower_bound({q.bucket, 0});
+             it != primary_.end() && it->first.first == q.bucket; ++it) {
+            out.records.push_back(it->second);
+        }
         return out;
     }
     if (q.key % buckets_ != q.bucket) return fail(KvStatus::Invalid);
@@ -159,7 +162,7 @@ KvMessage KvMemoryStore::Execute(const KvMessage& q) {
         out.records.push_back(found->second);
         return out;
     }
-    const auto found = primary_.find(q.key);
+    const auto found = primary_.find({q.bucket, q.key});
     if (q.op == KvOp::GetPrimary) {
         if (found == primary_.end()) return fail(KvStatus::NotFound);
         out.records.push_back(found->second);
@@ -176,7 +179,7 @@ KvMessage KvMemoryStore::Execute(const KvMessage& q) {
         KvRecord value{q.key, ++version_, q.records[0].value};
         used_bytes_ = used_bytes_ - old + value.value.size();
         out.generation = value.version;
-        primary_[q.key] = std::move(value);
+        primary_[{q.bucket, q.key}] = std::move(value);
         return out;
     }
     if (q.op == KvOp::Delete) {

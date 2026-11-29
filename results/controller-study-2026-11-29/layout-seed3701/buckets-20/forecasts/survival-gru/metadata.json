@@ -1,0 +1,10 @@
+{
+  "status": "complete",
+  "plan_sha256": "35a810190947ca226e289176afd171028b9e55d22ab01353da2de36808a9ab76",
+  "forecasts_sha256": "56f12d00bbe187a6d4ace3579a54fa9cc04a4fd68edba995883e41892535178a",
+  "checkpoint": "gru-seed43",
+  "checkpoint_sha256": "a9e5a70b4416e769bb54a578184e611dfafa80e1a3f1976365428191f092a4c9",
+  "total_prediction_ms": 4.056499999997243,
+  "source_sha256": "4ed517f34c6efd2acf2765b8eebe5c4dc8b151102ac5d7f40b864b87a2bcc269",
+  "scope": "Past-only CPU frozen forecasts; separate call-time accounting, not live VM inference. Models selected by existing development MSE, never this replay's wall time."
+}
