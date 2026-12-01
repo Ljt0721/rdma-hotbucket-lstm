@@ -1,0 +1,6 @@
+policy,total_completion_ms,copy_cost_ms,inference_charge_ms,copies,evaluated_windows,search_evaluations,diagnostic_search_ms
+no-action,97515.138245,0,0,0,36,0,0
+recent-window,30248.5640046,3008.24773459,0,9,36,0,0
+lstm,30251.9552046,3008.24773459,3.3912,9,36,0,0
+hindsight-rw-candidate,30036.1028146,3008.24773459,0,9,36,9,24.093
+hindsight-all-buckets,31235.2710959,5682.2457209,0,17,36,2253,609.466

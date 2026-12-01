@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "traces": 10,
+  "policy_replays": 50,
+  "historical_checks": 0,
+  "historical_same_copy_count": null,
+  "historical_time_matches_rounding": null,
+  "scope": "Observed greedy local-reference gains in an already-inspected mathematical simulator, NOT a global optimum, prediction attainability guarantee or physical RDMA speedup."
+}

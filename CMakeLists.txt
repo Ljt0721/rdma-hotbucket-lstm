@@ -10,6 +10,7 @@ add_library(hotbucket_core
     src/counterfactual.cpp
     src/crud_store.cpp
     src/entity_memory.cpp
+    src/hindsight.cpp
     src/policies.cpp
     src/replica_bundle.cpp
     src/remote_kv.cpp
@@ -26,6 +27,9 @@ else()
 endif()
 add_executable(hotbucket_sim src/main.cpp)
 target_link_libraries(hotbucket_sim PRIVATE hotbucket_core)
+
+add_executable(hotbucket_hindsight scripts/hindsight_main.cpp)
+target_link_libraries(hotbucket_hindsight PRIVATE hotbucket_core)
 
 option(HOTBUCKET_ENABLE_RDMA "Build the Linux rdma_cm/libibverbs copy probe" OFF)
 if(HOTBUCKET_ENABLE_RDMA)
@@ -72,6 +76,9 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(hotbucket_hindsight_tests tests/test_hindsight.cpp)
+    target_link_libraries(hotbucket_hindsight_tests PRIVATE hotbucket_core)
+    add_test(NAME hotbucket_hindsight_tests COMMAND hotbucket_hindsight_tests)
     add_executable(hotbucket_snapshot_tests tests/test_snapshot_index.cpp)
     target_link_libraries(hotbucket_snapshot_tests PRIVATE hotbucket_core)
     add_test(NAME hotbucket_snapshot_tests COMMAND hotbucket_snapshot_tests)

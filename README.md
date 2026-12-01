@@ -618,6 +618,13 @@ third_party/         External research artifacts as Git submodules
 
 ## Next implementation milestones
 
+The [December 2 hindsight diagnostic](docs/hindsight-diagnostic-2026-12-02.md)
+adds explicit future-aware, non-deployable references. It checks RW-restricted and
+expanded candidate sets, preserves no-action controls, and separates local hindsight
+gains from theoretical bounds or learned-model improvements. The legacy simulation
+and remote-KV mutation semantics are not yet aligned; that remains a prerequisite
+for transferring a future cost/write-rate sweep to the backend.
+
 The [read-coalescing factorial study](docs/coalescing-and-predictor-study-2026-11-29.md)
 compares frozen predictors with and without batch-local duplicate GET suppression.
 It retains no-action controls and distinguishes actual network-work reduction from

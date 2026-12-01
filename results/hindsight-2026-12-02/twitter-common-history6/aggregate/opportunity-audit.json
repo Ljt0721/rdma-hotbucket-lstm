@@ -1,0 +1,14 @@
+{
+  "status": "complete",
+  "groups": [
+    {
+      "corpus": "twitter",
+      "all_hindsight_copies": 16,
+      "copies_with_six_windows": 16,
+      "six_window_zero_read_copies": 0,
+      "copies_below_quarter_severe": 0,
+      "copies_below_severe": 11
+    }
+  ],
+  "scope": "Descriptive action-context counts. Future fields belong only to hindsight diagnostics. Local overlapping lookahead gains must not be summed as realized global improvement. Low past reads do not prove learnable precursors exist."
+}

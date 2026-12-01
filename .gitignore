@@ -230,3 +230,17 @@ third_party/timesfm-foundation-reference/
 !results/coalescing-study-2026-11-29/*matrix/block-*/audit.json
 !results/coalescing-study-2026-11-29/*matrix/block-*/rpc_work_equivalence.json
 !results/coalescing-study-2026-11-29/*matrix/aggregate/*
+
+# Hindsight diagnostics: retain summary evidence and exact input-order fingerprints.
+!results/hindsight-2026-12-02/build.json
+!results/hindsight-2026-12-02/source.tar.gz
+!results/hindsight-2026-12-02/stages.json
+!results/hindsight-2026-12-02/*/settings.json
+!results/hindsight-2026-12-02/*/summary.csv
+!results/hindsight-2026-12-02/*/aggregate/*
+!results/hindsight-2026-12-02/*/source/**
+!results/hindsight-2026-12-02/*/runs/*/summary.csv
+!results/hindsight-2026-12-02/*/runs/*/audit.json
+!results/hindsight-2026-12-02/*/runs/*/request-order.csv
+!results/hindsight-2026-12-02/*/regular-simulator-checks/checks.csv
+!results/hindsight-2026-12-02/*/regular-simulator-checks/audit.json

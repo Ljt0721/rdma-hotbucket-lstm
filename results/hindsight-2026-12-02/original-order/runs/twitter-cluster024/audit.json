@@ -1,0 +1,6 @@
+{
+  "status": "passed",
+  "controller_windows": 22,
+  "candidate_counterfactuals": 689,
+  "scope": "Independent eligibility, expiry, local argmax and arithmetic checks; not an independent proof of the simulator latency model."
+}

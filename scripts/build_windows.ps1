@@ -34,6 +34,7 @@ $commonArguments = @(
     "$($repoRoot)\src\counterfactual.cpp",
     "$($repoRoot)\src\crud_store.cpp",
     "$($repoRoot)\src\entity_memory.cpp",
+    "$($repoRoot)\src\hindsight.cpp",
     "$($repoRoot)\src\policies.cpp",
     "$($repoRoot)\src\replica_bundle.cpp",
     "$($repoRoot)\src\remote_kv.cpp",
@@ -58,3 +59,10 @@ if ($LASTEXITCODE -ne 0) {
     throw "Failed to build hotbucket_remote_kv_tests.exe"
 }
 Write-Output "Built: $buildDirectory\hotbucket_remote_kv_tests.exe"
+
+& $compiler @commonArguments "$($repoRoot)\scripts\hindsight_main.cpp" -o "$buildDirectory\hotbucket_hindsight.exe"
+if ($LASTEXITCODE -ne 0) { throw "Failed to build hotbucket_hindsight.exe" }
+& $compiler @commonArguments "$($repoRoot)\tests\test_hindsight.cpp" -o "$buildDirectory\hotbucket_hindsight_tests.exe"
+if ($LASTEXITCODE -ne 0) { throw "Failed to build hotbucket_hindsight_tests.exe" }
+Write-Output "Built: $buildDirectory\hotbucket_hindsight.exe"
+Write-Output "Built: $buildDirectory\hotbucket_hindsight_tests.exe"

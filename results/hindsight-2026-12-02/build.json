@@ -1,0 +1,5 @@
+{
+  "source_archive_sha256": "f07f409d322c97c48e130f0a5f09d1dc34a9469475ae2aff16e7ad4366b03db0",
+  "experiment_binary_sha256": "5774ead6e2a9ce3f8955093fb66921960c1562e41f4af0a4fca18842bbe993d7",
+  "scope": "Current reviewed sources. Exact executed source snapshots are also saved inside each experiment. Separate build from the dashboard; no RNIC or VM tests in this study."
+}

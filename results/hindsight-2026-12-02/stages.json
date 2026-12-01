@@ -1,0 +1,8 @@
+{
+  "experiment-a": "Preliminary aggregate-order reconstruction. Synthetic requests are grouped by bucket, unlike the original synthetic generator. Retained as an order-sensitivity pilot, NOT the primary result.",
+  "original-order": "Primary 48 synthetic plus 10 Twitter diagnostic. Synthetic order regenerated and counts checked; Twitter retains aggregate reconstruction. Logical model without display-allocator constraints.",
+  "twitter-common-history6": "Sensitivity: all policies use six common no-action history windows before scoring. Avoids zero-history hindsight advantage; not a new final-test model improvement.",
+  "smoke-fast": "Two-window run-encoded correctness smoke test.",
+  "smoke-literal": "Literal-request counterpart to the two-window smoke test.",
+  "claim_boundary": "All are previously inspected diagnostic data, not new independent validation. Greedy hindsight is not a theoretical upper bound. No hardware RDMA or live neural inference was measured."
+}

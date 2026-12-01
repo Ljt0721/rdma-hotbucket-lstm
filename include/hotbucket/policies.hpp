@@ -71,6 +71,14 @@ private:
     std::size_t severe_get_threshold_;
 };
 
+struct RecentWindowCandidate {
+    std::size_t bucket_id{};
+    double predicted_gets{};
+};
+std::optional<RecentWindowCandidate> SelectRecentWindowCandidate(
+    const std::vector<WindowResult>& history, const ClusterSimulator& cluster,
+    std::size_t severe_get_threshold);
+
 // Bucket-level adaptation of KVSwitch's two-interval popularity estimate.
 // The original system can install several replicas per control period in a
 // programmable switch. This prototype adds at most one replica per period so

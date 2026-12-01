@@ -9,3 +9,4 @@ results/replica-survival-2026-11-29/** -text whitespace=cr-at-eol
 results/gpu-runtime-2026-11-29/** -text whitespace=cr-at-eol
 results/controller-study-2026-11-29/** -text whitespace=cr-at-eol
 results/coalescing-study-2026-11-29/** -text whitespace=cr-at-eol
+results/hindsight-2026-12-02/** -text whitespace=cr-at-eol

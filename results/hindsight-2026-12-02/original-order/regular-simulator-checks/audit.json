@@ -1,0 +1,6 @@
+{
+  "status": "passed",
+  "causal_replays": 174,
+  "executable_sha256": "d71c6706b6169f82188725b4894c2a902323d0621309def1910901e18c02604e",
+  "scope": "Exact modeled totals to printed rounding and copy counts match the regular simulator. Representative node RAM fixed at 64 KiB to remove the legacy 2 KiB display-allocator constraint, not a physical capacity/performance claim."
+}

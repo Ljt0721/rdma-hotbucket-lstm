@@ -13,6 +13,7 @@ struct CounterfactualWindow {
     std::size_t window_id{};
     std::size_t generated_hot_bucket{};
     std::vector<Request> requests;
+    std::vector<RequestRun> runs{};
 };
 
 struct ReplicationCounterfactual {
@@ -33,6 +34,9 @@ ReplicationCounterfactual EvaluateIsolatedReplication(
 ReplicationCounterfactual EvaluateReplicationFromState(
     const ClusterSimulator& cluster_state,
     std::size_t bucket_id,
+    const std::vector<CounterfactualWindow>& future_windows);
+
+double EvaluateNoCopyFromState(const ClusterSimulator& cluster_state,
     const std::vector<CounterfactualWindow>& future_windows);
 
 }  // namespace hotbucket

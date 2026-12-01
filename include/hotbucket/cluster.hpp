@@ -8,6 +8,8 @@
 
 namespace hotbucket {
 
+std::vector<RequestRun> EncodeRequestRuns(const std::vector<Request>& requests);
+
 struct ReplicationTargetEstimate {
     std::size_t node_id{};
     double expected_benefit_ms{};
@@ -28,6 +30,9 @@ public:
                                const std::vector<Request>& requests,
                                double copy_cost_ms,
                                double control_overhead_ms = 0.0) const;
+    WindowResult ProcessRuns(std::size_t window_id, std::size_t generated_hot_bucket,
+                             const std::vector<RequestRun>& runs, double copy_cost_ms,
+                             double control_overhead_ms = 0.0) const;
 
     bool HasReplica(std::size_t bucket_id) const;
     bool HasReplicaOn(std::size_t bucket_id, std::size_t node_id) const;
@@ -54,6 +59,10 @@ public:
     void SetBucketBytes(std::vector<std::size_t> bucket_bytes);
 
 private:
+    WindowResult FinishWindow(std::size_t window_id, std::size_t generated_hot_bucket,
+        const std::vector<std::vector<std::size_t>>& get_routes,
+        const std::vector<std::size_t>& put_counts, const std::vector<std::size_t>& get_counts,
+        std::vector<std::size_t> node_operations, double copy_cost_ms, double control_overhead_ms) const;
     struct Replica {
         std::size_t node_id{};
         std::size_t expires_after_window{};

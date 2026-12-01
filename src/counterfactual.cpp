@@ -18,11 +18,12 @@ double ReplayWindows(ClusterSimulator& cluster,
         const auto& window = windows[index];
         cluster.BeginWindow(window.window_id);
         const double copy_cost_ms = index == 0 ? first_window_copy_cost_ms : 0.0;
-        completion_ms += cluster.ProcessWindow(
+        completion_ms += (window.runs.empty() ? cluster.ProcessWindow(
             window.window_id,
             window.generated_hot_bucket,
             window.requests,
-            copy_cost_ms).window_completion_ms;
+            copy_cost_ms) : cluster.ProcessRuns(window.window_id, window.generated_hot_bucket,
+                window.runs, copy_cost_ms)).window_completion_ms;
     }
     return completion_ms;
 }
@@ -49,6 +50,13 @@ ReplicationCounterfactual EvaluateIsolatedReplication(
     return EvaluateReplicationFromState(initial, bucket_id, future_windows);
 }
 
+double EvaluateNoCopyFromState(const ClusterSimulator& cluster_state,
+    const std::vector<CounterfactualWindow>& future_windows) {
+    if (future_windows.empty()) throw std::invalid_argument("counterfactual needs future windows");
+    ClusterSimulator no_copy(cluster_state);
+    return ReplayWindows(no_copy, future_windows, 0.0);
+}
+
 ReplicationCounterfactual EvaluateReplicationFromState(
     const ClusterSimulator& cluster_state,
     std::size_t bucket_id,
@@ -61,8 +69,7 @@ ReplicationCounterfactual EvaluateReplicationFromState(
         throw std::invalid_argument("counterfactual evaluation needs at least one future window");
     }
 
-    ClusterSimulator no_copy(cluster_state);
-    const double no_copy_completion_ms = ReplayWindows(no_copy, future_windows, 0.0);
+    const double no_copy_completion_ms = EvaluateNoCopyFromState(cluster_state, future_windows);
 
     const auto home_node = cluster_state.HomeNode(bucket_id);
     double best_copy_completion_ms = std::numeric_limits<double>::infinity();

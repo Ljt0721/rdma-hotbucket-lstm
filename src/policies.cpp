@@ -122,6 +122,20 @@ std::optional<ReplicationDecision> CostAwareRecentWindowPolicy::Decide(
     std::size_t,
     const std::vector<WindowResult>& history,
     const ClusterSimulator& cluster) const {
+    const auto candidate = SelectRecentWindowCandidate(history, cluster, severe_get_threshold_);
+    if (!candidate) return std::nullopt;
+    const auto bucket = candidate->bucket_id;
+    const auto predicted_gets = candidate->predicted_gets;
+    const auto target = cluster.BestReplicationTarget(
+        bucket, predicted_gets, 1.0, 1, history.back().buckets);
+    if (!target.has_value() || target->net_utility_ms <= 0.0) return std::nullopt;
+    return ReplicationDecision{bucket, target->node_id, predicted_gets, target->expected_benefit_ms,
+        target->expected_cost_ms, "recent-window trend predicts benefit above copy cost"};
+}
+
+std::optional<RecentWindowCandidate> SelectRecentWindowCandidate(
+    const std::vector<WindowResult>& history, const ClusterSimulator& cluster,
+    std::size_t severe_get_threshold) {
     if (history.size() < 2) {
         return std::nullopt;
     }
@@ -138,24 +152,11 @@ std::optional<ReplicationDecision> CostAwareRecentWindowPolicy::Decide(
     const double older_gets = static_cast<double>(older.buckets[bucket].get_count);
     const double trend = recent_gets - older_gets;
     const double predicted_gets = std::max(0.0, recent_gets + trend);
-    if (predicted_gets < static_cast<double>(severe_get_threshold_)) {
+    if (predicted_gets < static_cast<double>(severe_get_threshold)) {
         return std::nullopt;
     }
 
-    const auto target = cluster.BestReplicationTarget(
-        bucket, predicted_gets, 1.0, 1, previous.buckets);
-    if (!target.has_value() || target->net_utility_ms <= 0.0) {
-        return std::nullopt;
-    }
-
-    return ReplicationDecision{
-        bucket,
-        target->node_id,
-        predicted_gets,
-        target->expected_benefit_ms,
-        target->expected_cost_ms,
-        "recent-window trend predicts benefit above copy cost",
-    };
+    return RecentWindowCandidate{bucket, predicted_gets};
 }
 
 KvSwitchStylePolicy::KvSwitchStylePolicy(std::size_t replication_threshold,

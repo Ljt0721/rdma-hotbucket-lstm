@@ -117,6 +117,14 @@ WindowResult ClusterSimulator::ProcessWindow(std::size_t window_id,
         }
     }
 
+    return FinishWindow(window_id, generated_hot_bucket, get_routes, put_counts, get_counts,
+                        std::move(node_operations), copy_cost_ms, control_overhead_ms);
+}
+
+WindowResult ClusterSimulator::FinishWindow(std::size_t window_id, std::size_t generated_hot_bucket,
+    const std::vector<std::vector<std::size_t>>& get_routes,
+    const std::vector<std::size_t>& put_counts, const std::vector<std::size_t>& get_counts,
+    std::vector<std::size_t> node_operations, double copy_cost_ms, double control_overhead_ms) const {
     std::vector<double> node_load_ratio(config_.node_count, 0.0);
     std::vector<double> node_mean_latency(config_.node_count, config_.base_latency_us);
     double max_load_ratio = 0.0;
@@ -184,6 +192,54 @@ WindowResult ClusterSimulator::ProcessWindow(std::size_t window_id,
     result.copy_cost_ms = copy_cost_ms;
     result.control_overhead_ms = control_overhead_ms;
     return result;
+}
+
+std::vector<RequestRun> EncodeRequestRuns(const std::vector<Request>& requests) {
+    std::vector<RequestRun> runs;
+    for (const auto& request : requests) {
+        if (!runs.empty() && runs.back().bucket_id == request.bucket_id && runs.back().operation == request.operation) {
+            ++runs.back().count;
+        } else runs.push_back({request.bucket_id, request.operation, 1});
+    }
+    return runs;
+}
+
+WindowResult ClusterSimulator::ProcessRuns(std::size_t window_id, std::size_t generated_hot_bucket,
+    const std::vector<RequestRun>& runs, double copy_cost_ms, double control_overhead_ms) const {
+    std::vector<std::vector<std::size_t>> get_routes(config_.bucket_count, std::vector<std::size_t>(config_.node_count));
+    std::vector<std::size_t> gets(config_.bucket_count), puts(config_.bucket_count), nodes(config_.node_count);
+    for (const auto& run : runs) {
+        if (run.bucket_id >= config_.bucket_count || !run.count) throw std::invalid_argument("invalid request run");
+        const auto locations = ReadLocations(run.bucket_id);
+        if (run.operation == Operation::Put) {
+            puts[run.bucket_id] += run.count;
+            for (const auto node : locations) nodes[node] += run.count;
+            continue;
+        }
+        gets[run.bucket_id] += run.count;
+        auto remaining = run.count;
+        const auto add = [&](std::size_t node, std::size_t count) {
+            nodes[node] += count; get_routes[run.bucket_id][node] += count;
+        };
+        if (locations.size() == 1) add(locations[0], remaining);
+        else if (locations.size() == 2) {
+            const auto a = locations[0], b = locations[1];
+            const auto low = nodes[a] < nodes[b] ? a : b;
+            const auto high = low == a ? b : a;
+            const auto fill = std::min(remaining, nodes[high] - nodes[low]);
+            add(low, fill); remaining -= fill;
+            // Equal loads alternate, with ties favoring the first location.
+            add(a, remaining / 2 + remaining % 2); add(b, remaining / 2);
+        } else {
+            for (std::size_t i = 0; i < remaining; ++i) {
+                const auto node = *std::min_element(locations.begin(), locations.end(),
+                    [&](auto a, auto b) { return nodes[a] < nodes[b]; });
+                add(node, 1);
+            }
+        }
+    }
+    return FinishWindow(window_id, generated_hot_bucket, get_routes, puts, gets,
+                        std::move(nodes), copy_cost_ms, control_overhead_ms);
 }
 
 bool ClusterSimulator::HasReplica(std::size_t bucket_id) const {

@@ -19,6 +19,12 @@ struct Request {
     Operation operation{Operation::Get};
 };
 
+struct RequestRun {
+    std::size_t bucket_id{};
+    Operation operation{Operation::Get};
+    std::size_t count{};
+};
+
 struct SimulationConfig {
     std::size_t node_count{5};
     std::size_t bucket_count{64};
