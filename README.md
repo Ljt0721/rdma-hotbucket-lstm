@@ -3,6 +3,13 @@
 Research prototype for testing whether low-frequency LSTM prediction can improve severe read
 hotspots in a small RDMA-style entity-state key-value store after data-copy cost is counted.
 
+## Continue from the 2 December 2026 handoff
+
+Read [the handoff entry](docs/handoff/README.md) before resuming development or experiments.
+It records the latest evidence, corrected interpretations, required cloud deployment and
+the core-freeze target. The dated checkpoints below remain historical records; the handoff
+does not replace their source data or claim a new model-performance result.
+
 The project has three separate execution paths: a deterministic C++ simulator, a dashboard
 that can send real RDMA replica copies, and a command-line remote KV service where CRUD and
 replication both run across VMs. Prediction is currently prepared offline from past-only inputs;
