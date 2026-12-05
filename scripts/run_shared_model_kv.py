@@ -11,8 +11,8 @@ import shutil
 import subprocess
 import tarfile
 
-from run_paper_baselines import ROOT, remote, sha256, ssh, write_csv
-from run_remote_kv import services, read_csv, audit_run, transport_command
+from run_paper_baselines import ROOT, remote, sha256, ssh_config_options, write_csv
+from run_remote_kv import services, read_csv, audit_run, transport_command, configure_memory_nodes
 
 
 def validate_forecasts(path, counts, plan):
@@ -72,6 +72,8 @@ def main():
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--repetition-offset", type=int, default=0)
     parser.add_argument("--remote-root", default="/home/ljt/rdma-shared-rule-20261113")
+    parser.add_argument("--memory-node", action="append", nargs=3, metavar=("SSH_HOST", "IPV4", "PORT"),
+                        help="Repeat in node-ID order for a multi-host deployment")
     parser.add_argument("--memory-host", default="rdma-memory")
     parser.add_argument("--client-host", default="rdma-client")
     parser.add_argument("--memory-ip", default="192.168.64.128")
@@ -81,6 +83,7 @@ def main():
     if args.repeat < 1 or args.repetition_offset < 0: parser.error("positive repetition count and nonnegative offset required")
     plan = json.loads((args.inputs / "plan.json").read_text())
     configure_cluster(args, plan)
+    endpoints = configure_memory_nodes(parser, args)
     models = args.models or plan["models"]
     if len(set(models)) != len(models) or not set(models) <= set(plan["models"]): parser.error("invalid model set")
     root = args.output_dir.resolve()
@@ -105,7 +108,8 @@ def main():
     settings = {"status": "running", "repeat": args.repeat, "repetition_offset": args.repetition_offset, "models": models, "plan": plan,
         "remote_root": args.remote_root, "port_base": args.port_base, "cq_wait": args.cq_wait,
         "inference": "Offline frozen past-only predictions; separately accounted actual export call costs. NOT live VM model inference.",
-        "scope": "One synthetic workload, shared-host Soft-RoCE, exploratory randomized model order. Not an independent-workload SOTA or production-speedup claim.",
+        "scope": "Exploratory fixed-workload replay with randomized model order.",
+        "memory_nodes": args.memory_node,
         "source_sha256": {str(path.relative_to(ROOT)): sha256(path) for path in [Path(__file__).resolve(),
             ROOT / "rdma/rdma_kv_main.cpp", ROOT / "rdma/rdma_replication.cpp",
             ROOT / "include/hotbucket/shared_forecast_rule.hpp", ROOT / "src/remote_kv.cpp"]}}
@@ -119,10 +123,11 @@ def main():
     summaries = []
     remote_inputs = args.remote_root + "/shared-inputs/" + root.name
     try:
-        for host in (args.memory_host, args.client_host):
+        memory_hosts = [node[0] for node in args.memory_node] if endpoints else [args.memory_host]
+        for host in dict.fromkeys([*memory_hosts, args.client_host]):
             settings[host] = remote(host, f"hostname && rdma link && sha256sum {args.remote_root}/build/hotbucket_rdma_kv").stdout
-        remote(args.client_host, f"mkdir -p {shlex.quote(remote_inputs)}")
-        subprocess.run(["scp", "-q", str(root / "inputs.tar.gz"), f"{args.client_host}:{remote_inputs}/inputs.tar.gz"], check=True)
+        remote(args.client_host, f"mkdir -p {shlex.quote(args.remote_root + '/shared-inputs')} && mkdir {shlex.quote(remote_inputs)}")
+        subprocess.run(["scp", *ssh_config_options(), "-q", str(root / "inputs.tar.gz"), f"{args.client_host}:{remote_inputs}/inputs.tar.gz"], check=True)
         remote(args.client_host, f"cd {shlex.quote(remote_inputs)} && tar -xzf inputs.tar.gz")
 
         def run(mode, model, repetition):
@@ -137,6 +142,8 @@ def main():
                 "--read-batch-size", str(plan["read_batch_size"]), "--copy-threshold", str(plan["threshold"]),
                 "--read-cost-ms", str(plan["read_cost_ms"]), "--write-cost-ms", str(plan["write_cost_ms"]),
                 "--copy-cost-ms", str(plan["copy_cost_ms"])]
+            for address, port in endpoints:
+                command.extend(["--endpoint", f"{address}:{port}"])
             if policy == "shared-forecast": command.extend(["--forecast-file", remote_inputs + f"/inputs/predictions/{model}/forecasts.csv"])
             if "forecast_min_gets" in plan: command.extend(["--forecast-min-gets", str(plan["forecast_min_gets"])])
             if plan.get("route_aware_load", False): command.extend(["--route-aware-load", "1"])
@@ -154,7 +161,7 @@ def main():
                 (directory / "stdout.log").write_text(result.stdout)
                 (directory / "stderr.log").write_text(result.stderr)
                 for filename in ("rpc.csv", "operations.csv", "events.csv", "decisions.csv"):
-                    subprocess.run(["scp", "-q", f"{args.client_host}:{destination}/{filename}", str(directory / filename)], check=True)
+                    subprocess.run(["scp", *ssh_config_options(), "-q", f"{args.client_host}:{destination}/{filename}", str(directory / filename)], check=True)
             if "kv_close_failed" in result.stderr: raise ValueError("KV graceful-close handshake failed")
             audit_graceful_close(directory, plan["nodes"])
             summary = dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)

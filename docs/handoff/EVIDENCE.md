@@ -211,3 +211,27 @@ the warmup are excluded. The run did not include learned forecasts.
 Private evidence is in the parent workspace under
 `cloud-20261205-042456/paired-20261205-064319/`. See `RESULTS.md`,
 `pairs.csv`, `statistics.json`, the raw run folders and the archive manifest.
+
+## Four-instance cloud forecast replay, 5 December 2026
+
+Development acceptance used one coordinator and three private eRDMA memory
+endpoints. No-action, Recent-window and survival-LSTM replayed the same
+2,341 logical operations on the existing 80-bucket synthetic development
+trace, with a read batch limit of 32. Each verified 2,048 successful GETs.
+Independent replay audits matched 7,361 RPCs and reproduced 48 window decisions.
+
+Each predictor made 12 identical placements and served 411 reads from replicas.
+Five copies per predictor received zero reads. At window 6 the models forecast
+65.00 and 46.49 GETs respectively for bucket 74, both selected node 0, and the
+copy served zero reads. At window 8 both selected bucket 50 and node 0 and
+that copy served 57 reads. Their per-node RPC operation, status and byte-count
+sequences matched. Timing variation between them does not identify a learned
+placement gain.
+
+Single-run batch times were 802.16 ms (no-action), 701.41 ms (Recent-window)
+and 693.78 ms (LSTM). Including separately measured offline forecasts gives
+802.16, 703.31 and 706.00 ms respectively, excluding connection setup.
+These are acceptance runs on an examined development workload. An independent
+four-policy comparison with repeated trials remains outstanding. Raw inputs,
+checkpoint, decisions, receiver logs and audit are in the parent workspace's
+`cloud-forecast-dev-20261205-081759/` directory.

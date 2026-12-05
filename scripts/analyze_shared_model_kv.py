@@ -219,6 +219,11 @@ def main():
         decision_count += result["windows_recomputed"]
         rpcs += audit["receiver_matched_rpcs"]
         command = json.loads((directory / "command.json").read_text())
+        if settings.get("memory_nodes"):
+            expected_endpoints = [f"{ip}:{int(port)}" for _, ip, port in settings["memory_nodes"]]
+            actual_endpoints = [command[i + 1] for i, arg in enumerate(command) if arg == "--endpoint"]
+            if actual_endpoints != expected_endpoints:
+                raise ValueError("replay endpoint mapping differs from settings")
         for flag, value in (("--nodes", plan["nodes"]), ("--buckets", plan["buckets"]), ("--read-batch-size", plan["read_batch_size"]),
                             ("--copy-threshold", plan["threshold"]), ("--read-cost-ms", plan["read_cost_ms"]),
                             ("--write-cost-ms", plan["write_cost_ms"]), ("--copy-cost-ms", plan["copy_cost_ms"])):
@@ -272,7 +277,10 @@ def main():
            title="One shared rule; exploratory repeated replay" if settings["repeat"] > 1
                  else "One shared rule; single-run timings are not a stable ranking")
     ax.legend(loc="lower right"); ax.spines[["top", "right"]].set_visible(False)
-    fig.text(.02, .02, f"{settings['repeat']} run(s)/method; synthetic workload; two VMs share one host.\nDescriptive pilot only; input/output adapters differ; no universal SOTA or statistically stable ranking.", fontsize=9)
+    topology = (f'{len(settings["memory_nodes"])} configured memory endpoints' if settings.get("memory_nodes")
+                else "one configured memory host")
+    fig.text(.02, .02, f'{settings["repeat"]} run(s) per method on a synthetic workload with {topology}. '
+             'Forecast time measured separately.', fontsize=9)
     fig.tight_layout(rect=(0, .07, 1, 1)); fig.savefig(output / "shared_rule_comparison.png", dpi=180); plt.close(fig)
     print(json.dumps(result, indent=2))
     print(json.dumps(table, indent=2))

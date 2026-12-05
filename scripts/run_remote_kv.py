@@ -246,6 +246,23 @@ def audit_read_sharing(operations, calls):
     return dict(logical_gets=logical, backend_gets=physical, coalesced_gets=logical - physical)
 
 
+def configure_memory_nodes(parser, args):
+    if args.memory_node:
+        try:
+            endpoints = [(str(ipaddress.IPv4Address(ip)), int(port)) for _, ip, port in args.memory_node]
+        except ValueError as exc:
+            parser.error(str(exc))
+        if (len(set(endpoints)) != len(endpoints) or any(not 1 <= port <= 65535 for _, port in endpoints)
+                or any(not host or host.startswith("-") for host, _, _ in args.memory_node)):
+            parser.error("invalid or duplicate memory endpoint")
+        if args.nodes is not None and args.nodes != len(endpoints):
+            parser.error("--nodes disagrees with --memory-node count")
+        args.nodes = len(endpoints)
+    elif args.nodes is None:
+        args.nodes = 5
+    return endpoints if args.memory_node else []
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, required=True)
@@ -264,19 +281,7 @@ def main():
     parser.add_argument("--workload-kind", choices=("mixed", "read-heavy"), default="mixed")
     parser.add_argument("--verify-only", action="store_true")
     args = parser.parse_args()
-    if args.memory_node:
-        try:
-            endpoints = [(str(ipaddress.IPv4Address(ip)), int(port)) for _, ip, port in args.memory_node]
-        except ValueError as exc:
-            parser.error(str(exc))
-        if (len(set(endpoints)) != len(endpoints) or any(not 1 <= port <= 65535 for _, port in endpoints)
-                or any(not host or host.startswith("-") for host, _, _ in args.memory_node)):
-            parser.error("invalid or duplicate memory endpoint")
-        if args.nodes is not None and args.nodes != len(endpoints):
-            parser.error("--nodes disagrees with --memory-node count")
-        args.nodes = len(endpoints)
-    elif args.nodes is None:
-        args.nodes = 5
+    endpoints = configure_memory_nodes(parser, args)
     if not 2 <= args.nodes <= 64 or args.repeat < 1 or args.warmup < 0 or not 0 < args.port_base <= 65536 - args.nodes or not 1 <= args.read_batch_size <= 1024:
         parser.error("invalid nodes, repetition or port range")
     root = args.output_dir.resolve()
