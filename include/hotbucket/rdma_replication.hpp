@@ -67,6 +67,7 @@ void RunRdmaReplicaServer(std::uint16_t port,
                           std::size_t maximum_bundle_bytes);
 void RunRdmaKvServer(std::uint16_t port, std::size_t node_id,
                      std::size_t nodes, std::size_t buckets,
-                     std::size_t capacity_bytes = 256U * 1024U * 1024U);
+                     std::size_t capacity_bytes = 256U * 1024U * 1024U,
+                     const std::string& bind_ip = "");
 
 }  // namespace hotbucket

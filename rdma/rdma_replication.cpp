@@ -863,7 +863,7 @@ static void RunRdmaService(std::uint16_t port,
                           std::size_t maximum_replications,
                           std::size_t maximum_bundle_bytes,
                           std::size_t kv_nodes = 0, std::size_t kv_buckets = 0,
-                          std::size_t kv_capacity = 0) {
+                          std::size_t kv_capacity = 0, const std::string& bind_ip = "") {
     const bool kv_mode = kv_nodes != 0;
     std::unique_ptr<KvMemoryStore> kv_store;
     if (kv_mode) kv_store = std::make_unique<KvMemoryStore>(node_id, kv_nodes, kv_buckets, kv_capacity);
@@ -879,7 +879,7 @@ static void RunRdmaService(std::uint16_t port,
     Listener listener;
     Check(rdma_create_id(channel.value, &listener.id, nullptr, RDMA_PS_TCP),
           "rdma_create_id(listener)");
-    auto address = Address("", port, true);
+    auto address = Address(bind_ip, port, bind_ip.empty());
     Check(rdma_bind_addr(listener.id, reinterpret_cast<sockaddr*>(&address)),
           "rdma_bind_addr");
     Check(rdma_listen(listener.id, 8), "rdma_listen");
@@ -1112,8 +1112,8 @@ void RunRdmaReplicaServer(std::uint16_t port, std::size_t node_id,
     RunRdmaService(port, node_id, maximum_replications, maximum_bundle_bytes);
 }
 void RunRdmaKvServer(std::uint16_t port, std::size_t node_id, std::size_t nodes,
-                     std::size_t buckets, std::size_t capacity_bytes) {
-    RunRdmaService(port, node_id, 0, kKvMaxMessageBytes, nodes, buckets, capacity_bytes);
+                     std::size_t buckets, std::size_t capacity_bytes, const std::string& bind_ip) {
+    RunRdmaService(port, node_id, 0, kKvMaxMessageBytes, nodes, buckets, capacity_bytes, bind_ip);
 }
 
 }  // namespace hotbucket

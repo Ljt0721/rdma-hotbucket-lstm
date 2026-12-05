@@ -147,3 +147,67 @@ a past check, not a replacement for the raw data needed to rerun that check.
 
 No raw logs, datasets or models were moved or deleted during this handoff. The
 handoff is an evidence index, not a full backup of ignored data or conversation logs.
+
+## Cloud pilot 2026-12-05
+
+Four Alibaba Cloud ECS instances ran the same KV executable (SHA256
+`eec7b4cfd5e1a923449849ca53ff9f4d791a7c5c2806a7dd037e098782111441`).
+All four reported an active erdma_0 on eth0 with MTU 1024. The coordinator
+connected to three memory servers at distinct private IPv4 addresses. A and B
+and C identify separate instances. Physical host placement is unknown.
+
+| Destination | Mean 8-byte RDMA WRITE latency (µs) | Average 65,536-byte RDMA WRITE bandwidth (perftest MB/sec) |
+| --- | ---: | ---: |
+| A | 14.01 | 4935.79 |
+| B | 11.86 | 4943.31 |
+| C | 14.33 | 2109.29 |
+
+Each entry is one diagnostic run of 1,000 iterations with one RDMA-CM QP.
+The first attempts to C encountered a CM error. Later attempts after waiting
+for the server succeeded. Some perftest output reports variable CPU frequency.
+These observations establish connectivity. Sustained capacity and variance
+need separate measurements.
+
+The application verification used 16 and 31 buckets. Each verified 19 reads,
+including replica reads, mutation, delete/recreate, TTL and a 64 KiB binary
+round trip. All three sessions closed with matching sequences. A separate
+closed-port case returned a connection error. Ambiguous mid-write failures
+on real hardware remain untested.
+
+The mixed synthetic pilot ran one paired block without warmup. Each run
+completed 952 application requests plus eight window markers and checked 720
+successful reads. No-action took 348.590 ms and matched all 976 receiver RPCs.
+Reactive took 342.332 ms and matched all 994 receiver RPCs, with seven copies
+and 165 replica GETs. The recorded copy messages ranged from 3,974 to 5,889
+bytes, and the individual copy operations took 0.647 to 0.858 ms. The batch
+measurements exclude connection setup. Neither predictor ran in this pilot.
+
+Private raw evidence is in the repository parent's `cloud-20261205-042456/`
+directory, including the failed attempts, source archive, node/build logs,
+`pilot-01/summary.csv`, per-run audits, `verify-31/` and cleanup logs. Keep
+management addresses and the local SSH configuration private. The new runner
+accepts repeated `--memory-node SSH_HOST IPV4 PORT` arguments in node-ID
+order. Set `HOTBUCKET_SSH_CONFIG` for a run-specific OpenSSH configuration.
+Each server binds its specified experiment IP. Limit ingress at the network
+boundary before starting listeners. The private pilot used temporary host
+rules scoped to the coordinator and its KV ports and removed them after exit.
+
+Before final comparisons, align simulator mutation semantics, measure possible
+node bottlenecks and calibrate costs across the intended payloads. Freeze a
+fresh workload and a matched four-policy protocol before final repetitions.
+
+## Five paired cloud repetitions, 5 December 2026
+
+The fixed mixed trace and four binaries matched the pilot hashes. One warmup
+pair preceded five measured pairs. All 12 replays passed the workload oracle
+and receiver audit. Every connection passed the close-sequence audit.
+No-action averaged 346.82 ms (sample SD 2.44). Reactive averaged 349.71 ms
+(SD 6.23). Reactive minus no-action was +2.89 ms on average, with a paired
+t 95% interval of -6.68 to +12.46 ms. Reactive was faster in two pairs.
+Each reactive run made seven copies and served 165 replica reads. The sample
+describes run-to-run variation on one fixed trace. The standalone pilot and
+the warmup are excluded. The run did not include learned forecasts.
+
+Private evidence is in the parent workspace under
+`cloud-20261205-042456/paired-20261205-064319/`. See `RESULTS.md`,
+`pairs.csv`, `statistics.json`, the raw run folders and the archive manifest.

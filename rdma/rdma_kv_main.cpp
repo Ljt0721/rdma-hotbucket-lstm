@@ -2,6 +2,7 @@
 #include "hotbucket/entity_memory.hpp"
 #include "hotbucket/shared_forecast_rule.hpp"
 
+#include <arpa/inet.h>
 #include <algorithm>
 #include <chrono>
 #include <filesystem>
@@ -33,6 +34,8 @@ struct Options {
     std::string forecast_file;
     bool route_aware_load = false;
     bool coalesce_reads = false, physical_load = false;
+    std::vector<std::pair<std::string, std::uint16_t>> endpoints;
+    std::string bind_ip;
     SharedRuleConfig rule;
 };
 Options Parse(int argc, char** argv) {
@@ -43,6 +46,20 @@ Options Parse(int argc, char** argv) {
         if (i + 1 == argc) throw std::invalid_argument("missing option value: " + name);
         const std::string value = argv[++i];
         if (name == "--server") q.server = value;
+        else if (name == "--bind-ip") q.bind_ip = value;
+        else if (name == "--endpoint") {
+            const auto split = value.find(':');
+            const auto ip = value.substr(0, split);
+            in_addr address{};
+            Require(split != std::string::npos && inet_pton(AF_INET, ip.c_str(), &address) == 1,
+                    "endpoint must be IPv4:port");
+            const auto port = Number(value.substr(split + 1));
+            Require(port > 0 && port <= 65535, "invalid endpoint port");
+            const auto endpoint = std::make_pair(ip, static_cast<std::uint16_t>(port));
+            Require(std::find(q.endpoints.begin(), q.endpoints.end(), endpoint) == q.endpoints.end(),
+                    "duplicate endpoint");
+            q.endpoints.push_back(endpoint);
+        }
         else if (name == "--trace") q.trace = value;
         else if (name == "--output-dir") q.output = value;
         else if (name == "--policy") q.policy = value;
@@ -69,7 +86,10 @@ Options Parse(int argc, char** argv) {
         else throw std::invalid_argument("unknown option: " + name);
     }
     if (!q.nodes || q.nodes > 64 || !q.buckets || q.buckets > 65536 || q.node >= q.nodes ||
-        !q.port || q.port + q.nodes > 65536 || !q.threshold) throw std::invalid_argument("invalid cluster dimensions/port");
+        !q.port || q.port > 65535 || (q.endpoints.empty() && q.mode != "server" && q.port > 65536 - q.nodes) || !q.threshold) throw std::invalid_argument("invalid cluster dimensions/port");
+    Require(q.endpoints.empty() || (q.mode != "server" && q.endpoints.size() == q.nodes),
+            "supply one endpoint per node in node-ID order");
+    Require(q.bind_ip.empty() || q.mode == "server", "bind-ip is a server option");
     if (q.policy != "no-action" && q.policy != "reactive-copy" && q.policy != "shared-forecast") throw std::invalid_argument("unsupported remote policy");
     q.rule.nodes = q.nodes; q.rule.threshold = static_cast<double>(q.threshold);
     if (q.policy == "shared-forecast" && q.forecast_file.empty()) throw std::invalid_argument("forecast file required");
@@ -98,7 +118,8 @@ struct NetworkEndpoint : KvEndpoint {
     std::mutex& log_mutex;
     Clock::time_point epoch;
     NetworkEndpoint(const Options& q, std::size_t id, std::ostream& output, std::mutex& mutex, Clock::time_point origin)
-        : session(q.server, static_cast<std::uint16_t>(q.port + id), id,
+        : session(q.endpoints.empty() ? q.server : q.endpoints.at(id).first,
+                  q.endpoints.empty() ? static_cast<std::uint16_t>(q.port + id) : q.endpoints.at(id).second, id,
                   kKvMaxMessageBytes, RdmaService::KeyValue), node(id), log(output), log_mutex(mutex), epoch(origin) {}
     KvMessage Call(const KvMessage& request) override {
         const auto started_ms = Ms(epoch);
@@ -227,7 +248,7 @@ int main(int argc, char** argv) {
     try {
         const auto program_started = Clock::now();
         const auto q = Parse(argc, argv);
-        if (q.mode == "server") { RunRdmaKvServer(static_cast<std::uint16_t>(q.port), q.node, q.nodes, q.buckets); return 0; }
+        if (q.mode == "server") { RunRdmaKvServer(static_cast<std::uint16_t>(q.port), q.node, q.nodes, q.buckets, 256U * 1024U * 1024U, q.bind_ip); return 0; }
         Require(q.mode == "verify" || q.mode == "replay", "unknown mode");
         const auto trace = q.mode == "replay" ? ReadTrace(q.trace) : std::vector<TraceOp>{};
         const auto forecasts = q.policy == "shared-forecast" ? ReadForecasts(q.forecast_file, q.buckets) : std::map<std::size_t, ForecastWindow>{};

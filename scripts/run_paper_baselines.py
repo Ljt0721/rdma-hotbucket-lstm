@@ -7,6 +7,7 @@ import argparse
 import csv
 import hashlib
 import json
+import os
 import random
 import shlex
 import shutil
@@ -86,8 +87,13 @@ def read_run(path: Path, expected: tuple[str, int, int], policy: str, transport:
     return metrics, points
 
 
+def ssh_config_options() -> list[str]:
+    config = os.environ.get("HOTBUCKET_SSH_CONFIG")
+    return ["-F", config] if config else []
+
+
 def ssh(host: str, command: str) -> list[str]:
-    return ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", host, command]
+    return ["ssh", *ssh_config_options(), "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", host, command]
 
 
 def remote(host: str, command: str, timeout=300):

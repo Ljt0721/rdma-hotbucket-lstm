@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import ipaddress
 import json
 import math
 import random
@@ -15,7 +16,7 @@ from collections import Counter
 from contextlib import contextmanager
 from pathlib import Path
 
-from run_paper_baselines import ROOT, remote, sha256, ssh, write_csv
+from run_paper_baselines import ROOT, remote, sha256, ssh, ssh_config_options, write_csv
 
 
 def read_csv(path):
@@ -74,15 +75,20 @@ def services(args, directory):
     processes = []
     try:
         for node in range(args.nodes):
+            mapping = getattr(args, "memory_node", None)
+            host, address, port = (mapping[node] if mapping else
+                                   (args.memory_host, None, args.port_base + node))
             path = directory / f"server-node-{node}.log"
             log = path.open("w", encoding="utf-8")
             command = [f"{args.remote_root}/build/hotbucket_rdma_kv", "server", "--port",
-                       str(args.port_base + node), "--node-id", str(node), "--nodes", str(args.nodes),
+                       str(port), "--node-id", str(node), "--nodes", str(args.nodes),
                        "--buckets", str(getattr(args, "buckets", 16))]
+            if mapping:
+                command.extend(["--bind-ip", address])
             command = transport_command(args, command)
             shell = "printf 'experiment_server_pid=%s\\n' \"$$\"; exec " + shlex.join(command)
-            process = subprocess.Popen(ssh(args.memory_host, shell), stdout=log, stderr=subprocess.STDOUT)
-            processes.append((process, log, path))
+            process = subprocess.Popen(ssh(host, shell), stdout=log, stderr=subprocess.STDOUT)
+            processes.append((host, process, log, path))
             deadline = time.monotonic() + 30
             while "kv_server_ready" not in path.read_text(encoding="utf-8", errors="replace"):
                 if process.poll() is not None or time.monotonic() > deadline:
@@ -90,13 +96,13 @@ def services(args, directory):
                 time.sleep(0.1)
         yield
     finally:
-        for process, log, path in processes:
+        for host, process, log, path in processes:
             lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
             pids = [line.split("=", 1)[1] for line in lines if line.startswith("experiment_server_pid=")]
             if process.poll() is None:
                 if pids and pids[0].isdigit():
                     try:
-                        remote(args.memory_host, f"kill -TERM {pids[0]}", timeout=15)
+                        remote(host, f"kill -TERM {pids[0]}", timeout=15)
                     except subprocess.SubprocessError:
                         pass
                 process.terminate()
@@ -247,7 +253,9 @@ def main():
     parser.add_argument("--memory-host", default="rdma-memory")
     parser.add_argument("--client-host", default="rdma-client")
     parser.add_argument("--memory-ip", default="192.168.64.128")
-    parser.add_argument("--nodes", type=int, default=5)
+    parser.add_argument("--nodes", type=int)
+    parser.add_argument("--memory-node", action="append", nargs=3, metavar=("SSH_HOST", "IPV4", "PORT"),
+                        help="Repeat in node-ID order to use explicit memory endpoints")
     parser.add_argument("--port-base", type=int, default=7800)
     parser.add_argument("--repeat", type=int, default=5)
     parser.add_argument("--warmup", type=int, default=1)
@@ -256,7 +264,20 @@ def main():
     parser.add_argument("--workload-kind", choices=("mixed", "read-heavy"), default="mixed")
     parser.add_argument("--verify-only", action="store_true")
     args = parser.parse_args()
-    if args.nodes < 2 or args.repeat < 1 or args.warmup < 0 or not 0 < args.port_base <= 65536 - args.nodes or not 1 <= args.read_batch_size <= 1024:
+    if args.memory_node:
+        try:
+            endpoints = [(str(ipaddress.IPv4Address(ip)), int(port)) for _, ip, port in args.memory_node]
+        except ValueError as exc:
+            parser.error(str(exc))
+        if (len(set(endpoints)) != len(endpoints) or any(not 1 <= port <= 65535 for _, port in endpoints)
+                or any(not host or host.startswith("-") for host, _, _ in args.memory_node)):
+            parser.error("invalid or duplicate memory endpoint")
+        if args.nodes is not None and args.nodes != len(endpoints):
+            parser.error("--nodes disagrees with --memory-node count")
+        args.nodes = len(endpoints)
+    elif args.nodes is None:
+        args.nodes = 5
+    if not 2 <= args.nodes <= 64 or args.repeat < 1 or args.warmup < 0 or not 0 < args.port_base <= 65536 - args.nodes or not 1 <= args.read_batch_size <= 1024:
         parser.error("invalid nodes, repetition or port range")
     root = args.output_dir.resolve()
     root.mkdir(parents=True, exist_ok=False)
@@ -267,18 +288,21 @@ def main():
     workload = read_csv(trace)
     settings = {"status": "running", "nodes": args.nodes, "buckets": 16, "repeat": args.repeat,
                 "warmup": args.warmup, "seed": args.seed, "workload_sha256": sha256(trace),
-                "scope": "Synthetic deterministic CRUD, actual remote RDMA request AND response. Bounded concurrent GETs across nodes, one outstanding RPC per node, writes/control behind read barriers. Shared-host Soft-RoCE, not physical-RNIC scaling. No live LSTM inference.",
+                "scope": "Synthetic deterministic CRUD, actual remote RDMA request AND response. Bounded concurrent GETs across nodes, one outstanding RPC per node, writes/control behind read barriers. No live LSTM inference.",
                 "read_batch_size": args.read_batch_size, "workload_kind": args.workload_kind,
                 "remote_root": args.remote_root, "verify_only": args.verify_only, "policies": ["no-action", "reactive-copy"],
                 "source_sha256": {str(p.relative_to(ROOT)): sha256(p) for p in [ROOT / "src/remote_kv.cpp", ROOT / "rdma/rdma_replication.cpp", ROOT / "rdma/rdma_kv_main.cpp", Path(__file__).resolve()]}}
     summaries = []
     (root / "settings.json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
-    remote_inputs = args.remote_root + "/crud-inputs"
+    settings["memory_nodes"] = args.memory_node
+    inputs_parent = args.remote_root + "/crud-inputs"
+    remote_inputs = inputs_parent + "/" + root.name
+    memory_hosts = [row[0] for row in args.memory_node] if args.memory_node else [args.memory_host]
     try:
-        for host in (args.memory_host, args.client_host):
+        for host in dict.fromkeys([*memory_hosts, args.client_host]):
             settings[host] = remote(host, "hostname && rdma link").stdout
-        remote(args.client_host, f"mkdir -p {shlex.quote(remote_inputs)}")
-        subprocess.run(["scp", "-q", str(trace), f"{args.client_host}:{remote_inputs}/workload.csv"], check=True)
+        remote(args.client_host, f"mkdir -p {shlex.quote(inputs_parent)} && mkdir {shlex.quote(remote_inputs)}")
+        subprocess.run(["scp", *ssh_config_options(), "-q", str(trace), f"{args.client_host}:{remote_inputs}/workload.csv"], check=True)
 
         def run(name, mode, policy):
             directory = root / "runs" / name
@@ -289,6 +313,9 @@ def main():
                        "--port-base", str(args.port_base), "--output-dir", destination,
                        "--trace", remote_inputs + "/workload.csv", "--policy", policy,
                        "--read-batch-size", str(args.read_batch_size)]
+            if args.memory_node:
+                for address, port in endpoints:
+                    command.extend(["--endpoint", f"{address}:{port}"])
             (directory / "command.json").write_text(json.dumps(command, indent=2))
             with services(args, directory):
                 try:
@@ -300,7 +327,7 @@ def main():
                 (directory / "stdout.log").write_text(result.stdout)
                 (directory / "stderr.log").write_text(result.stderr)
                 for filename in ("rpc.csv", "operations.csv", "events.csv"):
-                    subprocess.run(["scp", "-q", f"{args.client_host}:{destination}/{filename}", str(directory / filename)], check=True)
+                    subprocess.run(["scp", *ssh_config_options(), "-q", f"{args.client_host}:{destination}/{filename}", str(directory / filename)], check=True)
             return directory, dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)
 
         _, verification = run("verification", "verify", "no-action")
