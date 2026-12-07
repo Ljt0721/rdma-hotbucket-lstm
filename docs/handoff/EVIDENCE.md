@@ -235,3 +235,7 @@ These are acceptance runs on an examined development workload. An independent
 four-policy comparison with repeated trials remains outstanding. Raw inputs,
 checkpoint, decisions, receiver logs and audit are in the parent workspace's
 `cloud-forecast-dev-20261205-081759/` directory.
+
+## Cloud core freeze, 8 December 2026
+
+[Audited four-policy and concurrency results](../../results/cloud-freeze-2026-12-08/README.md) cover 96 runs including warmups. The controlled concurrency interaction on the development trace was +122.57 ms of additional time saved by replication. The frozen forecast comparison measured no reliable LSTM advantage on the three fixed synthetic traces.

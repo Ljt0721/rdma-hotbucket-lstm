@@ -40,7 +40,7 @@ def reproject_read_loads(offered_gets, bucket_node_reads, replicated, nodes):
     return projected
 
 
-def shared_choice(plan, forecasts, gets, puts, reads, writes, live):
+def shared_choice(plan, forecasts, gets, puts, reads, writes, live, threshold_only=False):
     costs = [reads[n] * plan["read_cost_ms"] + writes[n] * plan["write_cost_ms"] for n in range(plan["nodes"])]
     best = None
     best_net = 0.0
@@ -59,16 +59,21 @@ def shared_choice(plan, forecasts, gets, puts, reads, writes, live):
             after[home] -= moved; after[target] += moved
             benefit = confidence * plan["horizon"] * (original - max(after))
             net = benefit - plan["copy_cost_ms"]
-            if net > best_net:
+            if (threshold_only and best is None) or net > best_net:
                 best_net = net
                 best = dict(bucket=bucket, target=target, benefit=benefit, net=net,
                             predicted_gets=prediction, confidence=confidence)
+        if threshold_only and best is not None:
+            break
     return best
 
 
-def audit_decisions(directory, forecast_rows, plan):
+def audit_decisions(directory, forecast_rows, plan, threshold_only=False):
     forecasts = defaultdict(list)
     for row in forecast_rows: forecasts[int(row["window"])].append(row)
+    if threshold_only:
+        for window in plan["decision_windows"]:
+            forecasts[window]  # The threshold controller also logs windows with zero candidates.
     records = read_csv(directory / "decisions.csv")
     if len({int(r["window"]) for r in records}) != len(records): raise ValueError("duplicate window decision")
     recorded = {int(row["window"]): row for row in records}
@@ -92,12 +97,17 @@ def audit_decisions(directory, forecast_rows, plan):
                 if bucket_node_reads is not None:
                     replicated = [bucket in live for bucket in range(plan["buckets"])]
                     decision_reads = reproject_read_loads(gets, bucket_node_reads, replicated, plan["nodes"])
-                adjusted = forecasts[window]
+                if threshold_only:
+                    candidates = sorted((b for b, count in enumerate(logical_gets) if count >= plan["threshold"]),
+                                        key=lambda b: (-logical_gets[b], b))[:plan["candidate_top_k"]]
+                    adjusted = [dict(bucket=b, predicted_gets=logical_gets[b], confidence=1.) for b in candidates]
+                else:
+                    adjusted = forecasts[window]
                 if plan.get("physical_load"):
                     adjusted = [dict(r, predicted_gets=float(r["predicted_gets"]) *
                         (gets[int(r["bucket"])] / logical_gets[int(r["bucket"])] if logical_gets[int(r["bucket"])] else 0))
                         for r in adjusted]
-                chosen = shared_choice(plan, adjusted, gets, puts, decision_reads, writes, live)
+                chosen = shared_choice(plan, adjusted, gets, puts, decision_reads, writes, live, threshold_only)
                 actual = recorded[window]
                 if int(actual["applied"]) != int(chosen is not None): raise ValueError("shared-rule apply gate differs")
                 if chosen:
@@ -113,7 +123,7 @@ def audit_decisions(directory, forecast_rows, plan):
                     copied += 1
                 elif window in applied:
                     raise ValueError("copy without positive shared-controller decision")
-                if not math.isclose(float(actual["prediction_ms"]), float(forecasts[window][0]["prediction_ms"]), abs_tol=.00001):
+                if not math.isclose(float(actual["prediction_ms"]), (0.0 if threshold_only else float(forecasts[window][0]["prediction_ms"])), abs_tol=.00001):
                     raise ValueError("wrong predictor timing attached to decision")
                 checked += 1
             elif window in applied: raise ValueError("copy without a forecast")

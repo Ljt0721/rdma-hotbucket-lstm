@@ -57,7 +57,8 @@ inline std::vector<double> ReprojectReadLoads(const std::vector<double>& offered
 inline SharedRuleDecision ChooseSharedCopy(const SharedRuleConfig& config,
         const std::vector<SharedForecast>& forecasts, const std::vector<double>& offered_gets,
         const std::vector<double>& offered_puts, const std::vector<double>& routed_reads,
-        const std::vector<double>& routed_writes, const std::vector<bool>& replicated) {
+        const std::vector<double>& routed_writes, const std::vector<bool>& replicated,
+        bool threshold_only = false) {
     if (config.nodes < 2 || !config.horizon || routed_reads.size() != config.nodes ||
         routed_writes.size() != config.nodes || offered_gets.size() != offered_puts.size() ||
         replicated.size() != offered_gets.size() || !std::isfinite(config.read_ms) || config.read_ms <= 0 ||
@@ -91,9 +92,10 @@ inline SharedRuleDecision ChooseSharedCopy(const SharedRuleConfig& config,
             const auto benefit = prediction.confidence * static_cast<double>(config.horizon) *
                 (original - *std::max_element(after.begin(), after.end()));
             const auto net = benefit - config.copy_ms;
-            if (net > best.net_ms) best = {true, bucket, target, prediction.gets, prediction.confidence,
+            if ((threshold_only && !best.apply) || net > best.net_ms) best = {true, bucket, target, prediction.gets, prediction.confidence,
                                           benefit, config.copy_ms, net};
         }
+        if (threshold_only && best.apply) break;  // First eligible bucket in demand order.
     }
     return best;
 }

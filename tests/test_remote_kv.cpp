@@ -271,6 +271,11 @@ void TestSharedForecastRule() {
     Require(!ChooseSharedCopy(config, {{0, 40, 1}}, gets, puts, {40, 100}, writes, none).apply, "copy cannot move bottleneck to busy target");
     config.copy_ms = 1000;
     Require(!ChooseSharedCopy(config, {{0, 40, 1}}, gets, puts, reads, writes, none).apply, "shared cost gate");
+    const auto reactive = ChooseSharedCopy(config, {{0, 40, 1}}, gets, puts, reads, writes, none, true);
+    Require(reactive.apply && reactive.target == 1 && reactive.net_ms < 0, "reactive ignores the payback gate");
+    Require(!ChooseSharedCopy(config, {{0, 40, 1}}, gets, {1, 0}, reads, writes, none, true).apply,
+            "reactive respects write exclusion");
+
 }
 void TestReadLoadProjection() {
     SharedRuleConfig config; config.nodes = 2; config.copy_ms = 5;

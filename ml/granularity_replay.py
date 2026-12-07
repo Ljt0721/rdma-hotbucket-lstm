@@ -100,7 +100,12 @@ def forecast_exports(root, model_dir, plan, counts):
                 rows.append(dict(window=window, bucket=bucket, predicted_gets=float(value), confidence=1., prediction_ms=elapsed))
         folder = root / "forecasts" / name
         folder.mkdir(parents=True)
-        csv_rows(folder / "forecasts.csv", rows)
+        if rows:
+            csv_rows(folder / "forecasts.csv", rows)
+        else:
+            (folder / "forecasts.csv").write_text(
+                "window,bucket,predicted_gets,confidence,prediction_ms\n", encoding="utf-8")
+
         write_json(folder / "metadata.json", dict(status="complete", plan_sha256=digest(root / "inputs/plan.json"),
             forecasts_sha256=digest(folder / "forecasts.csv"), checkpoint=checkpoint,
             checkpoint_sha256=digest(model_dir / (checkpoint + ".pt")) if checkpoint else None,

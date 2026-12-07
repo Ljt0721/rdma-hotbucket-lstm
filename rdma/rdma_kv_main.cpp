@@ -31,6 +31,7 @@ struct Options {
     std::string mode, server = "192.168.64.128", trace, output = "results/remote-kv", policy = "no-action";
     std::size_t nodes = 5, buckets = 16, node = 0, port = 7800, threshold = 20;
     std::size_t read_batch_size = 1;
+    std::size_t first_decision = 1, last_decision = std::numeric_limits<std::size_t>::max();
     std::string forecast_file;
     bool route_aware_load = false;
     bool coalesce_reads = false, physical_load = false;
@@ -68,6 +69,8 @@ Options Parse(int argc, char** argv) {
         else if (name == "--node-id") q.node = Number(value);
         else if (name == "--port-base" || name == "--port") q.port = Number(value);
         else if (name == "--copy-threshold") q.threshold = Number(value);
+        else if (name == "--first-decision") q.first_decision = Number(value);
+        else if (name == "--last-decision") q.last_decision = Number(value);
         else if (name == "--read-batch-size") q.read_batch_size = Number(value);
         else if (name == "--forecast-file") q.forecast_file = value;
         else if (name == "--read-cost-ms") q.rule.read_ms = std::stod(value);
@@ -90,7 +93,8 @@ Options Parse(int argc, char** argv) {
     Require(q.endpoints.empty() || (q.mode != "server" && q.endpoints.size() == q.nodes),
             "supply one endpoint per node in node-ID order");
     Require(q.bind_ip.empty() || q.mode == "server", "bind-ip is a server option");
-    if (q.policy != "no-action" && q.policy != "reactive-copy" && q.policy != "shared-forecast") throw std::invalid_argument("unsupported remote policy");
+    if (q.policy != "no-action" && q.policy != "reactive-copy" && q.policy != "reactive-matched" && q.policy != "shared-forecast") throw std::invalid_argument("unsupported remote policy");
+    Require(q.first_decision <= q.last_decision, "invalid decision interval");
     q.rule.nodes = q.nodes; q.rule.threshold = static_cast<double>(q.threshold);
     if (q.policy == "shared-forecast" && q.forecast_file.empty()) throw std::invalid_argument("forecast file required");
     if (!q.read_batch_size || q.read_batch_size > 1024) throw std::invalid_argument("read batch size must be 1..1024");
@@ -327,10 +331,23 @@ int main(int argc, char** argv) {
                 bool replica = false; std::uint64_t version = 0; std::uint32_t checksum = 0;
                 if (op.op == "WINDOW") {
                     cluster.AdvanceWindow(op.window);
-                    if (q.policy == "shared-forecast" && forecasts.count(op.window)) {
+                    const bool reactive = q.policy == "reactive-matched" && op.window >= q.first_decision
+                        && op.window <= q.last_decision && observed_window;
+                    if (reactive || (q.policy == "shared-forecast" && forecasts.count(op.window))) {
                         Require(observed_window, "forecast cannot precede observed history");
-                        const auto& forecast = forecasts.at(op.window);
-                        auto predictions = forecast.predictions;
+                        ForecastWindow forecast;
+                        if (reactive) {
+                            for (std::size_t b = 0; b < q.buckets; ++b) {
+                                if (logical_bucket_gets[b] >= q.rule.threshold)
+                                    forecast.predictions.push_back({b, logical_bucket_gets[b], 1.0});
+                            }
+                            std::stable_sort(forecast.predictions.begin(), forecast.predictions.end(),
+                                [](const SharedForecast& a, const SharedForecast& b) { return a.gets > b.gets; });
+                            if (forecast.predictions.size() > 2) forecast.predictions.resize(2);
+                        } else {
+                            forecast = forecasts.at(op.window);
+                        }
+                        auto& predictions = forecast.predictions;
                         if (q.physical_load) {
                             for (auto& prediction : predictions) {
                                 const auto count = logical_bucket_gets[prediction.bucket];
@@ -341,7 +358,7 @@ int main(int argc, char** argv) {
                         for (std::size_t bucket = 0; bucket < q.buckets; ++bucket) replicated[bucket] = cluster.HasReplica(static_cast<std::uint32_t>(bucket));
                         const auto projected_reads = q.route_aware_load
                             ? ReprojectReadLoads(offered_gets, bucket_node_reads, replicated, q.nodes) : node_reads;
-                        const auto decision = ChooseSharedCopy(q.rule, predictions, offered_gets, offered_puts, projected_reads, node_writes, replicated);
+                        const auto decision = ChooseSharedCopy(q.rule, predictions, offered_gets, offered_puts, projected_reads, node_writes, replicated, reactive);
                         prediction_charge_ms += forecast.prediction_ms;
                         if (decision.apply) {
                             const auto copy_started = Clock::now();

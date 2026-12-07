@@ -1,0 +1,462 @@
+{
+  "cases": [
+    "persistent",
+    "transient",
+    "uniform"
+  ],
+  "seeds": [
+    7120701,
+    7120702,
+    7120703
+  ],
+  "windows": 32,
+  "reads_per_window": 64,
+  "entities": 256,
+  "value_bytes": 4096,
+  "schedule": "Persistent hot key changes every eight windows, transient each window, uniform draws independently. With a hotspot 80% of reads select that key. Update one random entity each window plus hot key each fourth window (another random key for uniform). Delete/missing GET/recreate once per eight windows.",
+  "policy": [
+    "no-action",
+    "reactive-matched",
+    "recent-window",
+    "survival-lstm"
+  ],
+  "metrics": "time includes copies, maintenance, and separately charged frozen CPU forecasts, excludes setup. Fixed trace contrasts and paired t intervals for five runs. Primary predictor contrast is Recent-window minus LSTM; no-action control in every block.",
+  "controller": "Batch 32, TTL 3, 80 buckets, one copy per window. At boundaries 6..29 all copying policies inspect top 2 buckets with >=20 reads, exclude live replicas and buckets written in the last window. Reactive-matched picks hottest eligible without a cost gate and uses current reads for target scoring. All policies use the same load-based target scoring; forecast methods require positive net benefit. Historical reactive remains available separately.",
+  "inference": "offline CPU, past six closed windows, three-window horizon, fixed previously selected model. Unpaced synthetic cloud KV study. One new seed per workload family limits population inference.",
+  "checkpoint_sha256": "42c4a98e2434e0e8c0db61e221829c9ab6483cb4e5b87d01c4fc4a9cc9a1834b",
+  "order_seed": 7120704,
+  "order": [
+    {
+      "block": -1,
+      "case": "persistent",
+      "model": "survival-lstm",
+      "label": "b0-persistent-survival-lstm"
+    },
+    {
+      "block": -1,
+      "case": "persistent",
+      "model": "recent-window",
+      "label": "b0-persistent-recent-window"
+    },
+    {
+      "block": -1,
+      "case": "uniform",
+      "model": "survival-lstm",
+      "label": "b0-uniform-survival-lstm"
+    },
+    {
+      "block": -1,
+      "case": "persistent",
+      "model": "reactive-matched",
+      "label": "b0-persistent-reactive-matched"
+    },
+    {
+      "block": -1,
+      "case": "uniform",
+      "model": "no-action",
+      "label": "b0-uniform-no-action"
+    },
+    {
+      "block": -1,
+      "case": "persistent",
+      "model": "no-action",
+      "label": "b0-persistent-no-action"
+    },
+    {
+      "block": -1,
+      "case": "transient",
+      "model": "survival-lstm",
+      "label": "b0-transient-survival-lstm"
+    },
+    {
+      "block": -1,
+      "case": "uniform",
+      "model": "recent-window",
+      "label": "b0-uniform-recent-window"
+    },
+    {
+      "block": -1,
+      "case": "uniform",
+      "model": "reactive-matched",
+      "label": "b0-uniform-reactive-matched"
+    },
+    {
+      "block": -1,
+      "case": "transient",
+      "model": "reactive-matched",
+      "label": "b0-transient-reactive-matched"
+    },
+    {
+      "block": -1,
+      "case": "transient",
+      "model": "recent-window",
+      "label": "b0-transient-recent-window"
+    },
+    {
+      "block": -1,
+      "case": "transient",
+      "model": "no-action",
+      "label": "b0-transient-no-action"
+    },
+    {
+      "block": 0,
+      "case": "uniform",
+      "model": "recent-window",
+      "label": "b1-uniform-recent-window"
+    },
+    {
+      "block": 0,
+      "case": "uniform",
+      "model": "reactive-matched",
+      "label": "b1-uniform-reactive-matched"
+    },
+    {
+      "block": 0,
+      "case": "persistent",
+      "model": "survival-lstm",
+      "label": "b1-persistent-survival-lstm"
+    },
+    {
+      "block": 0,
+      "case": "uniform",
+      "model": "survival-lstm",
+      "label": "b1-uniform-survival-lstm"
+    },
+    {
+      "block": 0,
+      "case": "persistent",
+      "model": "recent-window",
+      "label": "b1-persistent-recent-window"
+    },
+    {
+      "block": 0,
+      "case": "transient",
+      "model": "no-action",
+      "label": "b1-transient-no-action"
+    },
+    {
+      "block": 0,
+      "case": "transient",
+      "model": "recent-window",
+      "label": "b1-transient-recent-window"
+    },
+    {
+      "block": 0,
+      "case": "persistent",
+      "model": "reactive-matched",
+      "label": "b1-persistent-reactive-matched"
+    },
+    {
+      "block": 0,
+      "case": "persistent",
+      "model": "no-action",
+      "label": "b1-persistent-no-action"
+    },
+    {
+      "block": 0,
+      "case": "uniform",
+      "model": "no-action",
+      "label": "b1-uniform-no-action"
+    },
+    {
+      "block": 0,
+      "case": "transient",
+      "model": "reactive-matched",
+      "label": "b1-transient-reactive-matched"
+    },
+    {
+      "block": 0,
+      "case": "transient",
+      "model": "survival-lstm",
+      "label": "b1-transient-survival-lstm"
+    },
+    {
+      "block": 1,
+      "case": "persistent",
+      "model": "recent-window",
+      "label": "b2-persistent-recent-window"
+    },
+    {
+      "block": 1,
+      "case": "transient",
+      "model": "recent-window",
+      "label": "b2-transient-recent-window"
+    },
+    {
+      "block": 1,
+      "case": "transient",
+      "model": "survival-lstm",
+      "label": "b2-transient-survival-lstm"
+    },
+    {
+      "block": 1,
+      "case": "uniform",
+      "model": "survival-lstm",
+      "label": "b2-uniform-survival-lstm"
+    },
+    {
+      "block": 1,
+      "case": "transient",
+      "model": "no-action",
+      "label": "b2-transient-no-action"
+    },
+    {
+      "block": 1,
+      "case": "uniform",
+      "model": "no-action",
+      "label": "b2-uniform-no-action"
+    },
+    {
+      "block": 1,
+      "case": "persistent",
+      "model": "reactive-matched",
+      "label": "b2-persistent-reactive-matched"
+    },
+    {
+      "block": 1,
+      "case": "transient",
+      "model": "reactive-matched",
+      "label": "b2-transient-reactive-matched"
+    },
+    {
+      "block": 1,
+      "case": "persistent",
+      "model": "survival-lstm",
+      "label": "b2-persistent-survival-lstm"
+    },
+    {
+      "block": 1,
+      "case": "uniform",
+      "model": "recent-window",
+      "label": "b2-uniform-recent-window"
+    },
+    {
+      "block": 1,
+      "case": "persistent",
+      "model": "no-action",
+      "label": "b2-persistent-no-action"
+    },
+    {
+      "block": 1,
+      "case": "uniform",
+      "model": "reactive-matched",
+      "label": "b2-uniform-reactive-matched"
+    },
+    {
+      "block": 2,
+      "case": "transient",
+      "model": "recent-window",
+      "label": "b3-transient-recent-window"
+    },
+    {
+      "block": 2,
+      "case": "uniform",
+      "model": "reactive-matched",
+      "label": "b3-uniform-reactive-matched"
+    },
+    {
+      "block": 2,
+      "case": "persistent",
+      "model": "no-action",
+      "label": "b3-persistent-no-action"
+    },
+    {
+      "block": 2,
+      "case": "persistent",
+      "model": "survival-lstm",
+      "label": "b3-persistent-survival-lstm"
+    },
+    {
+      "block": 2,
+      "case": "uniform",
+      "model": "recent-window",
+      "label": "b3-uniform-recent-window"
+    },
+    {
+      "block": 2,
+      "case": "transient",
+      "model": "survival-lstm",
+      "label": "b3-transient-survival-lstm"
+    },
+    {
+      "block": 2,
+      "case": "transient",
+      "model": "reactive-matched",
+      "label": "b3-transient-reactive-matched"
+    },
+    {
+      "block": 2,
+      "case": "persistent",
+      "model": "recent-window",
+      "label": "b3-persistent-recent-window"
+    },
+    {
+      "block": 2,
+      "case": "uniform",
+      "model": "no-action",
+      "label": "b3-uniform-no-action"
+    },
+    {
+      "block": 2,
+      "case": "uniform",
+      "model": "survival-lstm",
+      "label": "b3-uniform-survival-lstm"
+    },
+    {
+      "block": 2,
+      "case": "persistent",
+      "model": "reactive-matched",
+      "label": "b3-persistent-reactive-matched"
+    },
+    {
+      "block": 2,
+      "case": "transient",
+      "model": "no-action",
+      "label": "b3-transient-no-action"
+    },
+    {
+      "block": 3,
+      "case": "uniform",
+      "model": "survival-lstm",
+      "label": "b4-uniform-survival-lstm"
+    },
+    {
+      "block": 3,
+      "case": "uniform",
+      "model": "no-action",
+      "label": "b4-uniform-no-action"
+    },
+    {
+      "block": 3,
+      "case": "transient",
+      "model": "recent-window",
+      "label": "b4-transient-recent-window"
+    },
+    {
+      "block": 3,
+      "case": "uniform",
+      "model": "reactive-matched",
+      "label": "b4-uniform-reactive-matched"
+    },
+    {
+      "block": 3,
+      "case": "persistent",
+      "model": "reactive-matched",
+      "label": "b4-persistent-reactive-matched"
+    },
+    {
+      "block": 3,
+      "case": "persistent",
+      "model": "no-action",
+      "label": "b4-persistent-no-action"
+    },
+    {
+      "block": 3,
+      "case": "transient",
+      "model": "no-action",
+      "label": "b4-transient-no-action"
+    },
+    {
+      "block": 3,
+      "case": "persistent",
+      "model": "survival-lstm",
+      "label": "b4-persistent-survival-lstm"
+    },
+    {
+      "block": 3,
+      "case": "uniform",
+      "model": "recent-window",
+      "label": "b4-uniform-recent-window"
+    },
+    {
+      "block": 3,
+      "case": "transient",
+      "model": "reactive-matched",
+      "label": "b4-transient-reactive-matched"
+    },
+    {
+      "block": 3,
+      "case": "transient",
+      "model": "survival-lstm",
+      "label": "b4-transient-survival-lstm"
+    },
+    {
+      "block": 3,
+      "case": "persistent",
+      "model": "recent-window",
+      "label": "b4-persistent-recent-window"
+    },
+    {
+      "block": 4,
+      "case": "transient",
+      "model": "reactive-matched",
+      "label": "b5-transient-reactive-matched"
+    },
+    {
+      "block": 4,
+      "case": "uniform",
+      "model": "no-action",
+      "label": "b5-uniform-no-action"
+    },
+    {
+      "block": 4,
+      "case": "persistent",
+      "model": "no-action",
+      "label": "b5-persistent-no-action"
+    },
+    {
+      "block": 4,
+      "case": "uniform",
+      "model": "recent-window",
+      "label": "b5-uniform-recent-window"
+    },
+    {
+      "block": 4,
+      "case": "persistent",
+      "model": "reactive-matched",
+      "label": "b5-persistent-reactive-matched"
+    },
+    {
+      "block": 4,
+      "case": "uniform",
+      "model": "survival-lstm",
+      "label": "b5-uniform-survival-lstm"
+    },
+    {
+      "block": 4,
+      "case": "transient",
+      "model": "no-action",
+      "label": "b5-transient-no-action"
+    },
+    {
+      "block": 4,
+      "case": "persistent",
+      "model": "survival-lstm",
+      "label": "b5-persistent-survival-lstm"
+    },
+    {
+      "block": 4,
+      "case": "uniform",
+      "model": "reactive-matched",
+      "label": "b5-uniform-reactive-matched"
+    },
+    {
+      "block": 4,
+      "case": "persistent",
+      "model": "recent-window",
+      "label": "b5-persistent-recent-window"
+    },
+    {
+      "block": 4,
+      "case": "transient",
+      "model": "survival-lstm",
+      "label": "b5-transient-survival-lstm"
+    },
+    {
+      "block": 4,
+      "case": "transient",
+      "model": "recent-window",
+      "label": "b5-transient-recent-window"
+    }
+  ]
+}
