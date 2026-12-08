@@ -1,0 +1,1116 @@
+{
+  "source": "Twitter public 2020Mar cluster samples, lexical order",
+  "range": "Raw lines 20002..120001 of each cluster. Scan through cluster054 or until each band has two selected excerpts. At most one per band per cluster. Nonoverlapping nine-window contexts. Earliest eligible boundary per band, bucket ties by logical count then bucket ID.",
+  "filters": "256 accepted events per window. Previous window: top two logical buckets, >=20 logical reads, no mutation, 12-15 / 16-19 / 20-24 backend GETs. Reconstruct physical reads using contiguous GET batches capped at 32, deduplicate only inside batch. At least 99% accepted records across the preceding six windows. No future popularity, latency, or copy outcome used in selection.",
+  "projection": "GET/GETS => GET, ADD => conditional CREATE, SET => upsert, DELETE => DELETE. Exclude unsupported or malformed events, retain source order and repeats. Initialize first-read objects and use fixed 128-byte values. Replay six predecision windows and three following windows, then expire. Dataset snapshots only, not original cache state or arrival schedule.",
+  "seed": 8120907,
+  "design": "One forced TTL-3 copy versus none. Replay identical prefix, start scheduled arrivals three windows before decision. Six-window unpaced baseline measured three times. Low/high rates 0.40/1.15 times median unpaced throughput per excerpt. Arrival bursts match immutable original read batches (up to 32), mutations individually. End at third subsequent boundary after expiry. Primary outcome paired completion from planned decision time through terminal barrier. p99 scheduled-arrival to completion for postdecision requests. Five paired blocks with randomized order. No LSTM inference in this intervention.",
+  "cases": {
+    "cluster001-12-36652": {
+      "w": 6,
+      "bucket": 72,
+      "target": 2,
+      "physical": 13,
+      "logical": 25,
+      "source": "cluster001",
+      "prior_reads_by_node": [
+        77,
+        83,
+        59
+      ],
+      "raw_lines": [
+        36652,
+        38957
+      ],
+      "decision_raw_line": 38190,
+      "excerpt_sha256": "c70123cc97dcdf811a1697eb2f686e180c926e29604440b415a1f782af2e80e8",
+      "allowed_counts": [
+        12,
+        15
+      ]
+    },
+    "cluster002-12-24866": {
+      "w": 6,
+      "bucket": 40,
+      "target": 2,
+      "physical": 15,
+      "logical": 53,
+      "source": "cluster002",
+      "prior_reads_by_node": [
+        37,
+        50,
+        31
+      ],
+      "raw_lines": [
+        24866,
+        27169
+      ],
+      "decision_raw_line": 26402,
+      "excerpt_sha256": "ead1d8a28591050079dc358d35bd9cef00bf01c7ddbaf8219c9c1451ab4b5655",
+      "allowed_counts": [
+        12,
+        15
+      ]
+    },
+    "cluster002-16-32802": {
+      "w": 6,
+      "bucket": 78,
+      "target": 2,
+      "physical": 16,
+      "logical": 38,
+      "source": "cluster002",
+      "prior_reads_by_node": [
+        76,
+        36,
+        19
+      ],
+      "raw_lines": [
+        32802,
+        35105
+      ],
+      "decision_raw_line": 34338,
+      "excerpt_sha256": "e14625c8f5bcab4b6b72736c59e319788622f6d5fb8b1c3d433f32d785e10735",
+      "allowed_counts": [
+        16,
+        19
+      ]
+    },
+    "cluster002-20-58658": {
+      "w": 6,
+      "bucket": 46,
+      "target": 2,
+      "physical": 20,
+      "logical": 49,
+      "source": "cluster002",
+      "prior_reads_by_node": [
+        46,
+        42,
+        10
+      ],
+      "raw_lines": [
+        58658,
+        60961
+      ],
+      "decision_raw_line": 60194,
+      "excerpt_sha256": "4f6b9f18eac796cf62038bd414c059740057012754d65c0c9a943dbfa2fbf05c",
+      "allowed_counts": [
+        20,
+        24
+      ]
+    },
+    "cluster005-20-49442": {
+      "w": 6,
+      "bucket": 79,
+      "target": 2,
+      "physical": 21,
+      "logical": 23,
+      "source": "cluster005",
+      "prior_reads_by_node": [
+        45,
+        62,
+        34
+      ],
+      "raw_lines": [
+        49442,
+        51745
+      ],
+      "decision_raw_line": 50978,
+      "excerpt_sha256": "d5d799478b4cca6ccb0308c7f08511ea352f41c2349c96730068d62ea7b1c9a5",
+      "allowed_counts": [
+        20,
+        24
+      ]
+    },
+    "cluster016-16-88580": {
+      "w": 6,
+      "bucket": 15,
+      "target": 2,
+      "physical": 17,
+      "logical": 23,
+      "source": "cluster016",
+      "prior_reads_by_node": [
+        96,
+        74,
+        54
+      ],
+      "raw_lines": [
+        88580,
+        90905
+      ],
+      "decision_raw_line": 90127,
+      "excerpt_sha256": "c8c1b9e761cdad7c95efc4b6da3d305bb2d69686d104242f14ec8f0b21cbf42c",
+      "allowed_counts": [
+        16,
+        19
+      ]
+    }
+  },
+  "order": [
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -3,
+      "label": "cluster002-16-32802-cal-0-0"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -3,
+      "label": "cluster005-20-49442-cal-0-0"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -3,
+      "label": "cluster001-12-36652-cal-0-0"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -3,
+      "label": "cluster016-16-88580-cal-0-0"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -3,
+      "label": "cluster002-12-24866-cal-0-0"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -3,
+      "label": "cluster002-20-58658-cal-0-0"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -2,
+      "label": "cluster005-20-49442-cal-1-0"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -2,
+      "label": "cluster001-12-36652-cal-1-0"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -2,
+      "label": "cluster002-12-24866-cal-1-0"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -2,
+      "label": "cluster002-16-32802-cal-1-0"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -2,
+      "label": "cluster002-20-58658-cal-1-0"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -2,
+      "label": "cluster016-16-88580-cal-1-0"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -1,
+      "label": "cluster002-12-24866-cal-2-0"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -1,
+      "label": "cluster016-16-88580-cal-2-0"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -1,
+      "label": "cluster005-20-49442-cal-2-0"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -1,
+      "label": "cluster001-12-36652-cal-2-0"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -1,
+      "label": "cluster002-20-58658-cal-2-0"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -1,
+      "label": "cluster002-16-32802-cal-2-0"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "low",
+      "arm": 1,
+      "block": 0,
+      "label": "cluster001-12-36652-low-3-1"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "low",
+      "arm": 0,
+      "block": 0,
+      "label": "cluster001-12-36652-low-3-0"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "high",
+      "arm": 1,
+      "block": 0,
+      "label": "cluster002-16-32802-high-3-1"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "high",
+      "arm": 0,
+      "block": 0,
+      "label": "cluster002-16-32802-high-3-0"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "high",
+      "arm": 0,
+      "block": 0,
+      "label": "cluster001-12-36652-high-3-0"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "high",
+      "arm": 1,
+      "block": 0,
+      "label": "cluster001-12-36652-high-3-1"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "low",
+      "arm": 1,
+      "block": 0,
+      "label": "cluster002-20-58658-low-3-1"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "low",
+      "arm": 0,
+      "block": 0,
+      "label": "cluster002-20-58658-low-3-0"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "high",
+      "arm": 1,
+      "block": 0,
+      "label": "cluster002-20-58658-high-3-1"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "high",
+      "arm": 0,
+      "block": 0,
+      "label": "cluster002-20-58658-high-3-0"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "low",
+      "arm": 0,
+      "block": 0,
+      "label": "cluster016-16-88580-low-3-0"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "low",
+      "arm": 1,
+      "block": 0,
+      "label": "cluster016-16-88580-low-3-1"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "high",
+      "arm": 0,
+      "block": 0,
+      "label": "cluster016-16-88580-high-3-0"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "high",
+      "arm": 1,
+      "block": 0,
+      "label": "cluster016-16-88580-high-3-1"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "low",
+      "arm": 0,
+      "block": 0,
+      "label": "cluster005-20-49442-low-3-0"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "low",
+      "arm": 1,
+      "block": 0,
+      "label": "cluster005-20-49442-low-3-1"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "high",
+      "arm": 0,
+      "block": 0,
+      "label": "cluster005-20-49442-high-3-0"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "high",
+      "arm": 1,
+      "block": 0,
+      "label": "cluster005-20-49442-high-3-1"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "high",
+      "arm": 0,
+      "block": 0,
+      "label": "cluster002-12-24866-high-3-0"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "high",
+      "arm": 1,
+      "block": 0,
+      "label": "cluster002-12-24866-high-3-1"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "low",
+      "arm": 0,
+      "block": 0,
+      "label": "cluster002-12-24866-low-3-0"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "low",
+      "arm": 1,
+      "block": 0,
+      "label": "cluster002-12-24866-low-3-1"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "low",
+      "arm": 1,
+      "block": 0,
+      "label": "cluster002-16-32802-low-3-1"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "low",
+      "arm": 0,
+      "block": 0,
+      "label": "cluster002-16-32802-low-3-0"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "high",
+      "arm": 0,
+      "block": 1,
+      "label": "cluster002-12-24866-high-4-0"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "high",
+      "arm": 1,
+      "block": 1,
+      "label": "cluster002-12-24866-high-4-1"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "high",
+      "arm": 0,
+      "block": 1,
+      "label": "cluster002-20-58658-high-4-0"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "high",
+      "arm": 1,
+      "block": 1,
+      "label": "cluster002-20-58658-high-4-1"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "low",
+      "arm": 1,
+      "block": 1,
+      "label": "cluster001-12-36652-low-4-1"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "low",
+      "arm": 0,
+      "block": 1,
+      "label": "cluster001-12-36652-low-4-0"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "high",
+      "arm": 1,
+      "block": 1,
+      "label": "cluster001-12-36652-high-4-1"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "high",
+      "arm": 0,
+      "block": 1,
+      "label": "cluster001-12-36652-high-4-0"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "high",
+      "arm": 1,
+      "block": 1,
+      "label": "cluster016-16-88580-high-4-1"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "high",
+      "arm": 0,
+      "block": 1,
+      "label": "cluster016-16-88580-high-4-0"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "high",
+      "arm": 1,
+      "block": 1,
+      "label": "cluster005-20-49442-high-4-1"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "high",
+      "arm": 0,
+      "block": 1,
+      "label": "cluster005-20-49442-high-4-0"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "low",
+      "arm": 1,
+      "block": 1,
+      "label": "cluster016-16-88580-low-4-1"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "low",
+      "arm": 0,
+      "block": 1,
+      "label": "cluster016-16-88580-low-4-0"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "low",
+      "arm": 0,
+      "block": 1,
+      "label": "cluster002-12-24866-low-4-0"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "low",
+      "arm": 1,
+      "block": 1,
+      "label": "cluster002-12-24866-low-4-1"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "low",
+      "arm": 0,
+      "block": 1,
+      "label": "cluster002-20-58658-low-4-0"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "low",
+      "arm": 1,
+      "block": 1,
+      "label": "cluster002-20-58658-low-4-1"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "low",
+      "arm": 1,
+      "block": 1,
+      "label": "cluster002-16-32802-low-4-1"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "low",
+      "arm": 0,
+      "block": 1,
+      "label": "cluster002-16-32802-low-4-0"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "high",
+      "arm": 0,
+      "block": 1,
+      "label": "cluster002-16-32802-high-4-0"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "high",
+      "arm": 1,
+      "block": 1,
+      "label": "cluster002-16-32802-high-4-1"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "low",
+      "arm": 0,
+      "block": 1,
+      "label": "cluster005-20-49442-low-4-0"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "low",
+      "arm": 1,
+      "block": 1,
+      "label": "cluster005-20-49442-low-4-1"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "low",
+      "arm": 1,
+      "block": 2,
+      "label": "cluster016-16-88580-low-5-1"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "low",
+      "arm": 0,
+      "block": 2,
+      "label": "cluster016-16-88580-low-5-0"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "high",
+      "arm": 1,
+      "block": 2,
+      "label": "cluster002-12-24866-high-5-1"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "high",
+      "arm": 0,
+      "block": 2,
+      "label": "cluster002-12-24866-high-5-0"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "high",
+      "arm": 0,
+      "block": 2,
+      "label": "cluster005-20-49442-high-5-0"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "high",
+      "arm": 1,
+      "block": 2,
+      "label": "cluster005-20-49442-high-5-1"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "low",
+      "arm": 0,
+      "block": 2,
+      "label": "cluster001-12-36652-low-5-0"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "low",
+      "arm": 1,
+      "block": 2,
+      "label": "cluster001-12-36652-low-5-1"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "high",
+      "arm": 0,
+      "block": 2,
+      "label": "cluster002-20-58658-high-5-0"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "high",
+      "arm": 1,
+      "block": 2,
+      "label": "cluster002-20-58658-high-5-1"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "low",
+      "arm": 0,
+      "block": 2,
+      "label": "cluster002-12-24866-low-5-0"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "low",
+      "arm": 1,
+      "block": 2,
+      "label": "cluster002-12-24866-low-5-1"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "low",
+      "arm": 1,
+      "block": 2,
+      "label": "cluster005-20-49442-low-5-1"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "low",
+      "arm": 0,
+      "block": 2,
+      "label": "cluster005-20-49442-low-5-0"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "high",
+      "arm": 0,
+      "block": 2,
+      "label": "cluster002-16-32802-high-5-0"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "high",
+      "arm": 1,
+      "block": 2,
+      "label": "cluster002-16-32802-high-5-1"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "high",
+      "arm": 0,
+      "block": 2,
+      "label": "cluster016-16-88580-high-5-0"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "high",
+      "arm": 1,
+      "block": 2,
+      "label": "cluster016-16-88580-high-5-1"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "low",
+      "arm": 0,
+      "block": 2,
+      "label": "cluster002-20-58658-low-5-0"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "low",
+      "arm": 1,
+      "block": 2,
+      "label": "cluster002-20-58658-low-5-1"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "high",
+      "arm": 1,
+      "block": 2,
+      "label": "cluster001-12-36652-high-5-1"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "high",
+      "arm": 0,
+      "block": 2,
+      "label": "cluster001-12-36652-high-5-0"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "low",
+      "arm": 1,
+      "block": 2,
+      "label": "cluster002-16-32802-low-5-1"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "low",
+      "arm": 0,
+      "block": 2,
+      "label": "cluster002-16-32802-low-5-0"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "low",
+      "arm": 0,
+      "block": 3,
+      "label": "cluster016-16-88580-low-6-0"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "low",
+      "arm": 1,
+      "block": 3,
+      "label": "cluster016-16-88580-low-6-1"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "high",
+      "arm": 1,
+      "block": 3,
+      "label": "cluster002-16-32802-high-6-1"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "high",
+      "arm": 0,
+      "block": 3,
+      "label": "cluster002-16-32802-high-6-0"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "high",
+      "arm": 1,
+      "block": 3,
+      "label": "cluster002-12-24866-high-6-1"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "high",
+      "arm": 0,
+      "block": 3,
+      "label": "cluster002-12-24866-high-6-0"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "low",
+      "arm": 0,
+      "block": 3,
+      "label": "cluster002-12-24866-low-6-0"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "low",
+      "arm": 1,
+      "block": 3,
+      "label": "cluster002-12-24866-low-6-1"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "high",
+      "arm": 0,
+      "block": 3,
+      "label": "cluster002-20-58658-high-6-0"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "high",
+      "arm": 1,
+      "block": 3,
+      "label": "cluster002-20-58658-high-6-1"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "low",
+      "arm": 1,
+      "block": 3,
+      "label": "cluster005-20-49442-low-6-1"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "low",
+      "arm": 0,
+      "block": 3,
+      "label": "cluster005-20-49442-low-6-0"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "low",
+      "arm": 1,
+      "block": 3,
+      "label": "cluster002-16-32802-low-6-1"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "low",
+      "arm": 0,
+      "block": 3,
+      "label": "cluster002-16-32802-low-6-0"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "high",
+      "arm": 1,
+      "block": 3,
+      "label": "cluster001-12-36652-high-6-1"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "high",
+      "arm": 0,
+      "block": 3,
+      "label": "cluster001-12-36652-high-6-0"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "low",
+      "arm": 1,
+      "block": 3,
+      "label": "cluster001-12-36652-low-6-1"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "low",
+      "arm": 0,
+      "block": 3,
+      "label": "cluster001-12-36652-low-6-0"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "high",
+      "arm": 1,
+      "block": 3,
+      "label": "cluster016-16-88580-high-6-1"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "high",
+      "arm": 0,
+      "block": 3,
+      "label": "cluster016-16-88580-high-6-0"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "low",
+      "arm": 1,
+      "block": 3,
+      "label": "cluster002-20-58658-low-6-1"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "low",
+      "arm": 0,
+      "block": 3,
+      "label": "cluster002-20-58658-low-6-0"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "high",
+      "arm": 1,
+      "block": 3,
+      "label": "cluster005-20-49442-high-6-1"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "high",
+      "arm": 0,
+      "block": 3,
+      "label": "cluster005-20-49442-high-6-0"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "low",
+      "arm": 1,
+      "block": 4,
+      "label": "cluster001-12-36652-low-7-1"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "low",
+      "arm": 0,
+      "block": 4,
+      "label": "cluster001-12-36652-low-7-0"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "low",
+      "arm": 1,
+      "block": 4,
+      "label": "cluster005-20-49442-low-7-1"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "low",
+      "arm": 0,
+      "block": 4,
+      "label": "cluster005-20-49442-low-7-0"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "high",
+      "arm": 0,
+      "block": 4,
+      "label": "cluster002-16-32802-high-7-0"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "high",
+      "arm": 1,
+      "block": 4,
+      "label": "cluster002-16-32802-high-7-1"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "low",
+      "arm": 1,
+      "block": 4,
+      "label": "cluster002-12-24866-low-7-1"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "low",
+      "arm": 0,
+      "block": 4,
+      "label": "cluster002-12-24866-low-7-0"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "low",
+      "arm": 1,
+      "block": 4,
+      "label": "cluster002-20-58658-low-7-1"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "low",
+      "arm": 0,
+      "block": 4,
+      "label": "cluster002-20-58658-low-7-0"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "high",
+      "arm": 0,
+      "block": 4,
+      "label": "cluster001-12-36652-high-7-0"
+    },
+    {
+      "case": "cluster001-12-36652",
+      "pressure": "high",
+      "arm": 1,
+      "block": 4,
+      "label": "cluster001-12-36652-high-7-1"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "high",
+      "arm": 1,
+      "block": 4,
+      "label": "cluster016-16-88580-high-7-1"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "high",
+      "arm": 0,
+      "block": 4,
+      "label": "cluster016-16-88580-high-7-0"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "low",
+      "arm": 1,
+      "block": 4,
+      "label": "cluster002-16-32802-low-7-1"
+    },
+    {
+      "case": "cluster002-16-32802",
+      "pressure": "low",
+      "arm": 0,
+      "block": 4,
+      "label": "cluster002-16-32802-low-7-0"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "low",
+      "arm": 0,
+      "block": 4,
+      "label": "cluster016-16-88580-low-7-0"
+    },
+    {
+      "case": "cluster016-16-88580",
+      "pressure": "low",
+      "arm": 1,
+      "block": 4,
+      "label": "cluster016-16-88580-low-7-1"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "high",
+      "arm": 1,
+      "block": 4,
+      "label": "cluster002-20-58658-high-7-1"
+    },
+    {
+      "case": "cluster002-20-58658",
+      "pressure": "high",
+      "arm": 0,
+      "block": 4,
+      "label": "cluster002-20-58658-high-7-0"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "high",
+      "arm": 1,
+      "block": 4,
+      "label": "cluster002-12-24866-high-7-1"
+    },
+    {
+      "case": "cluster002-12-24866",
+      "pressure": "high",
+      "arm": 0,
+      "block": 4,
+      "label": "cluster002-12-24866-high-7-0"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "high",
+      "arm": 1,
+      "block": 4,
+      "label": "cluster005-20-49442-high-7-1"
+    },
+    {
+      "case": "cluster005-20-49442",
+      "pressure": "high",
+      "arm": 0,
+      "block": 4,
+      "label": "cluster005-20-49442-high-7-0"
+    }
+  ]
+}

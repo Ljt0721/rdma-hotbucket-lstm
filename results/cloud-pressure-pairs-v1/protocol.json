@@ -1,0 +1,1096 @@
+{
+  "selection": "First boundary with a top-two prior logical candidate >=20, no prior-window mutation, physical GET count in the declared interval; ties by logical count then bucket ID. Target is least-read other node in the prior window. No future requests used for selection.",
+  "design": "One forced TTL-3 copy versus none. Replay identical prefix, start scheduled arrivals three windows before decision. Six-window unpaced baseline measured three times. Low/high rates 0.40/1.15 times median unpaced throughput per excerpt. Arrival bursts match immutable original read batches (up to 32), mutations individually. End at third subsequent boundary after expiry. Primary outcome paired completion from planned decision time through terminal barrier. p99 scheduled-arrival to completion for postdecision requests. Five paired blocks with randomized order. No LSTM inference in this intervention.",
+  "seed": 8120906,
+  "cases": {
+    "meta-a": {
+      "w": 6,
+      "bucket": 40,
+      "target": 0,
+      "logical": 42,
+      "physical": 2,
+      "prior_reads_by_node": [
+        13,
+        19,
+        20
+      ],
+      "source": "cloud-real-multi-v1",
+      "original_sha256": "52afd14b4965009327f590eddaf9b9df78397545707acf7de15bd6f017a9ebad",
+      "observation_sha256": "cb7e59ff66b12368a6909a8bb0fcf89e75d4d968d9f4245005ca8592e5edcb89",
+      "excerpt_sha256": "d1a48cbcd0b41c8dbf6c128b3a2b652f37ee10c9e4ed6a884a007a34a76a03b7",
+      "allowed_counts": [
+        1,
+        19
+      ]
+    },
+    "meta-b": {
+      "w": 7,
+      "bucket": 48,
+      "target": 2,
+      "logical": 203,
+      "physical": 8,
+      "prior_reads_by_node": [
+        15,
+        12,
+        10
+      ],
+      "source": "cloud-real-multi-v1",
+      "original_sha256": "ac9dc92615917f8526cad82bf52331412952dc39253d6f8a5001a8b9e45b4a69",
+      "observation_sha256": "ac12527cf410e4b321baf0086d28c2031667faac6016ce7fa58f8ce1f534dd2d",
+      "excerpt_sha256": "545421904094a3380c1002b68d9d2284f04892b08745a85d78300c30fa57d82a",
+      "allowed_counts": [
+        1,
+        19
+      ]
+    },
+    "twitter-a": {
+      "w": 13,
+      "bucket": 28,
+      "target": 2,
+      "logical": 26,
+      "physical": 11,
+      "prior_reads_by_node": [
+        72,
+        82,
+        71
+      ],
+      "source": "cloud-real-twitter-v1",
+      "original_sha256": "391d4853564567bc7e7f4145ec64354b106fc0156bd4e00838c022b5eda406c3",
+      "observation_sha256": "b1b707590b7e1432c1ff7c4ef44bc5843c1d982a4f8f08f750045af11cd55862",
+      "excerpt_sha256": "d7b7f2493658be3d5ca3b9a736a57fe53c8c4bee8b59fb45550799adebae4a93",
+      "allowed_counts": [
+        1,
+        19
+      ]
+    },
+    "twitter-b": {
+      "w": 9,
+      "bucket": 54,
+      "target": 1,
+      "logical": 27,
+      "physical": 7,
+      "prior_reads_by_node": [
+        77,
+        70,
+        74
+      ],
+      "source": "cloud-real-twitter-v1",
+      "original_sha256": "76a31d75507616dd383f5125031c95ccbaa9e59e67ee2620234da00e1c7ed5e3",
+      "observation_sha256": "81c061b68200c10630afdfb1394c11bc5a881e8c28c305686bd0a122c4c37969",
+      "excerpt_sha256": "6ab44d3df76490e6aaa4a54dfd639731e2f8b63162080f8a090af4d4fc7200d0",
+      "allowed_counts": [
+        1,
+        19
+      ]
+    },
+    "transfer-a": {
+      "w": 18,
+      "bucket": 1,
+      "target": 0,
+      "logical": 46,
+      "physical": 25,
+      "prior_reads_by_node": [
+        7,
+        29,
+        7
+      ],
+      "source": "cloud-residual-20261208-v1",
+      "original_sha256": "a5c7a23c07f2b5f4476c43c84fdc13d962aba967c9cae12951ea3d3ceeebcb19",
+      "observation_sha256": "8f09dad02e091d1a6a21d04da7830cb235afaa29f91824ab2bac31f76894de97",
+      "excerpt_sha256": "90b4ca80ba30a700d76276ca5f878dedf2c40fc3ba3b308750ac5681770b4b4a",
+      "allowed_counts": [
+        15,
+        25
+      ]
+    },
+    "transfer-b": {
+      "w": 6,
+      "bucket": 3,
+      "target": 1,
+      "logical": 50,
+      "physical": 32,
+      "prior_reads_by_node": [
+        37,
+        2,
+        7
+      ],
+      "source": "cloud-residual-20261208-v1",
+      "original_sha256": "7edd1a7caf154722915fd96aa153bcab03dfe0e3b966f4a9156fdc307f2464cb",
+      "observation_sha256": "a53286091e525f934405b3c4ad1a30576666d0980bf5b698b4daa2c3e7380215",
+      "excerpt_sha256": "f2b0a7879d044b4408bf3e77cf914be8d90fdea64e670914eda7806817dba89e",
+      "allowed_counts": [
+        26,
+        1000
+      ]
+    }
+  },
+  "skipped": [],
+  "order": [
+    {
+      "case": "twitter-a",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -3,
+      "label": "twitter-a-cal-0-0"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -3,
+      "label": "meta-b-cal-0-0"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -3,
+      "label": "transfer-b-cal-0-0"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -3,
+      "label": "meta-a-cal-0-0"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -3,
+      "label": "transfer-a-cal-0-0"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -3,
+      "label": "twitter-b-cal-0-0"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -2,
+      "label": "meta-b-cal-1-0"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -2,
+      "label": "transfer-a-cal-1-0"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -2,
+      "label": "twitter-a-cal-1-0"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -2,
+      "label": "meta-a-cal-1-0"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -2,
+      "label": "transfer-b-cal-1-0"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -2,
+      "label": "twitter-b-cal-1-0"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -1,
+      "label": "transfer-a-cal-2-0"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -1,
+      "label": "meta-a-cal-2-0"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -1,
+      "label": "twitter-b-cal-2-0"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -1,
+      "label": "transfer-b-cal-2-0"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -1,
+      "label": "meta-b-cal-2-0"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "cal",
+      "arm": 0,
+      "block": -1,
+      "label": "twitter-a-cal-2-0"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "low",
+      "arm": 0,
+      "block": 0,
+      "label": "meta-a-low-3-0"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "low",
+      "arm": 1,
+      "block": 0,
+      "label": "meta-a-low-3-1"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "high",
+      "arm": 0,
+      "block": 0,
+      "label": "meta-a-high-3-0"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "high",
+      "arm": 1,
+      "block": 0,
+      "label": "meta-a-high-3-1"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "high",
+      "arm": 1,
+      "block": 0,
+      "label": "twitter-b-high-3-1"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "high",
+      "arm": 0,
+      "block": 0,
+      "label": "twitter-b-high-3-0"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "high",
+      "arm": 1,
+      "block": 0,
+      "label": "transfer-a-high-3-1"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "high",
+      "arm": 0,
+      "block": 0,
+      "label": "transfer-a-high-3-0"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "high",
+      "arm": 0,
+      "block": 0,
+      "label": "meta-b-high-3-0"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "high",
+      "arm": 1,
+      "block": 0,
+      "label": "meta-b-high-3-1"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "high",
+      "arm": 0,
+      "block": 0,
+      "label": "transfer-b-high-3-0"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "high",
+      "arm": 1,
+      "block": 0,
+      "label": "transfer-b-high-3-1"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "low",
+      "arm": 1,
+      "block": 0,
+      "label": "transfer-b-low-3-1"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "low",
+      "arm": 0,
+      "block": 0,
+      "label": "transfer-b-low-3-0"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "low",
+      "arm": 1,
+      "block": 0,
+      "label": "twitter-b-low-3-1"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "low",
+      "arm": 0,
+      "block": 0,
+      "label": "twitter-b-low-3-0"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "low",
+      "arm": 0,
+      "block": 0,
+      "label": "meta-b-low-3-0"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "low",
+      "arm": 1,
+      "block": 0,
+      "label": "meta-b-low-3-1"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "low",
+      "arm": 0,
+      "block": 0,
+      "label": "twitter-a-low-3-0"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "low",
+      "arm": 1,
+      "block": 0,
+      "label": "twitter-a-low-3-1"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "low",
+      "arm": 0,
+      "block": 0,
+      "label": "transfer-a-low-3-0"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "low",
+      "arm": 1,
+      "block": 0,
+      "label": "transfer-a-low-3-1"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "high",
+      "arm": 1,
+      "block": 0,
+      "label": "twitter-a-high-3-1"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "high",
+      "arm": 0,
+      "block": 0,
+      "label": "twitter-a-high-3-0"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "low",
+      "arm": 1,
+      "block": 1,
+      "label": "meta-b-low-4-1"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "low",
+      "arm": 0,
+      "block": 1,
+      "label": "meta-b-low-4-0"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "high",
+      "arm": 1,
+      "block": 1,
+      "label": "transfer-b-high-4-1"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "high",
+      "arm": 0,
+      "block": 1,
+      "label": "transfer-b-high-4-0"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "high",
+      "arm": 0,
+      "block": 1,
+      "label": "meta-b-high-4-0"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "high",
+      "arm": 1,
+      "block": 1,
+      "label": "meta-b-high-4-1"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "low",
+      "arm": 1,
+      "block": 1,
+      "label": "meta-a-low-4-1"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "low",
+      "arm": 0,
+      "block": 1,
+      "label": "meta-a-low-4-0"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "high",
+      "arm": 0,
+      "block": 1,
+      "label": "meta-a-high-4-0"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "high",
+      "arm": 1,
+      "block": 1,
+      "label": "meta-a-high-4-1"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "low",
+      "arm": 1,
+      "block": 1,
+      "label": "twitter-a-low-4-1"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "low",
+      "arm": 0,
+      "block": 1,
+      "label": "twitter-a-low-4-0"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "high",
+      "arm": 1,
+      "block": 1,
+      "label": "transfer-a-high-4-1"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "high",
+      "arm": 0,
+      "block": 1,
+      "label": "transfer-a-high-4-0"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "low",
+      "arm": 1,
+      "block": 1,
+      "label": "twitter-b-low-4-1"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "low",
+      "arm": 0,
+      "block": 1,
+      "label": "twitter-b-low-4-0"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "low",
+      "arm": 1,
+      "block": 1,
+      "label": "transfer-a-low-4-1"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "low",
+      "arm": 0,
+      "block": 1,
+      "label": "transfer-a-low-4-0"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "high",
+      "arm": 0,
+      "block": 1,
+      "label": "twitter-a-high-4-0"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "high",
+      "arm": 1,
+      "block": 1,
+      "label": "twitter-a-high-4-1"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "low",
+      "arm": 0,
+      "block": 1,
+      "label": "transfer-b-low-4-0"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "low",
+      "arm": 1,
+      "block": 1,
+      "label": "transfer-b-low-4-1"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "high",
+      "arm": 1,
+      "block": 1,
+      "label": "twitter-b-high-4-1"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "high",
+      "arm": 0,
+      "block": 1,
+      "label": "twitter-b-high-4-0"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "low",
+      "arm": 0,
+      "block": 2,
+      "label": "transfer-b-low-5-0"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "low",
+      "arm": 1,
+      "block": 2,
+      "label": "transfer-b-low-5-1"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "low",
+      "arm": 1,
+      "block": 2,
+      "label": "transfer-a-low-5-1"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "low",
+      "arm": 0,
+      "block": 2,
+      "label": "transfer-a-low-5-0"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "high",
+      "arm": 0,
+      "block": 2,
+      "label": "twitter-a-high-5-0"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "high",
+      "arm": 1,
+      "block": 2,
+      "label": "twitter-a-high-5-1"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "high",
+      "arm": 1,
+      "block": 2,
+      "label": "transfer-b-high-5-1"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "high",
+      "arm": 0,
+      "block": 2,
+      "label": "transfer-b-high-5-0"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "low",
+      "arm": 0,
+      "block": 2,
+      "label": "twitter-b-low-5-0"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "low",
+      "arm": 1,
+      "block": 2,
+      "label": "twitter-b-low-5-1"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "low",
+      "arm": 0,
+      "block": 2,
+      "label": "meta-a-low-5-0"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "low",
+      "arm": 1,
+      "block": 2,
+      "label": "meta-a-low-5-1"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "high",
+      "arm": 1,
+      "block": 2,
+      "label": "meta-a-high-5-1"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "high",
+      "arm": 0,
+      "block": 2,
+      "label": "meta-a-high-5-0"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "high",
+      "arm": 1,
+      "block": 2,
+      "label": "meta-b-high-5-1"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "high",
+      "arm": 0,
+      "block": 2,
+      "label": "meta-b-high-5-0"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "low",
+      "arm": 0,
+      "block": 2,
+      "label": "twitter-a-low-5-0"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "low",
+      "arm": 1,
+      "block": 2,
+      "label": "twitter-a-low-5-1"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "high",
+      "arm": 1,
+      "block": 2,
+      "label": "transfer-a-high-5-1"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "high",
+      "arm": 0,
+      "block": 2,
+      "label": "transfer-a-high-5-0"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "low",
+      "arm": 0,
+      "block": 2,
+      "label": "meta-b-low-5-0"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "low",
+      "arm": 1,
+      "block": 2,
+      "label": "meta-b-low-5-1"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "high",
+      "arm": 1,
+      "block": 2,
+      "label": "twitter-b-high-5-1"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "high",
+      "arm": 0,
+      "block": 2,
+      "label": "twitter-b-high-5-0"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "low",
+      "arm": 0,
+      "block": 3,
+      "label": "twitter-b-low-6-0"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "low",
+      "arm": 1,
+      "block": 3,
+      "label": "twitter-b-low-6-1"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "low",
+      "arm": 1,
+      "block": 3,
+      "label": "twitter-a-low-6-1"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "low",
+      "arm": 0,
+      "block": 3,
+      "label": "twitter-a-low-6-0"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "high",
+      "arm": 0,
+      "block": 3,
+      "label": "twitter-b-high-6-0"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "high",
+      "arm": 1,
+      "block": 3,
+      "label": "twitter-b-high-6-1"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "low",
+      "arm": 1,
+      "block": 3,
+      "label": "transfer-b-low-6-1"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "low",
+      "arm": 0,
+      "block": 3,
+      "label": "transfer-b-low-6-0"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "low",
+      "arm": 1,
+      "block": 3,
+      "label": "meta-a-low-6-1"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "low",
+      "arm": 0,
+      "block": 3,
+      "label": "meta-a-low-6-0"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "high",
+      "arm": 0,
+      "block": 3,
+      "label": "meta-a-high-6-0"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "high",
+      "arm": 1,
+      "block": 3,
+      "label": "meta-a-high-6-1"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "high",
+      "arm": 1,
+      "block": 3,
+      "label": "transfer-a-high-6-1"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "high",
+      "arm": 0,
+      "block": 3,
+      "label": "transfer-a-high-6-0"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "low",
+      "arm": 0,
+      "block": 3,
+      "label": "transfer-a-low-6-0"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "low",
+      "arm": 1,
+      "block": 3,
+      "label": "transfer-a-low-6-1"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "high",
+      "arm": 0,
+      "block": 3,
+      "label": "meta-b-high-6-0"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "high",
+      "arm": 1,
+      "block": 3,
+      "label": "meta-b-high-6-1"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "high",
+      "arm": 1,
+      "block": 3,
+      "label": "transfer-b-high-6-1"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "high",
+      "arm": 0,
+      "block": 3,
+      "label": "transfer-b-high-6-0"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "high",
+      "arm": 0,
+      "block": 3,
+      "label": "twitter-a-high-6-0"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "high",
+      "arm": 1,
+      "block": 3,
+      "label": "twitter-a-high-6-1"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "low",
+      "arm": 1,
+      "block": 3,
+      "label": "meta-b-low-6-1"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "low",
+      "arm": 0,
+      "block": 3,
+      "label": "meta-b-low-6-0"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "low",
+      "arm": 1,
+      "block": 4,
+      "label": "transfer-a-low-7-1"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "low",
+      "arm": 0,
+      "block": 4,
+      "label": "transfer-a-low-7-0"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "high",
+      "arm": 0,
+      "block": 4,
+      "label": "twitter-b-high-7-0"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "high",
+      "arm": 1,
+      "block": 4,
+      "label": "twitter-b-high-7-1"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "low",
+      "arm": 1,
+      "block": 4,
+      "label": "meta-a-low-7-1"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "low",
+      "arm": 0,
+      "block": 4,
+      "label": "meta-a-low-7-0"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "high",
+      "arm": 1,
+      "block": 4,
+      "label": "meta-a-high-7-1"
+    },
+    {
+      "case": "meta-a",
+      "pressure": "high",
+      "arm": 0,
+      "block": 4,
+      "label": "meta-a-high-7-0"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "low",
+      "arm": 0,
+      "block": 4,
+      "label": "meta-b-low-7-0"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "low",
+      "arm": 1,
+      "block": 4,
+      "label": "meta-b-low-7-1"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "low",
+      "arm": 0,
+      "block": 4,
+      "label": "twitter-b-low-7-0"
+    },
+    {
+      "case": "twitter-b",
+      "pressure": "low",
+      "arm": 1,
+      "block": 4,
+      "label": "twitter-b-low-7-1"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "low",
+      "arm": 0,
+      "block": 4,
+      "label": "twitter-a-low-7-0"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "low",
+      "arm": 1,
+      "block": 4,
+      "label": "twitter-a-low-7-1"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "high",
+      "arm": 1,
+      "block": 4,
+      "label": "transfer-a-high-7-1"
+    },
+    {
+      "case": "transfer-a",
+      "pressure": "high",
+      "arm": 0,
+      "block": 4,
+      "label": "transfer-a-high-7-0"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "low",
+      "arm": 1,
+      "block": 4,
+      "label": "transfer-b-low-7-1"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "low",
+      "arm": 0,
+      "block": 4,
+      "label": "transfer-b-low-7-0"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "high",
+      "arm": 1,
+      "block": 4,
+      "label": "twitter-a-high-7-1"
+    },
+    {
+      "case": "twitter-a",
+      "pressure": "high",
+      "arm": 0,
+      "block": 4,
+      "label": "twitter-a-high-7-0"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "high",
+      "arm": 1,
+      "block": 4,
+      "label": "meta-b-high-7-1"
+    },
+    {
+      "case": "meta-b",
+      "pressure": "high",
+      "arm": 0,
+      "block": 4,
+      "label": "meta-b-high-7-0"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "high",
+      "arm": 1,
+      "block": 4,
+      "label": "transfer-b-high-7-1"
+    },
+    {
+      "case": "transfer-b",
+      "pressure": "high",
+      "arm": 0,
+      "block": 4,
+      "label": "transfer-b-high-7-0"
+    }
+  ]
+}

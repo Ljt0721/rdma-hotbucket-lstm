@@ -1,0 +1,8 @@
+{
+  "source": "Twitter public 2020Mar cluster samples, lexical order",
+  "range": "Raw lines 20002..120001 of each cluster. Scan through cluster054 or until each band has two selected excerpts. At most one per band per cluster. Nonoverlapping nine-window contexts. Earliest eligible boundary per band, bucket ties by logical count then bucket ID.",
+  "filters": "256 accepted events per window. Previous window: top two logical buckets, >=20 logical reads, no mutation, 12-15 / 16-19 / 20-24 backend GETs. Reconstruct physical reads using contiguous GET batches capped at 32, deduplicate only inside batch. At least 99% accepted records across the preceding six windows. No future popularity, latency, or copy outcome used in selection.",
+  "projection": "GET/GETS => GET, ADD => conditional CREATE, SET => upsert, DELETE => DELETE. Exclude unsupported or malformed events, retain source order and repeats. Initialize first-read objects and use fixed 128-byte values. Replay six predecision windows and three following windows, then expire. Dataset snapshots only, not original cache state or arrival schedule.",
+  "seed": 8120907,
+  "design": "One forced TTL-3 copy versus none. Replay identical prefix, start scheduled arrivals three windows before decision. Six-window unpaced baseline measured three times. Low/high rates 0.40/1.15 times median unpaced throughput per excerpt. Arrival bursts match immutable original read batches (up to 32), mutations individually. End at third subsequent boundary after expiry. Primary outcome paired completion from planned decision time through terminal barrier. p99 scheduled-arrival to completion for postdecision requests. Five paired blocks with randomized order. No LSTM inference in this intervention."
+}

@@ -1,0 +1,124 @@
+[
+  {
+    "cluster": "cluster001",
+    "sha256": "5c4df62e750f4f98778c20ab14b67e8752935c165c049d3298e328b9a9d42147",
+    "scanned": 100000,
+    "accepted": 99938,
+    "rejected": {
+      "cas": 62
+    }
+  },
+  {
+    "cluster": "cluster002",
+    "sha256": "fce1f18a887a86492f83b43f15ee91514c4d03e26ef1697567697b36ba5bb825",
+    "scanned": 100000,
+    "accepted": 100000,
+    "rejected": {}
+  },
+  {
+    "cluster": "cluster003",
+    "sha256": "fb0cf24ea5c78eaaa239f8b0e0e507f698040730449e4d80e7313cbcb3bc3552",
+    "scanned": 100000,
+    "accepted": 99983,
+    "rejected": {
+      "cas": 17
+    }
+  },
+  {
+    "cluster": "cluster004",
+    "sha256": "3f13edae014cbce5f0a72875e5cd04ff83adb0e463e2b6517fc035d0e07f4813",
+    "scanned": 100000,
+    "accepted": 100000,
+    "rejected": {}
+  },
+  {
+    "cluster": "cluster005",
+    "sha256": "00315c05e326c365a9c893d7eabf9b15e4f0c32efc135179b4147c8d08c32a34",
+    "scanned": 100000,
+    "accepted": 100000,
+    "rejected": {}
+  },
+  {
+    "cluster": "cluster006",
+    "sha256": "4574adf8b48b27ae53b58ecdd1b6030eb1244bedd43c1c33e9c833207f1348c8",
+    "scanned": 100000,
+    "accepted": 100000,
+    "rejected": {}
+  },
+  {
+    "cluster": "cluster007",
+    "sha256": "5497142033cb7f09ab72d4763024367b4fe4113d110c8ecc8b2c83fb0a6c584f",
+    "scanned": 100000,
+    "accepted": 100000,
+    "rejected": {}
+  },
+  {
+    "cluster": "cluster008",
+    "sha256": "3f4c00217d8fba6c6d772d6a07bbd0028a127029f17596c8c50a5e50ea43578b",
+    "scanned": 100000,
+    "accepted": 100000,
+    "rejected": {}
+  },
+  {
+    "cluster": "cluster009",
+    "sha256": "daa863fe40cb8d0fda2b60f18d43e6281463e63d98eab9000516f03af4f62a91",
+    "scanned": 100000,
+    "accepted": 99948,
+    "rejected": {
+      "cas": 52
+    }
+  },
+  {
+    "cluster": "cluster010",
+    "sha256": "66fd59973ea9f49076af963851536f35325a88836821f412aa7f1d48886479c2",
+    "scanned": 100000,
+    "accepted": 100000,
+    "rejected": {}
+  },
+  {
+    "cluster": "cluster011",
+    "sha256": "89afcf8bb36d4f18ad1570f1318c27d90f385d153c04216d47fc328de03099f3",
+    "scanned": 100000,
+    "accepted": 99094,
+    "rejected": {
+      "cas": 906
+    }
+  },
+  {
+    "cluster": "cluster012",
+    "sha256": "b9c96865bca60903135ade0f5b2d65076c4a4509415f3e79fd6360adbdd45f0a",
+    "scanned": 100000,
+    "accepted": 100000,
+    "rejected": {}
+  },
+  {
+    "cluster": "cluster013",
+    "sha256": "707a46c5410515e0e3a6099d6728a17934e2a0fd30be3535a7fc39d35161b33c",
+    "scanned": 100000,
+    "accepted": 100000,
+    "rejected": {}
+  },
+  {
+    "cluster": "cluster014",
+    "sha256": "43034b01984e0bf9f04610dc9fcffecaeb9dc66348f62034c49832b6836ac07d",
+    "scanned": 100000,
+    "accepted": 100000,
+    "rejected": {}
+  },
+  {
+    "cluster": "cluster015",
+    "sha256": "fdead87730683658dd078fa3a128c304f82a4b70487a5520a16e4afb1154df52",
+    "scanned": 100000,
+    "accepted": 100000,
+    "rejected": {}
+  },
+  {
+    "cluster": "cluster016",
+    "sha256": "ae32c08afb11e79f5a50e569d21526e7adda4e1d11d0c4b67a011b94f4d12e75",
+    "scanned": 100000,
+    "accepted": 98981,
+    "rejected": {
+      "cas": 1019
+    }
+  }
+]
