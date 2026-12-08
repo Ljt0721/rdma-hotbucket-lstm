@@ -1,0 +1,351 @@
+{
+  "context": 6,
+  "horizon": 3,
+  "features": [
+    "relative_get",
+    "relative_put",
+    "write_present",
+    "read_ratio",
+    "quiet_age"
+  ],
+  "seed": 20261129,
+  "sources": {
+    "twitter-cluster003": {
+      "sha256": "a6f7facced69fe595a145ba85deca5d00ac34cfba52f89cbf137777176f47a23",
+      "threshold": 20.0,
+      "train_end": 22,
+      "validation_end": 27,
+      "bucket_count": 1024,
+      "request_order": {
+        "accepted_rows": 1000000,
+        "rejected_rows": {},
+        "first_timestamp": 0,
+        "last_timestamp": 943,
+        "out_of_order_timestamp_pairs": 55,
+        "ordering": "Stable ascending (timestamp, original row number). Same-second file order is not proven distributed happens-before.",
+        "assumptions": "Offered GETs, not known cache hits. Every observed non-read invalidates the whole bucket; operation success is unavailable.",
+        "source_sha256": "fb0cf24ea5c78eaaa239f8b0e0e507f698040730449e4d80e7313cbcb3bc3552"
+      },
+      "train": 2048,
+      "validation": 816
+    },
+    "twitter-cluster004": {
+      "sha256": "c144a79b82985a1cc2a6039884a3b99a4acca0dd45ee6cc219892aff09d5d426",
+      "threshold": 20.0,
+      "train_end": 14,
+      "validation_end": 17,
+      "bucket_count": 1024,
+      "request_order": {
+        "accepted_rows": 1000000,
+        "rejected_rows": {},
+        "first_timestamp": 0,
+        "last_timestamp": 614,
+        "out_of_order_timestamp_pairs": 77,
+        "ordering": "Stable ascending (timestamp, original row number). Same-second file order is not proven distributed happens-before.",
+        "assumptions": "Offered GETs, not known cache hits. Every observed non-read invalidates the whole bucket; operation success is unavailable.",
+        "source_sha256": "3f13edae014cbce5f0a72875e5cd04ff83adb0e463e2b6517fc035d0e07f4813"
+      },
+      "train": 178,
+      "validation": 48
+    },
+    "twitter-cluster007": {
+      "sha256": "49b3a682eacf5243b1533399aa9bdfeceee6e6702e63537aecd6e52d5ce15467",
+      "threshold": 20.0,
+      "train_end": 15,
+      "validation_end": 18,
+      "bucket_count": 1024,
+      "request_order": {
+        "accepted_rows": 1000000,
+        "rejected_rows": {},
+        "first_timestamp": 0,
+        "last_timestamp": 649,
+        "out_of_order_timestamp_pairs": 98,
+        "ordering": "Stable ascending (timestamp, original row number). Same-second file order is not proven distributed happens-before.",
+        "assumptions": "Offered GETs, not known cache hits. Every observed non-read invalidates the whole bucket; operation success is unavailable.",
+        "source_sha256": "5497142033cb7f09ab72d4763024367b4fe4113d110c8ecc8b2c83fb0a6c584f"
+      },
+      "train": 11,
+      "validation": 1
+    },
+    "twitter-cluster010": {
+      "sha256": "44a648919538aa3daafde6a50cedd4aa306d3acdf0e7fa45e1912b78d32ac48d",
+      "threshold": 20.0,
+      "train_end": 11890,
+      "validation_end": 14438,
+      "bucket_count": 1024,
+      "request_order": {
+        "accepted_rows": 1000000,
+        "rejected_rows": {},
+        "first_timestamp": 0,
+        "last_timestamp": 509593,
+        "out_of_order_timestamp_pairs": 2,
+        "ordering": "Stable ascending (timestamp, original row number). Same-second file order is not proven distributed happens-before.",
+        "assumptions": "Offered GETs, not known cache hits. Every observed non-read invalidates the whole bucket; operation success is unavailable.",
+        "source_sha256": "66fd59973ea9f49076af963851536f35325a88836821f412aa7f1d48886479c2"
+      },
+      "train": 0,
+      "validation": 0
+    },
+    "twitter-cluster013": {
+      "sha256": "443cbc01bb228439bb553337bd7bbf894fd2660aac4e9b36d4a6d64fb30fa6c6",
+      "threshold": 20.0,
+      "train_end": 16,
+      "validation_end": 19,
+      "bucket_count": 1024,
+      "request_order": {
+        "accepted_rows": 1000000,
+        "rejected_rows": {},
+        "first_timestamp": 0,
+        "last_timestamp": 673,
+        "out_of_order_timestamp_pairs": 142,
+        "ordering": "Stable ascending (timestamp, original row number). Same-second file order is not proven distributed happens-before.",
+        "assumptions": "Offered GETs, not known cache hits. Every observed non-read invalidates the whole bucket; operation success is unavailable.",
+        "source_sha256": "707a46c5410515e0e3a6099d6728a17934e2a0fd30be3535a7fc39d35161b33c"
+      },
+      "train": 0,
+      "validation": 0
+    },
+    "twitter-cluster017": {
+      "sha256": "541e06ada0fd5094bd8f41f886892f7e42786b9aa2d3ad827c9c3f4f3725d12a",
+      "threshold": 20.0,
+      "train_end": 32,
+      "validation_end": 39,
+      "bucket_count": 1024,
+      "request_order": {
+        "accepted_rows": 1000000,
+        "rejected_rows": {},
+        "first_timestamp": 0,
+        "last_timestamp": 1384,
+        "out_of_order_timestamp_pairs": 9,
+        "ordering": "Stable ascending (timestamp, original row number). Same-second file order is not proven distributed happens-before.",
+        "assumptions": "Offered GETs, not known cache hits. Every observed non-read invalidates the whole bucket; operation success is unavailable.",
+        "source_sha256": "effbc60ecc4406847de4ff912356f4d703b9c3f816b47ae35d98d767cc7041a9"
+      },
+      "train": 2048,
+      "validation": 1024
+    },
+    "twitter-cluster026": {
+      "sha256": "c800825aa0662ad1a00f8f6bcfc0bc13443c9a0fa0018a9c963b2fb16779b7a5",
+      "threshold": 20.0,
+      "train_end": 879,
+      "validation_end": 1067,
+      "bucket_count": 1024,
+      "request_order": {
+        "accepted_rows": 80000,
+        "rejected_rows": {},
+        "first_timestamp": 0,
+        "last_timestamp": 37678,
+        "out_of_order_timestamp_pairs": 1,
+        "ordering": "Stable ascending (timestamp, original row number). Same-second file order is not proven distributed happens-before.",
+        "assumptions": "Offered GETs, not known cache hits. Every observed non-read invalidates the whole bucket; operation success is unavailable.",
+        "source_sha256": "39defe106d3cf5446449e3b489b1afc1601a806862812d93ddd22189de2410fb"
+      },
+      "train": 9,
+      "validation": 0
+    },
+    "twitter-cluster037": {
+      "sha256": "b7a978bf87f060ca58730a9eebe916300a3ab4e265451417c08aa65f5e9f51a3",
+      "threshold": 20.0,
+      "train_end": 8,
+      "validation_end": 10,
+      "bucket_count": 1024,
+      "request_order": {
+        "accepted_rows": 1000000,
+        "rejected_rows": {},
+        "first_timestamp": 0,
+        "last_timestamp": 334,
+        "out_of_order_timestamp_pairs": 79,
+        "ordering": "Stable ascending (timestamp, original row number). Same-second file order is not proven distributed happens-before.",
+        "assumptions": "Offered GETs, not known cache hits. Every observed non-read invalidates the whole bucket; operation success is unavailable.",
+        "source_sha256": "6e27653feeabe1943aa1f47b6d007869a3219ca13d8430142c3265496b8b58d2"
+      },
+      "train": 0,
+      "validation": 0
+    },
+    "twitter-cluster039": {
+      "sha256": "b38dc2115f961cc6f2bfdcb75b506a854c9bd679056540585177db93b1c44a3d",
+      "threshold": 20.0,
+      "train_end": 22,
+      "validation_end": 27,
+      "bucket_count": 1024,
+      "request_order": {
+        "accepted_rows": 1000000,
+        "rejected_rows": {},
+        "first_timestamp": 0,
+        "last_timestamp": 956,
+        "out_of_order_timestamp_pairs": 84,
+        "ordering": "Stable ascending (timestamp, original row number). Same-second file order is not proven distributed happens-before.",
+        "assumptions": "Offered GETs, not known cache hits. Every observed non-read invalidates the whole bucket; operation success is unavailable.",
+        "source_sha256": "fe8b3e76c4b4839cb990c59236cec087cb8707d246f0e131008474139d7c4ec6"
+      },
+      "train": 0,
+      "validation": 0
+    },
+    "twitter-cluster048": {
+      "sha256": "abad7be50f91e164875d6edc1cadd9d0a2f88caaa1f49dea89668d20bd8c5d6a",
+      "threshold": 20.0,
+      "train_end": 20,
+      "validation_end": 24,
+      "bucket_count": 1024,
+      "request_order": {
+        "accepted_rows": 1000000,
+        "rejected_rows": {},
+        "first_timestamp": 0,
+        "last_timestamp": 852,
+        "out_of_order_timestamp_pairs": 83,
+        "ordering": "Stable ascending (timestamp, original row number). Same-second file order is not proven distributed happens-before.",
+        "assumptions": "Offered GETs, not known cache hits. Every observed non-read invalidates the whole bucket; operation success is unavailable.",
+        "source_sha256": "0ce4c46c5f678e0eab150926d0918944796b8c35e1e7780a4dd3dbecc47e91de"
+      },
+      "train": 0,
+      "validation": 0
+    },
+    "twitter-cluster053": {
+      "sha256": "2c3bb598b2e1d53fda38efc31e9f42eb477f7d77d4b1be17e35b7ab264ac3f72",
+      "threshold": 20.0,
+      "train_end": 21,
+      "validation_end": 25,
+      "bucket_count": 1024,
+      "request_order": {
+        "accepted_rows": 1000000,
+        "rejected_rows": {},
+        "first_timestamp": 0,
+        "last_timestamp": 876,
+        "out_of_order_timestamp_pairs": 97,
+        "ordering": "Stable ascending (timestamp, original row number). Same-second file order is not proven distributed happens-before.",
+        "assumptions": "Offered GETs, not known cache hits. Every observed non-read invalidates the whole bucket; operation success is unavailable.",
+        "source_sha256": "99472dd07994c1920f7cc1e8bb29ac8c2d9f2b0ca51828f2f012dca46bfc7a10"
+      },
+      "train": 268,
+      "validation": 25
+    },
+    "twitter-cluster054": {
+      "sha256": "ffd90759a37ae4f1b80216e0fd99c7db5fe7866dc213a25d85ff81b7547fbe16",
+      "threshold": 20.0,
+      "train_end": 34,
+      "validation_end": 41,
+      "bucket_count": 1024,
+      "request_order": {
+        "accepted_rows": 1000000,
+        "rejected_rows": {},
+        "first_timestamp": 0,
+        "last_timestamp": 1448,
+        "out_of_order_timestamp_pairs": 12,
+        "ordering": "Stable ascending (timestamp, original row number). Same-second file order is not proven distributed happens-before.",
+        "assumptions": "Offered GETs, not known cache hits. Every observed non-read invalidates the whole bucket; operation success is unavailable.",
+        "source_sha256": "e428e1c73f21483bdba6d3a0f7fd4f891cc4c4aa44340e4a0b99d9472c3d0ac1"
+      },
+      "train": 2048,
+      "validation": 1024
+    },
+    "twitter-cluster031": {
+      "sha256": "d072bc64302271456fa2c09a549c343d303f8a1d98511e612f9278b64c462ca3",
+      "threshold": 20.0,
+      "train_end": 16,
+      "validation_end": 20,
+      "bucket_count": 1024,
+      "request_order": {
+        "accepted_rows": 1000000,
+        "rejected_rows": {},
+        "first_timestamp": 0,
+        "last_timestamp": 696,
+        "out_of_order_timestamp_pairs": 100,
+        "ordering": "Stable ascending (timestamp, original row number). Same-second file order is not proven distributed happens-before.",
+        "assumptions": "Offered GETs, not known cache hits. Every observed non-read invalidates the whole bucket; operation success is unavailable.",
+        "source_sha256": "6e4c31a7356b26694a05aef1a782dd6a364eb8d987b731b34dd56108c60760f1"
+      },
+      "train": 0,
+      "validation": 0
+    },
+    "twitter-cluster045": {
+      "sha256": "4c07f26bb2d3fe8e5b572adac0806ee04fb45e3ebaf93057cb2fffc981aa2c4d",
+      "threshold": 20.0,
+      "train_end": 4901,
+      "validation_end": 5951,
+      "bucket_count": 1024,
+      "request_order": {
+        "accepted_rows": 1000000,
+        "rejected_rows": {},
+        "first_timestamp": 0,
+        "last_timestamp": 210031,
+        "out_of_order_timestamp_pairs": 0,
+        "ordering": "Stable ascending (timestamp, original row number). Same-second file order is not proven distributed happens-before.",
+        "assumptions": "Offered GETs, not known cache hits. Every observed non-read invalidates the whole bucket; operation success is unavailable.",
+        "source_sha256": "091c40995de8d423fcbddfe00f4a43b4f6edbaccb895ef1f6e745995b47c684b"
+      },
+      "train": 102,
+      "validation": 5
+    },
+    "twitter-cluster049": {
+      "sha256": "0348db227af4bc83c560527ff0715a6b9ea2d226a3df9c24c30c37278af377af",
+      "threshold": 20.0,
+      "train_end": 17,
+      "validation_end": 21,
+      "bucket_count": 1024,
+      "request_order": {
+        "accepted_rows": 1000000,
+        "rejected_rows": {},
+        "first_timestamp": 0,
+        "last_timestamp": 723,
+        "out_of_order_timestamp_pairs": 45,
+        "ordering": "Stable ascending (timestamp, original row number). Same-second file order is not proven distributed happens-before.",
+        "assumptions": "Offered GETs, not known cache hits. Every observed non-read invalidates the whole bucket; operation success is unavailable.",
+        "source_sha256": "4977e0c147165a680b3f41302d663402383243fd56ab455fbbd6d3c7134871da"
+      },
+      "train": 0,
+      "validation": 0
+    },
+    "twitter-cluster038": {
+      "sha256": "8258431a0ea84353c448768af99b7b1f511f59b5a83edf9654a0a16c0709c813",
+      "threshold": 20.0,
+      "train_end": 18,
+      "validation_end": 22,
+      "bucket_count": 1024,
+      "request_order": {
+        "accepted_rows": 1000000,
+        "rejected_rows": {},
+        "first_timestamp": 0,
+        "last_timestamp": 785,
+        "out_of_order_timestamp_pairs": 117,
+        "ordering": "Stable ascending (timestamp, original row number). Same-second file order is not proven distributed happens-before.",
+        "assumptions": "Offered GETs, not known cache hits. Every observed non-read invalidates the whole bucket; operation success is unavailable.",
+        "source_sha256": "efa77d56c531bead1accaa6b03b64e98151d600ad6d2899551bd92da6ee22435"
+      },
+      "train": 0,
+      "validation": 0
+    },
+    "twitter-cluster050": {
+      "sha256": "beb5db01921773c04c5887acf260872cf373ece1bb235e6acd36b8de6a1b3857",
+      "threshold": 20.0,
+      "train_end": 11822,
+      "validation_end": 14355,
+      "bucket_count": 1024,
+      "request_order": {
+        "accepted_rows": 1000000,
+        "rejected_rows": {},
+        "first_timestamp": 0,
+        "last_timestamp": 506660,
+        "out_of_order_timestamp_pairs": 0,
+        "ordering": "Stable ascending (timestamp, original row number). Same-second file order is not proven distributed happens-before.",
+        "assumptions": "Offered GETs, not known cache hits. Every observed non-read invalidates the whole bucket; operation success is unavailable.",
+        "source_sha256": "5d21edbf12ef0ca2d0078dd458dbc04de877da022adda2252b06e3cffca02b6d"
+      },
+      "train": 0,
+      "validation": 0
+    }
+  },
+  "data_sha256": "143e269c0aead185a6e076b76e9e52c86a66ca133cd1996e9d07feeb75a0fbe1",
+  "synthetic": {
+    "train_series": 128,
+    "validation_series": 32,
+    "seed": 2026120100,
+    "generator": "separate two-state Markov GET/PUT regimes; trace IDs explicitly tagged synthetic"
+  },
+  "label_mode": "request-order",
+  "label_source_sha256": "bfb7eaabeba80bcc0b6f67768ae39e3b5f54ca8a928fa4050a90757fa4cba28c",
+  "preparation_workers": 4,
+  "bucket_override": 1024,
+  "candidate_threshold_override": 20.0,
+  "label": "Future offered GETs before first observed mutation in file order; synthetic series remain writes-first.",
+  "scope": "Already inspected Twitter-derived development corpus. Last 15% not used here, not claimed historically unseen. Counts are not physical overload or exact mutation order."
+}

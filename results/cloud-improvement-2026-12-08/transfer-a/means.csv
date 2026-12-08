@@ -1,0 +1,5 @@
+model,accounted_total_ms,batch_elapsed_ms,prediction_charge_ms,copies,replica_gets,rpc_calls,logical_gets,backend_gets,coalesced_gets
+merged-no-action,700.591492,700.591492,0.0,0.0,0.0,2427.0,4104.0,1899.0,2205.0
+merged-rw,617.8203344,616.5932344,1.2271,16.0,395.0,2475.0,4104.0,1899.0,2205.0
+physical-rw,608.2976754,607.0705754,1.2271,8.0,372.0,2451.0,4104.0,1899.0,2205.0
+physical-lstm,630.9348982,619.4778982,11.457,8.0,329.0,2451.0,4104.0,1899.0,2205.0

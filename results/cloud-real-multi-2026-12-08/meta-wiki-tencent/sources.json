@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_txt/2022_metaKV/202401_kv_traces_all_sort.csv.zst",
+    "etag": "\"61fc3bb8f9332bfa4c116bd184340cee-871\"",
+    "compressed_prefix_bytes": 4194304,
+    "lines": 20001,
+    "sha256": "95987f94cf1f253f4a2ea4b3438fb9a5e39fea3d6917b8ec46d0e6c7cd716f3d",
+    "compressed_sha256": "9a961b3ff9c1c87a32ab7c7baa764fd8b2b24f4b6da6002d664418affe79f4d0"
+  },
+  "wiki": {
+    "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_txt/2019_wiki/wiki/2019/wiki.upload.2019.zst",
+    "etag": "\"1c50495849442a6b79f4df1c401e9efd-2836\"",
+    "compressed_prefix_bytes": 4194304,
+    "lines": 20001,
+    "sha256": "6e030cfee18ff81c76ba2cd1ea426a8f144cd6282c5dfc73153c5968146bcdfa",
+    "compressed_sha256": "46abc2c2fbff3618475662b8dc8ea09a689bac34b65c2fde0b5eb839ff160314"
+  },
+  "tencent": {
+    "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_txt/2018_tencentPhoto/tencentPhoto1.sort.zst",
+    "etag": "\"e6bbbf901bcd64a2ff547425b1100cde-8287\"",
+    "compressed_prefix_bytes": 4194304,
+    "lines": 20001,
+    "sha256": "c571592034317b95731d0908d0553cb97e0dccc4bb6b6a5d1bb71267fdae752f",
+    "compressed_sha256": "003d2f40e55bd9d0095d7a0f59e4e43be2d4d468dd8e4ea747c8de4d1c213c82"
+  }
+}

@@ -1,0 +1,404 @@
+{
+  "order": [
+    {
+      "block": -1,
+      "case": "mixed",
+      "model": "reactive-matched",
+      "label": "b0-mixed-reactive-matched"
+    },
+    {
+      "block": -1,
+      "case": "mixed",
+      "model": "survival-lstm",
+      "label": "b0-mixed-survival-lstm"
+    },
+    {
+      "block": -1,
+      "case": "mixed",
+      "model": "merged-no-action",
+      "label": "b0-mixed-merged-no-action"
+    },
+    {
+      "block": -1,
+      "case": "mixed",
+      "model": "merged-rw",
+      "label": "b0-mixed-merged-rw"
+    },
+    {
+      "block": -1,
+      "case": "mixed",
+      "model": "recent-window",
+      "label": "b0-mixed-recent-window"
+    },
+    {
+      "block": -1,
+      "case": "mixed",
+      "model": "no-action",
+      "label": "b0-mixed-no-action"
+    },
+    {
+      "block": -1,
+      "case": "mixed",
+      "model": "regime-gate",
+      "label": "b0-mixed-regime-gate"
+    },
+    {
+      "block": -1,
+      "case": "mixed",
+      "model": "selected-model",
+      "label": "b0-mixed-selected-model"
+    },
+    {
+      "block": -1,
+      "case": "mixed",
+      "model": "rw-floor",
+      "label": "b0-mixed-rw-floor"
+    },
+    {
+      "block": 0,
+      "case": "mixed",
+      "model": "reactive-matched",
+      "label": "b1-mixed-reactive-matched"
+    },
+    {
+      "block": 0,
+      "case": "mixed",
+      "model": "merged-no-action",
+      "label": "b1-mixed-merged-no-action"
+    },
+    {
+      "block": 0,
+      "case": "mixed",
+      "model": "merged-rw",
+      "label": "b1-mixed-merged-rw"
+    },
+    {
+      "block": 0,
+      "case": "mixed",
+      "model": "regime-gate",
+      "label": "b1-mixed-regime-gate"
+    },
+    {
+      "block": 0,
+      "case": "mixed",
+      "model": "selected-model",
+      "label": "b1-mixed-selected-model"
+    },
+    {
+      "block": 0,
+      "case": "mixed",
+      "model": "recent-window",
+      "label": "b1-mixed-recent-window"
+    },
+    {
+      "block": 0,
+      "case": "mixed",
+      "model": "rw-floor",
+      "label": "b1-mixed-rw-floor"
+    },
+    {
+      "block": 0,
+      "case": "mixed",
+      "model": "no-action",
+      "label": "b1-mixed-no-action"
+    },
+    {
+      "block": 0,
+      "case": "mixed",
+      "model": "survival-lstm",
+      "label": "b1-mixed-survival-lstm"
+    },
+    {
+      "block": 1,
+      "case": "mixed",
+      "model": "survival-lstm",
+      "label": "b2-mixed-survival-lstm"
+    },
+    {
+      "block": 1,
+      "case": "mixed",
+      "model": "no-action",
+      "label": "b2-mixed-no-action"
+    },
+    {
+      "block": 1,
+      "case": "mixed",
+      "model": "regime-gate",
+      "label": "b2-mixed-regime-gate"
+    },
+    {
+      "block": 1,
+      "case": "mixed",
+      "model": "rw-floor",
+      "label": "b2-mixed-rw-floor"
+    },
+    {
+      "block": 1,
+      "case": "mixed",
+      "model": "merged-rw",
+      "label": "b2-mixed-merged-rw"
+    },
+    {
+      "block": 1,
+      "case": "mixed",
+      "model": "recent-window",
+      "label": "b2-mixed-recent-window"
+    },
+    {
+      "block": 1,
+      "case": "mixed",
+      "model": "selected-model",
+      "label": "b2-mixed-selected-model"
+    },
+    {
+      "block": 1,
+      "case": "mixed",
+      "model": "reactive-matched",
+      "label": "b2-mixed-reactive-matched"
+    },
+    {
+      "block": 1,
+      "case": "mixed",
+      "model": "merged-no-action",
+      "label": "b2-mixed-merged-no-action"
+    },
+    {
+      "block": 2,
+      "case": "mixed",
+      "model": "regime-gate",
+      "label": "b3-mixed-regime-gate"
+    },
+    {
+      "block": 2,
+      "case": "mixed",
+      "model": "reactive-matched",
+      "label": "b3-mixed-reactive-matched"
+    },
+    {
+      "block": 2,
+      "case": "mixed",
+      "model": "rw-floor",
+      "label": "b3-mixed-rw-floor"
+    },
+    {
+      "block": 2,
+      "case": "mixed",
+      "model": "selected-model",
+      "label": "b3-mixed-selected-model"
+    },
+    {
+      "block": 2,
+      "case": "mixed",
+      "model": "recent-window",
+      "label": "b3-mixed-recent-window"
+    },
+    {
+      "block": 2,
+      "case": "mixed",
+      "model": "no-action",
+      "label": "b3-mixed-no-action"
+    },
+    {
+      "block": 2,
+      "case": "mixed",
+      "model": "merged-rw",
+      "label": "b3-mixed-merged-rw"
+    },
+    {
+      "block": 2,
+      "case": "mixed",
+      "model": "merged-no-action",
+      "label": "b3-mixed-merged-no-action"
+    },
+    {
+      "block": 2,
+      "case": "mixed",
+      "model": "survival-lstm",
+      "label": "b3-mixed-survival-lstm"
+    },
+    {
+      "block": 3,
+      "case": "mixed",
+      "model": "merged-rw",
+      "label": "b4-mixed-merged-rw"
+    },
+    {
+      "block": 3,
+      "case": "mixed",
+      "model": "rw-floor",
+      "label": "b4-mixed-rw-floor"
+    },
+    {
+      "block": 3,
+      "case": "mixed",
+      "model": "merged-no-action",
+      "label": "b4-mixed-merged-no-action"
+    },
+    {
+      "block": 3,
+      "case": "mixed",
+      "model": "regime-gate",
+      "label": "b4-mixed-regime-gate"
+    },
+    {
+      "block": 3,
+      "case": "mixed",
+      "model": "no-action",
+      "label": "b4-mixed-no-action"
+    },
+    {
+      "block": 3,
+      "case": "mixed",
+      "model": "reactive-matched",
+      "label": "b4-mixed-reactive-matched"
+    },
+    {
+      "block": 3,
+      "case": "mixed",
+      "model": "survival-lstm",
+      "label": "b4-mixed-survival-lstm"
+    },
+    {
+      "block": 3,
+      "case": "mixed",
+      "model": "selected-model",
+      "label": "b4-mixed-selected-model"
+    },
+    {
+      "block": 3,
+      "case": "mixed",
+      "model": "recent-window",
+      "label": "b4-mixed-recent-window"
+    },
+    {
+      "block": 4,
+      "case": "mixed",
+      "model": "regime-gate",
+      "label": "b5-mixed-regime-gate"
+    },
+    {
+      "block": 4,
+      "case": "mixed",
+      "model": "reactive-matched",
+      "label": "b5-mixed-reactive-matched"
+    },
+    {
+      "block": 4,
+      "case": "mixed",
+      "model": "no-action",
+      "label": "b5-mixed-no-action"
+    },
+    {
+      "block": 4,
+      "case": "mixed",
+      "model": "merged-no-action",
+      "label": "b5-mixed-merged-no-action"
+    },
+    {
+      "block": 4,
+      "case": "mixed",
+      "model": "rw-floor",
+      "label": "b5-mixed-rw-floor"
+    },
+    {
+      "block": 4,
+      "case": "mixed",
+      "model": "survival-lstm",
+      "label": "b5-mixed-survival-lstm"
+    },
+    {
+      "block": 4,
+      "case": "mixed",
+      "model": "merged-rw",
+      "label": "b5-mixed-merged-rw"
+    },
+    {
+      "block": 4,
+      "case": "mixed",
+      "model": "selected-model",
+      "label": "b5-mixed-selected-model"
+    },
+    {
+      "block": 4,
+      "case": "mixed",
+      "model": "recent-window",
+      "label": "b5-mixed-recent-window"
+    }
+  ],
+  "cases": [
+    "mixed"
+  ],
+  "models": [
+    "no-action",
+    "reactive-matched",
+    "recent-window",
+    "survival-lstm",
+    "rw-floor",
+    "regime-gate",
+    "selected-model",
+    "merged-no-action",
+    "merged-rw"
+  ],
+  "train_seeds": [
+    8100,
+    8101,
+    8102,
+    8103,
+    8104,
+    8105,
+    8106,
+    8107,
+    8108,
+    8109,
+    8110,
+    8111,
+    8112,
+    8113,
+    8114,
+    8115,
+    8116,
+    8117,
+    8118,
+    8119,
+    8120,
+    8121,
+    8122,
+    8123,
+    8124,
+    8125,
+    8126,
+    8127,
+    8128,
+    8129,
+    8130,
+    8131
+  ],
+  "validation_seeds": [
+    8200,
+    8201,
+    8202,
+    8203,
+    8204,
+    8205,
+    8206,
+    8207
+  ],
+  "offline_test_seeds": [
+    8300,
+    8301,
+    8302,
+    8303,
+    8304,
+    8305,
+    8306,
+    8307,
+    8308,
+    8309,
+    8310,
+    8311
+  ],
+  "cloud_seed": 8400,
+  "threshold": 8,
+  "selection": "minimum validation mean absolute error on usable GETs per window; each seed a distinct trace",
+  "cloud": "One new synthetic mixed trace, one warmup and five shuffled paired blocks. Merged policies only enable read coalescing; logical load accounting retained."
+}

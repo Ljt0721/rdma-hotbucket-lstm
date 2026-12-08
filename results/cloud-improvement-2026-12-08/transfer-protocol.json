@@ -1,0 +1,307 @@
+{
+  "cases": [
+    "transfer-a",
+    "transfer-b"
+  ],
+  "models": [
+    "merged-no-action",
+    "merged-rw",
+    "physical-rw",
+    "physical-lstm"
+  ],
+  "seeds": [
+    8501,
+    8502
+  ],
+  "order": [
+    {
+      "block": -1,
+      "case": "transfer-b",
+      "model": "merged-no-action",
+      "label": "b0-transfer-b-merged-no-action"
+    },
+    {
+      "block": -1,
+      "case": "transfer-b",
+      "model": "physical-lstm",
+      "label": "b0-transfer-b-physical-lstm"
+    },
+    {
+      "block": -1,
+      "case": "transfer-a",
+      "model": "physical-rw",
+      "label": "b0-transfer-a-physical-rw"
+    },
+    {
+      "block": -1,
+      "case": "transfer-a",
+      "model": "physical-lstm",
+      "label": "b0-transfer-a-physical-lstm"
+    },
+    {
+      "block": -1,
+      "case": "transfer-b",
+      "model": "physical-rw",
+      "label": "b0-transfer-b-physical-rw"
+    },
+    {
+      "block": -1,
+      "case": "transfer-b",
+      "model": "merged-rw",
+      "label": "b0-transfer-b-merged-rw"
+    },
+    {
+      "block": -1,
+      "case": "transfer-a",
+      "model": "merged-no-action",
+      "label": "b0-transfer-a-merged-no-action"
+    },
+    {
+      "block": -1,
+      "case": "transfer-a",
+      "model": "merged-rw",
+      "label": "b0-transfer-a-merged-rw"
+    },
+    {
+      "block": 0,
+      "case": "transfer-a",
+      "model": "physical-rw",
+      "label": "b1-transfer-a-physical-rw"
+    },
+    {
+      "block": 0,
+      "case": "transfer-b",
+      "model": "physical-lstm",
+      "label": "b1-transfer-b-physical-lstm"
+    },
+    {
+      "block": 0,
+      "case": "transfer-a",
+      "model": "merged-rw",
+      "label": "b1-transfer-a-merged-rw"
+    },
+    {
+      "block": 0,
+      "case": "transfer-a",
+      "model": "physical-lstm",
+      "label": "b1-transfer-a-physical-lstm"
+    },
+    {
+      "block": 0,
+      "case": "transfer-b",
+      "model": "merged-no-action",
+      "label": "b1-transfer-b-merged-no-action"
+    },
+    {
+      "block": 0,
+      "case": "transfer-a",
+      "model": "merged-no-action",
+      "label": "b1-transfer-a-merged-no-action"
+    },
+    {
+      "block": 0,
+      "case": "transfer-b",
+      "model": "merged-rw",
+      "label": "b1-transfer-b-merged-rw"
+    },
+    {
+      "block": 0,
+      "case": "transfer-b",
+      "model": "physical-rw",
+      "label": "b1-transfer-b-physical-rw"
+    },
+    {
+      "block": 1,
+      "case": "transfer-b",
+      "model": "physical-lstm",
+      "label": "b2-transfer-b-physical-lstm"
+    },
+    {
+      "block": 1,
+      "case": "transfer-a",
+      "model": "merged-rw",
+      "label": "b2-transfer-a-merged-rw"
+    },
+    {
+      "block": 1,
+      "case": "transfer-a",
+      "model": "physical-rw",
+      "label": "b2-transfer-a-physical-rw"
+    },
+    {
+      "block": 1,
+      "case": "transfer-b",
+      "model": "physical-rw",
+      "label": "b2-transfer-b-physical-rw"
+    },
+    {
+      "block": 1,
+      "case": "transfer-a",
+      "model": "merged-no-action",
+      "label": "b2-transfer-a-merged-no-action"
+    },
+    {
+      "block": 1,
+      "case": "transfer-a",
+      "model": "physical-lstm",
+      "label": "b2-transfer-a-physical-lstm"
+    },
+    {
+      "block": 1,
+      "case": "transfer-b",
+      "model": "merged-rw",
+      "label": "b2-transfer-b-merged-rw"
+    },
+    {
+      "block": 1,
+      "case": "transfer-b",
+      "model": "merged-no-action",
+      "label": "b2-transfer-b-merged-no-action"
+    },
+    {
+      "block": 2,
+      "case": "transfer-a",
+      "model": "physical-rw",
+      "label": "b3-transfer-a-physical-rw"
+    },
+    {
+      "block": 2,
+      "case": "transfer-b",
+      "model": "merged-no-action",
+      "label": "b3-transfer-b-merged-no-action"
+    },
+    {
+      "block": 2,
+      "case": "transfer-b",
+      "model": "physical-lstm",
+      "label": "b3-transfer-b-physical-lstm"
+    },
+    {
+      "block": 2,
+      "case": "transfer-a",
+      "model": "physical-lstm",
+      "label": "b3-transfer-a-physical-lstm"
+    },
+    {
+      "block": 2,
+      "case": "transfer-b",
+      "model": "merged-rw",
+      "label": "b3-transfer-b-merged-rw"
+    },
+    {
+      "block": 2,
+      "case": "transfer-a",
+      "model": "merged-rw",
+      "label": "b3-transfer-a-merged-rw"
+    },
+    {
+      "block": 2,
+      "case": "transfer-a",
+      "model": "merged-no-action",
+      "label": "b3-transfer-a-merged-no-action"
+    },
+    {
+      "block": 2,
+      "case": "transfer-b",
+      "model": "physical-rw",
+      "label": "b3-transfer-b-physical-rw"
+    },
+    {
+      "block": 3,
+      "case": "transfer-a",
+      "model": "physical-lstm",
+      "label": "b4-transfer-a-physical-lstm"
+    },
+    {
+      "block": 3,
+      "case": "transfer-b",
+      "model": "physical-rw",
+      "label": "b4-transfer-b-physical-rw"
+    },
+    {
+      "block": 3,
+      "case": "transfer-b",
+      "model": "merged-rw",
+      "label": "b4-transfer-b-merged-rw"
+    },
+    {
+      "block": 3,
+      "case": "transfer-b",
+      "model": "merged-no-action",
+      "label": "b4-transfer-b-merged-no-action"
+    },
+    {
+      "block": 3,
+      "case": "transfer-a",
+      "model": "merged-no-action",
+      "label": "b4-transfer-a-merged-no-action"
+    },
+    {
+      "block": 3,
+      "case": "transfer-b",
+      "model": "physical-lstm",
+      "label": "b4-transfer-b-physical-lstm"
+    },
+    {
+      "block": 3,
+      "case": "transfer-a",
+      "model": "merged-rw",
+      "label": "b4-transfer-a-merged-rw"
+    },
+    {
+      "block": 3,
+      "case": "transfer-a",
+      "model": "physical-rw",
+      "label": "b4-transfer-a-physical-rw"
+    },
+    {
+      "block": 4,
+      "case": "transfer-b",
+      "model": "merged-no-action",
+      "label": "b5-transfer-b-merged-no-action"
+    },
+    {
+      "block": 4,
+      "case": "transfer-b",
+      "model": "physical-lstm",
+      "label": "b5-transfer-b-physical-lstm"
+    },
+    {
+      "block": 4,
+      "case": "transfer-b",
+      "model": "physical-rw",
+      "label": "b5-transfer-b-physical-rw"
+    },
+    {
+      "block": 4,
+      "case": "transfer-a",
+      "model": "merged-no-action",
+      "label": "b5-transfer-a-merged-no-action"
+    },
+    {
+      "block": 4,
+      "case": "transfer-a",
+      "model": "physical-lstm",
+      "label": "b5-transfer-a-physical-lstm"
+    },
+    {
+      "block": 4,
+      "case": "transfer-b",
+      "model": "merged-rw",
+      "label": "b5-transfer-b-merged-rw"
+    },
+    {
+      "block": 4,
+      "case": "transfer-a",
+      "model": "physical-rw",
+      "label": "b5-transfer-a-physical-rw"
+    },
+    {
+      "block": 4,
+      "case": "transfer-a",
+      "model": "merged-rw",
+      "label": "b5-transfer-a-merged-rw"
+    }
+  ],
+  "scope": "All four policies coalesce same-key GETs. Stable hot bucket rotates every eight windows, alternating single-key and 24-key blocks every 16. Randomly selected starting mode. Both physical policies gate on post-coalescing GETs with identical forecast minimum of zero. Frozen selected LSTM, no further tuning."
+}

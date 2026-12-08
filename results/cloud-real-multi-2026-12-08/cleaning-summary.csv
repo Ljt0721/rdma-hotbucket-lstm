@@ -1,0 +1,5 @@
+dataset,scanned,accepted,excluded,exact_repeats_preserved,zero_sizes,imputed
+meta,20001,20001,0,552,4137,0
+wiki,20001,20001,0,28,18,0
+tencent,20001,20001,0,46,73,0
+twitter,20001,19992,9,428,105,0

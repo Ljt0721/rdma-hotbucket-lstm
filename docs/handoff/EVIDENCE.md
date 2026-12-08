@@ -239,3 +239,5 @@ checkpoint, decisions, receiver logs and audit are in the parent workspace's
 ## Cloud core freeze, 8 December 2026
 
 [Audited four-policy and concurrency results](../../results/cloud-freeze-2026-12-08/README.md) cover 96 runs including warmups. The controlled concurrency interaction on the development trace was +122.57 ms of additional time saved by replication. The frozen forecast comparison measured no reliable LSTM advantage on the three fixed synthetic traces.
+
+The [four-source cloud replay](../../results/cloud-real-multi-2026-12-08/) completed 192 runs. Neither physical-load predictor copied on these eight excerpts. The current synthetic-trained checkpoint and the earlier [mixed Twitter/synthetic training data](../../data/training/replica-severe1024-2026-11-29/) have separate provenance.

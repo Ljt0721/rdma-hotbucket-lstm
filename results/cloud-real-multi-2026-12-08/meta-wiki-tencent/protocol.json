@@ -1,0 +1,890 @@
+{
+  "cases": [
+    "meta-a",
+    "meta-b",
+    "wiki-a",
+    "wiki-b",
+    "tencent-a",
+    "tencent-b"
+  ],
+  "models": [
+    "merged-no-action",
+    "merged-rw",
+    "physical-rw",
+    "physical-lstm"
+  ],
+  "order": [
+    {
+      "block": -1,
+      "case": "meta-a",
+      "model": "physical-lstm",
+      "label": "b0-meta-a-physical-lstm"
+    },
+    {
+      "block": -1,
+      "case": "tencent-a",
+      "model": "physical-lstm",
+      "label": "b0-tencent-a-physical-lstm"
+    },
+    {
+      "block": -1,
+      "case": "meta-a",
+      "model": "merged-no-action",
+      "label": "b0-meta-a-merged-no-action"
+    },
+    {
+      "block": -1,
+      "case": "tencent-b",
+      "model": "physical-rw",
+      "label": "b0-tencent-b-physical-rw"
+    },
+    {
+      "block": -1,
+      "case": "meta-a",
+      "model": "merged-rw",
+      "label": "b0-meta-a-merged-rw"
+    },
+    {
+      "block": -1,
+      "case": "meta-b",
+      "model": "merged-rw",
+      "label": "b0-meta-b-merged-rw"
+    },
+    {
+      "block": -1,
+      "case": "meta-b",
+      "model": "merged-no-action",
+      "label": "b0-meta-b-merged-no-action"
+    },
+    {
+      "block": -1,
+      "case": "tencent-a",
+      "model": "physical-rw",
+      "label": "b0-tencent-a-physical-rw"
+    },
+    {
+      "block": -1,
+      "case": "meta-a",
+      "model": "physical-rw",
+      "label": "b0-meta-a-physical-rw"
+    },
+    {
+      "block": -1,
+      "case": "wiki-b",
+      "model": "merged-no-action",
+      "label": "b0-wiki-b-merged-no-action"
+    },
+    {
+      "block": -1,
+      "case": "wiki-a",
+      "model": "merged-no-action",
+      "label": "b0-wiki-a-merged-no-action"
+    },
+    {
+      "block": -1,
+      "case": "wiki-a",
+      "model": "merged-rw",
+      "label": "b0-wiki-a-merged-rw"
+    },
+    {
+      "block": -1,
+      "case": "wiki-a",
+      "model": "physical-lstm",
+      "label": "b0-wiki-a-physical-lstm"
+    },
+    {
+      "block": -1,
+      "case": "tencent-b",
+      "model": "merged-rw",
+      "label": "b0-tencent-b-merged-rw"
+    },
+    {
+      "block": -1,
+      "case": "wiki-a",
+      "model": "physical-rw",
+      "label": "b0-wiki-a-physical-rw"
+    },
+    {
+      "block": -1,
+      "case": "meta-b",
+      "model": "physical-rw",
+      "label": "b0-meta-b-physical-rw"
+    },
+    {
+      "block": -1,
+      "case": "tencent-a",
+      "model": "merged-rw",
+      "label": "b0-tencent-a-merged-rw"
+    },
+    {
+      "block": -1,
+      "case": "wiki-b",
+      "model": "merged-rw",
+      "label": "b0-wiki-b-merged-rw"
+    },
+    {
+      "block": -1,
+      "case": "tencent-b",
+      "model": "merged-no-action",
+      "label": "b0-tencent-b-merged-no-action"
+    },
+    {
+      "block": -1,
+      "case": "tencent-a",
+      "model": "merged-no-action",
+      "label": "b0-tencent-a-merged-no-action"
+    },
+    {
+      "block": -1,
+      "case": "meta-b",
+      "model": "physical-lstm",
+      "label": "b0-meta-b-physical-lstm"
+    },
+    {
+      "block": -1,
+      "case": "wiki-b",
+      "model": "physical-rw",
+      "label": "b0-wiki-b-physical-rw"
+    },
+    {
+      "block": -1,
+      "case": "tencent-b",
+      "model": "physical-lstm",
+      "label": "b0-tencent-b-physical-lstm"
+    },
+    {
+      "block": -1,
+      "case": "wiki-b",
+      "model": "physical-lstm",
+      "label": "b0-wiki-b-physical-lstm"
+    },
+    {
+      "block": 0,
+      "case": "wiki-b",
+      "model": "physical-lstm",
+      "label": "b1-wiki-b-physical-lstm"
+    },
+    {
+      "block": 0,
+      "case": "tencent-b",
+      "model": "merged-rw",
+      "label": "b1-tencent-b-merged-rw"
+    },
+    {
+      "block": 0,
+      "case": "wiki-a",
+      "model": "physical-rw",
+      "label": "b1-wiki-a-physical-rw"
+    },
+    {
+      "block": 0,
+      "case": "meta-b",
+      "model": "physical-lstm",
+      "label": "b1-meta-b-physical-lstm"
+    },
+    {
+      "block": 0,
+      "case": "meta-a",
+      "model": "physical-rw",
+      "label": "b1-meta-a-physical-rw"
+    },
+    {
+      "block": 0,
+      "case": "meta-a",
+      "model": "physical-lstm",
+      "label": "b1-meta-a-physical-lstm"
+    },
+    {
+      "block": 0,
+      "case": "tencent-a",
+      "model": "physical-lstm",
+      "label": "b1-tencent-a-physical-lstm"
+    },
+    {
+      "block": 0,
+      "case": "tencent-a",
+      "model": "merged-no-action",
+      "label": "b1-tencent-a-merged-no-action"
+    },
+    {
+      "block": 0,
+      "case": "tencent-b",
+      "model": "physical-rw",
+      "label": "b1-tencent-b-physical-rw"
+    },
+    {
+      "block": 0,
+      "case": "meta-a",
+      "model": "merged-rw",
+      "label": "b1-meta-a-merged-rw"
+    },
+    {
+      "block": 0,
+      "case": "wiki-a",
+      "model": "merged-rw",
+      "label": "b1-wiki-a-merged-rw"
+    },
+    {
+      "block": 0,
+      "case": "wiki-b",
+      "model": "physical-rw",
+      "label": "b1-wiki-b-physical-rw"
+    },
+    {
+      "block": 0,
+      "case": "wiki-a",
+      "model": "physical-lstm",
+      "label": "b1-wiki-a-physical-lstm"
+    },
+    {
+      "block": 0,
+      "case": "meta-b",
+      "model": "merged-no-action",
+      "label": "b1-meta-b-merged-no-action"
+    },
+    {
+      "block": 0,
+      "case": "meta-a",
+      "model": "merged-no-action",
+      "label": "b1-meta-a-merged-no-action"
+    },
+    {
+      "block": 0,
+      "case": "wiki-a",
+      "model": "merged-no-action",
+      "label": "b1-wiki-a-merged-no-action"
+    },
+    {
+      "block": 0,
+      "case": "tencent-b",
+      "model": "physical-lstm",
+      "label": "b1-tencent-b-physical-lstm"
+    },
+    {
+      "block": 0,
+      "case": "meta-b",
+      "model": "physical-rw",
+      "label": "b1-meta-b-physical-rw"
+    },
+    {
+      "block": 0,
+      "case": "meta-b",
+      "model": "merged-rw",
+      "label": "b1-meta-b-merged-rw"
+    },
+    {
+      "block": 0,
+      "case": "tencent-a",
+      "model": "physical-rw",
+      "label": "b1-tencent-a-physical-rw"
+    },
+    {
+      "block": 0,
+      "case": "tencent-b",
+      "model": "merged-no-action",
+      "label": "b1-tencent-b-merged-no-action"
+    },
+    {
+      "block": 0,
+      "case": "tencent-a",
+      "model": "merged-rw",
+      "label": "b1-tencent-a-merged-rw"
+    },
+    {
+      "block": 0,
+      "case": "wiki-b",
+      "model": "merged-rw",
+      "label": "b1-wiki-b-merged-rw"
+    },
+    {
+      "block": 0,
+      "case": "wiki-b",
+      "model": "merged-no-action",
+      "label": "b1-wiki-b-merged-no-action"
+    },
+    {
+      "block": 1,
+      "case": "wiki-a",
+      "model": "merged-rw",
+      "label": "b2-wiki-a-merged-rw"
+    },
+    {
+      "block": 1,
+      "case": "meta-a",
+      "model": "merged-no-action",
+      "label": "b2-meta-a-merged-no-action"
+    },
+    {
+      "block": 1,
+      "case": "tencent-a",
+      "model": "merged-rw",
+      "label": "b2-tencent-a-merged-rw"
+    },
+    {
+      "block": 1,
+      "case": "meta-b",
+      "model": "physical-lstm",
+      "label": "b2-meta-b-physical-lstm"
+    },
+    {
+      "block": 1,
+      "case": "wiki-a",
+      "model": "merged-no-action",
+      "label": "b2-wiki-a-merged-no-action"
+    },
+    {
+      "block": 1,
+      "case": "meta-b",
+      "model": "merged-no-action",
+      "label": "b2-meta-b-merged-no-action"
+    },
+    {
+      "block": 1,
+      "case": "tencent-b",
+      "model": "physical-rw",
+      "label": "b2-tencent-b-physical-rw"
+    },
+    {
+      "block": 1,
+      "case": "wiki-b",
+      "model": "physical-rw",
+      "label": "b2-wiki-b-physical-rw"
+    },
+    {
+      "block": 1,
+      "case": "tencent-a",
+      "model": "merged-no-action",
+      "label": "b2-tencent-a-merged-no-action"
+    },
+    {
+      "block": 1,
+      "case": "tencent-b",
+      "model": "physical-lstm",
+      "label": "b2-tencent-b-physical-lstm"
+    },
+    {
+      "block": 1,
+      "case": "meta-a",
+      "model": "physical-rw",
+      "label": "b2-meta-a-physical-rw"
+    },
+    {
+      "block": 1,
+      "case": "wiki-a",
+      "model": "physical-lstm",
+      "label": "b2-wiki-a-physical-lstm"
+    },
+    {
+      "block": 1,
+      "case": "tencent-a",
+      "model": "physical-lstm",
+      "label": "b2-tencent-a-physical-lstm"
+    },
+    {
+      "block": 1,
+      "case": "meta-a",
+      "model": "merged-rw",
+      "label": "b2-meta-a-merged-rw"
+    },
+    {
+      "block": 1,
+      "case": "wiki-b",
+      "model": "merged-no-action",
+      "label": "b2-wiki-b-merged-no-action"
+    },
+    {
+      "block": 1,
+      "case": "meta-b",
+      "model": "physical-rw",
+      "label": "b2-meta-b-physical-rw"
+    },
+    {
+      "block": 1,
+      "case": "wiki-b",
+      "model": "physical-lstm",
+      "label": "b2-wiki-b-physical-lstm"
+    },
+    {
+      "block": 1,
+      "case": "tencent-a",
+      "model": "physical-rw",
+      "label": "b2-tencent-a-physical-rw"
+    },
+    {
+      "block": 1,
+      "case": "wiki-a",
+      "model": "physical-rw",
+      "label": "b2-wiki-a-physical-rw"
+    },
+    {
+      "block": 1,
+      "case": "wiki-b",
+      "model": "merged-rw",
+      "label": "b2-wiki-b-merged-rw"
+    },
+    {
+      "block": 1,
+      "case": "tencent-b",
+      "model": "merged-rw",
+      "label": "b2-tencent-b-merged-rw"
+    },
+    {
+      "block": 1,
+      "case": "tencent-b",
+      "model": "merged-no-action",
+      "label": "b2-tencent-b-merged-no-action"
+    },
+    {
+      "block": 1,
+      "case": "meta-b",
+      "model": "merged-rw",
+      "label": "b2-meta-b-merged-rw"
+    },
+    {
+      "block": 1,
+      "case": "meta-a",
+      "model": "physical-lstm",
+      "label": "b2-meta-a-physical-lstm"
+    },
+    {
+      "block": 2,
+      "case": "meta-b",
+      "model": "merged-no-action",
+      "label": "b3-meta-b-merged-no-action"
+    },
+    {
+      "block": 2,
+      "case": "wiki-b",
+      "model": "merged-no-action",
+      "label": "b3-wiki-b-merged-no-action"
+    },
+    {
+      "block": 2,
+      "case": "wiki-a",
+      "model": "merged-rw",
+      "label": "b3-wiki-a-merged-rw"
+    },
+    {
+      "block": 2,
+      "case": "meta-b",
+      "model": "physical-lstm",
+      "label": "b3-meta-b-physical-lstm"
+    },
+    {
+      "block": 2,
+      "case": "tencent-a",
+      "model": "merged-rw",
+      "label": "b3-tencent-a-merged-rw"
+    },
+    {
+      "block": 2,
+      "case": "tencent-a",
+      "model": "physical-rw",
+      "label": "b3-tencent-a-physical-rw"
+    },
+    {
+      "block": 2,
+      "case": "wiki-b",
+      "model": "merged-rw",
+      "label": "b3-wiki-b-merged-rw"
+    },
+    {
+      "block": 2,
+      "case": "wiki-a",
+      "model": "physical-rw",
+      "label": "b3-wiki-a-physical-rw"
+    },
+    {
+      "block": 2,
+      "case": "meta-b",
+      "model": "merged-rw",
+      "label": "b3-meta-b-merged-rw"
+    },
+    {
+      "block": 2,
+      "case": "tencent-b",
+      "model": "merged-rw",
+      "label": "b3-tencent-b-merged-rw"
+    },
+    {
+      "block": 2,
+      "case": "meta-b",
+      "model": "physical-rw",
+      "label": "b3-meta-b-physical-rw"
+    },
+    {
+      "block": 2,
+      "case": "tencent-a",
+      "model": "physical-lstm",
+      "label": "b3-tencent-a-physical-lstm"
+    },
+    {
+      "block": 2,
+      "case": "tencent-b",
+      "model": "physical-rw",
+      "label": "b3-tencent-b-physical-rw"
+    },
+    {
+      "block": 2,
+      "case": "meta-a",
+      "model": "physical-lstm",
+      "label": "b3-meta-a-physical-lstm"
+    },
+    {
+      "block": 2,
+      "case": "wiki-b",
+      "model": "physical-rw",
+      "label": "b3-wiki-b-physical-rw"
+    },
+    {
+      "block": 2,
+      "case": "tencent-a",
+      "model": "merged-no-action",
+      "label": "b3-tencent-a-merged-no-action"
+    },
+    {
+      "block": 2,
+      "case": "meta-a",
+      "model": "merged-rw",
+      "label": "b3-meta-a-merged-rw"
+    },
+    {
+      "block": 2,
+      "case": "tencent-b",
+      "model": "merged-no-action",
+      "label": "b3-tencent-b-merged-no-action"
+    },
+    {
+      "block": 2,
+      "case": "wiki-a",
+      "model": "physical-lstm",
+      "label": "b3-wiki-a-physical-lstm"
+    },
+    {
+      "block": 2,
+      "case": "wiki-a",
+      "model": "merged-no-action",
+      "label": "b3-wiki-a-merged-no-action"
+    },
+    {
+      "block": 2,
+      "case": "meta-a",
+      "model": "physical-rw",
+      "label": "b3-meta-a-physical-rw"
+    },
+    {
+      "block": 2,
+      "case": "tencent-b",
+      "model": "physical-lstm",
+      "label": "b3-tencent-b-physical-lstm"
+    },
+    {
+      "block": 2,
+      "case": "meta-a",
+      "model": "merged-no-action",
+      "label": "b3-meta-a-merged-no-action"
+    },
+    {
+      "block": 2,
+      "case": "wiki-b",
+      "model": "physical-lstm",
+      "label": "b3-wiki-b-physical-lstm"
+    },
+    {
+      "block": 3,
+      "case": "tencent-b",
+      "model": "physical-rw",
+      "label": "b4-tencent-b-physical-rw"
+    },
+    {
+      "block": 3,
+      "case": "tencent-a",
+      "model": "merged-no-action",
+      "label": "b4-tencent-a-merged-no-action"
+    },
+    {
+      "block": 3,
+      "case": "wiki-a",
+      "model": "physical-rw",
+      "label": "b4-wiki-a-physical-rw"
+    },
+    {
+      "block": 3,
+      "case": "tencent-a",
+      "model": "physical-rw",
+      "label": "b4-tencent-a-physical-rw"
+    },
+    {
+      "block": 3,
+      "case": "meta-b",
+      "model": "physical-lstm",
+      "label": "b4-meta-b-physical-lstm"
+    },
+    {
+      "block": 3,
+      "case": "tencent-b",
+      "model": "merged-no-action",
+      "label": "b4-tencent-b-merged-no-action"
+    },
+    {
+      "block": 3,
+      "case": "tencent-b",
+      "model": "physical-lstm",
+      "label": "b4-tencent-b-physical-lstm"
+    },
+    {
+      "block": 3,
+      "case": "wiki-b",
+      "model": "physical-lstm",
+      "label": "b4-wiki-b-physical-lstm"
+    },
+    {
+      "block": 3,
+      "case": "wiki-a",
+      "model": "merged-no-action",
+      "label": "b4-wiki-a-merged-no-action"
+    },
+    {
+      "block": 3,
+      "case": "wiki-b",
+      "model": "merged-no-action",
+      "label": "b4-wiki-b-merged-no-action"
+    },
+    {
+      "block": 3,
+      "case": "tencent-a",
+      "model": "merged-rw",
+      "label": "b4-tencent-a-merged-rw"
+    },
+    {
+      "block": 3,
+      "case": "wiki-a",
+      "model": "merged-rw",
+      "label": "b4-wiki-a-merged-rw"
+    },
+    {
+      "block": 3,
+      "case": "wiki-b",
+      "model": "physical-rw",
+      "label": "b4-wiki-b-physical-rw"
+    },
+    {
+      "block": 3,
+      "case": "tencent-b",
+      "model": "merged-rw",
+      "label": "b4-tencent-b-merged-rw"
+    },
+    {
+      "block": 3,
+      "case": "meta-b",
+      "model": "merged-rw",
+      "label": "b4-meta-b-merged-rw"
+    },
+    {
+      "block": 3,
+      "case": "tencent-a",
+      "model": "physical-lstm",
+      "label": "b4-tencent-a-physical-lstm"
+    },
+    {
+      "block": 3,
+      "case": "meta-b",
+      "model": "merged-no-action",
+      "label": "b4-meta-b-merged-no-action"
+    },
+    {
+      "block": 3,
+      "case": "wiki-a",
+      "model": "physical-lstm",
+      "label": "b4-wiki-a-physical-lstm"
+    },
+    {
+      "block": 3,
+      "case": "meta-a",
+      "model": "physical-lstm",
+      "label": "b4-meta-a-physical-lstm"
+    },
+    {
+      "block": 3,
+      "case": "meta-b",
+      "model": "physical-rw",
+      "label": "b4-meta-b-physical-rw"
+    },
+    {
+      "block": 3,
+      "case": "meta-a",
+      "model": "merged-rw",
+      "label": "b4-meta-a-merged-rw"
+    },
+    {
+      "block": 3,
+      "case": "meta-a",
+      "model": "merged-no-action",
+      "label": "b4-meta-a-merged-no-action"
+    },
+    {
+      "block": 3,
+      "case": "wiki-b",
+      "model": "merged-rw",
+      "label": "b4-wiki-b-merged-rw"
+    },
+    {
+      "block": 3,
+      "case": "meta-a",
+      "model": "physical-rw",
+      "label": "b4-meta-a-physical-rw"
+    },
+    {
+      "block": 4,
+      "case": "tencent-b",
+      "model": "physical-rw",
+      "label": "b5-tencent-b-physical-rw"
+    },
+    {
+      "block": 4,
+      "case": "tencent-b",
+      "model": "merged-rw",
+      "label": "b5-tencent-b-merged-rw"
+    },
+    {
+      "block": 4,
+      "case": "tencent-a",
+      "model": "physical-lstm",
+      "label": "b5-tencent-a-physical-lstm"
+    },
+    {
+      "block": 4,
+      "case": "meta-a",
+      "model": "physical-rw",
+      "label": "b5-meta-a-physical-rw"
+    },
+    {
+      "block": 4,
+      "case": "tencent-a",
+      "model": "merged-rw",
+      "label": "b5-tencent-a-merged-rw"
+    },
+    {
+      "block": 4,
+      "case": "meta-a",
+      "model": "merged-rw",
+      "label": "b5-meta-a-merged-rw"
+    },
+    {
+      "block": 4,
+      "case": "wiki-a",
+      "model": "physical-rw",
+      "label": "b5-wiki-a-physical-rw"
+    },
+    {
+      "block": 4,
+      "case": "wiki-b",
+      "model": "merged-rw",
+      "label": "b5-wiki-b-merged-rw"
+    },
+    {
+      "block": 4,
+      "case": "meta-b",
+      "model": "physical-lstm",
+      "label": "b5-meta-b-physical-lstm"
+    },
+    {
+      "block": 4,
+      "case": "tencent-a",
+      "model": "merged-no-action",
+      "label": "b5-tencent-a-merged-no-action"
+    },
+    {
+      "block": 4,
+      "case": "wiki-a",
+      "model": "merged-no-action",
+      "label": "b5-wiki-a-merged-no-action"
+    },
+    {
+      "block": 4,
+      "case": "wiki-a",
+      "model": "merged-rw",
+      "label": "b5-wiki-a-merged-rw"
+    },
+    {
+      "block": 4,
+      "case": "wiki-b",
+      "model": "merged-no-action",
+      "label": "b5-wiki-b-merged-no-action"
+    },
+    {
+      "block": 4,
+      "case": "meta-a",
+      "model": "merged-no-action",
+      "label": "b5-meta-a-merged-no-action"
+    },
+    {
+      "block": 4,
+      "case": "meta-a",
+      "model": "physical-lstm",
+      "label": "b5-meta-a-physical-lstm"
+    },
+    {
+      "block": 4,
+      "case": "wiki-b",
+      "model": "physical-lstm",
+      "label": "b5-wiki-b-physical-lstm"
+    },
+    {
+      "block": 4,
+      "case": "tencent-b",
+      "model": "merged-no-action",
+      "label": "b5-tencent-b-merged-no-action"
+    },
+    {
+      "block": 4,
+      "case": "wiki-b",
+      "model": "physical-rw",
+      "label": "b5-wiki-b-physical-rw"
+    },
+    {
+      "block": 4,
+      "case": "meta-b",
+      "model": "merged-rw",
+      "label": "b5-meta-b-merged-rw"
+    },
+    {
+      "block": 4,
+      "case": "tencent-a",
+      "model": "physical-rw",
+      "label": "b5-tencent-a-physical-rw"
+    },
+    {
+      "block": 4,
+      "case": "tencent-b",
+      "model": "physical-lstm",
+      "label": "b5-tencent-b-physical-lstm"
+    },
+    {
+      "block": 4,
+      "case": "meta-b",
+      "model": "physical-rw",
+      "label": "b5-meta-b-physical-rw"
+    },
+    {
+      "block": 4,
+      "case": "meta-b",
+      "model": "merged-no-action",
+      "label": "b5-meta-b-merged-no-action"
+    },
+    {
+      "block": 4,
+      "case": "wiki-a",
+      "model": "physical-lstm",
+      "label": "b5-wiki-a-physical-lstm"
+    }
+  ],
+  "raw_start_lines": [
+    1,
+    10001
+  ],
+  "events_per_excerpt": 8192,
+  "events_per_window": 256,
+  "checkpoint_sha256": "d7d383bb3bbd5fd8c76f7289a207b395553587b33dc4b7e50e1c016be846660f",
+  "projection": "Unpaced ordered key-access replay. Stable 64-bit hash; 128-byte payload surrogate. Preload keys first encountered by GET. Meta expands op_count consecutively in published row order; lease and TTL semantics omitted. CDN requests read objects from origin regardless of CDN hit. Primary workload span from last preload RPC finish to last measured RPC finish plus exported predictor charge. Include full binary timings separately."
+}
