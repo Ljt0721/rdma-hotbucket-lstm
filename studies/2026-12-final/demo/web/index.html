@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hot-Bucket Replication · FYP Demo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo">HB</div>
+    <div>
+      <div class="brand-title" data-i18n="title">Cost-Aware LSTM Hot-Bucket Replication</div>
+      <div class="brand-sub" data-i18n="subtitle">RDMA entity-state key-value store · 100,000 entities · 16 memory nodes</div>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button data-tab="overview" class="on" data-i18n="tab_overview">Overview</button>
+    <button data-tab="lab" data-i18n="tab_lab">Replication Lab</button>
+    <button data-tab="replay" data-i18n="tab_replay">Battlefield Replay</button>
+    <button data-tab="results" data-i18n="tab_results">Results</button>
+  </nav>
+  <button id="lang" class="lang">中文</button>
+</header>
+
+<main>
+<!-- ============================== OVERVIEW ============================== -->
+<section id="overview" class="page on">
+  <div class="hero">
+    <h1 data-i18n="hero_h">Does an LSTM pick the right data to replicate before a hotspot arrives?</h1>
+    <p data-i18n="hero_p">A simulation stores the state of every entity in a distributed key-value store. Entities are grouped into buckets by map cell and hashed onto memory nodes. When fighting concentrates, a few buckets get most of the reads and the busiest node slows every window. Copying hot buckets to idle nodes helps, but a copy needs preparation time, so the system must decide ahead of time.</p>
+  </div>
+  <div class="tiles">
+    <div class="tile"><b>100,000</b><span data-i18n="t_entities">entities (1,000 formations x 100)</span></div>
+    <div class="tile"><b>256</b><span data-i18n="t_buckets">buckets, one per map cell</span></div>
+    <div class="tile"><b>16</b><span data-i18n="t_nodes">memory nodes, 8 replicas per window</span></div>
+    <div class="tile"><b>5</b><span data-i18n="t_workloads">workloads: 3 real traces, 2 battlefield</span></div>
+  </div>
+  <h2 data-i18n="pipe_h">One pipeline, only the prediction differs</h2>
+  <div class="pipe">
+    <div class="step"><i>1</i><b data-i18n="p1">Simulate</b><span data-i18n="p1s">battlefield generator emits reads and writes per bucket every 30 s</span></div>
+    <div class="arrow">→</div>
+    <div class="step hl"><i>2</i><b data-i18n="p2">Predict</b><span data-i18n="p2s">oracle, LSTM, ridge, EWMA, copy-last, recent-window — using data up to t − H only</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><i>3</i><b data-i18n="p3">Replicate</b><span data-i18n="p3s">copy the 8 hottest predicted buckets to the least-loaded nodes</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><i>4</i><b data-i18n="p4">Score</b><span data-i18n="p4s">busiest node sets the window time; replicas also take the writes</span></div>
+  </div>
+  <h2 data-i18n="find_h">What the experiments found</h2>
+  <div class="finds">
+    <div class="find"><b data-i18n="f1h">Lead time creates the opportunity</b><p data-i18n="f1p">Without preparation time, copying last window's hot buckets is already near-optimal.</p></div>
+    <div class="find"><b data-i18n="f2h">Tempo decides how fast it appears</b><p data-i18n="f2p">High-intensity battle: 11.8 points of headroom within 10 min. Historically calibrated battle: 3.3 points only at 60 min.</p></div>
+    <div class="find"><b data-i18n="f3h">Learnable structure decides the LSTM's share</b><p data-i18n="f3p">LSTM recovers about half the gap in v1, one seventh in v4, and nothing on the Twitter, Wikipedia and Alibaba traces.</p></div>
+  </div>
+  <div class="card"><div id="ov-chart"></div></div>
+  <div class="cta">
+    <button class="primary" data-go="lab" data-i18n="go_lab">Open the Replication Lab →</button>
+    <button data-go="replay" data-i18n="go_replay">Replay a battle →</button>
+  </div>
+</section>
+
+<!-- ============================== LAB ============================== -->
+<section id="lab" class="page">
+  <div class="grid2">
+    <div class="card controls">
+      <h3 data-i18n="run_h">1 · Run a scenario</h3>
+      <label><span data-i18n="workload">Workload</span><select id="wl"></select></label>
+      <label><span data-i18n="scenario">Evaluation scenario</span><select id="scn"></select></label>
+      <label><span data-i18n="lead">Lead time H</span><select id="lead"></select></label>
+      <button id="run" class="primary" data-i18n="run_btn">▶ Run simulation</button>
+      <p class="note" data-i18n="run_note">The backend runs the frozen generator for this seed, checks it is bit-identical to the evaluated scenario, then replays the decisions each method made in the pre-registered evaluation.</p>
+    </div>
+    <div class="card console-card">
+      <h3 data-i18n="console_h">Backend console</h3>
+      <div class="progress"><div id="prog"></div></div>
+      <pre id="console"></pre>
+    </div>
+  </div>
+
+  <div id="lab-results" class="hidden">
+    <h3 class="sec" data-i18n="perf_h">2 · Performance of each method</h3>
+    <div class="grid2 wide-left">
+      <div class="card"><div id="cards" class="mcards"></div></div>
+      <div class="card"><div id="cum"></div></div>
+    </div>
+
+    <h3 class="sec" data-i18n="mem_h">3 · Memory nodes in one window</h3>
+    <div class="card scrub">
+      <button id="play" class="icon">▶</button>
+      <input id="tslider" type="range" min="0" max="1" value="0">
+      <div id="tlabel" class="tlabel"></div>
+      <div id="evmarks" class="evmarks"></div>
+    </div>
+    <div class="grid2 even">
+      <div class="card"><div class="memhead"><select id="mA"></select><span id="mAstat" class="stat"></span></div><div id="memA" class="mem"></div></div>
+      <div class="card"><div class="memhead"><select id="mB"></select><span id="mBstat" class="stat"></span></div><div id="memB" class="mem"></div></div>
+    </div>
+    <div class="legend">
+      <span><i class="sw heat"></i><span data-i18n="lg_bucket">home bucket (colour = reads this window)</span></span>
+      <span><i class="sw rep"></i><span data-i18n="lg_rep">replica received</span></span>
+      <span><i class="sw src"></i><span data-i18n="lg_src">bucket being copied out</span></span>
+      <span><i class="sw busy"></i><span data-i18n="lg_busy">busiest node after replication</span></span>
+    </div>
+    <div class="card"><h3 data-i18n="ops_h">Replication operations in this window</h3><div id="ops" class="ops"></div></div>
+  </div>
+</section>
+
+<!-- ============================== REPLAY ============================== -->
+<section id="replay" class="page">
+  <div class="replay-top card">
+    <span class="rp-info" id="rp-info" data-i18n="rp_need">Run a scenario in the Replication Lab first, or press Load.</span>
+    <label class="inline"><span data-i18n="method">Method</span><select id="rpm"></select></label>
+    <button id="rpload" class="primary" data-i18n="rp_load">Load replay</button>
+  </div>
+  <div class="replay">
+    <div class="card mapcard">
+      <div class="mapwrap"><canvas id="map" width="760" height="760"></canvas><canvas id="overlay" width="760" height="760"></canvas>
+        <div id="clock" class="clock"></div></div>
+      <div class="scrub inmap">
+        <button id="rpplay" class="icon">▶</button>
+        <input id="rpslider" type="range" min="0" max="1" value="0">
+        <select id="rpspeed"><option value="250">1x</option><option value="120" selected>2x</option><option value="50">5x</option></select>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card counters" id="counters"></div>
+      <div class="card"><h3 data-i18n="nodes_h">Memory node load this window</h3><div id="nodebars"></div>
+        <p class="note" data-i18n="nodes_note">Grey: without replication · colour: after the method's copies. The highest bar sets the window time.</p></div>
+      <div class="card"><h3 data-i18n="ev_h">Battle events</h3><div id="ticker" class="ticker"></div></div>
+      <div class="card maplegend">
+        <span><i class="dot blue"></i><span data-i18n="lg_blue">Blue entities</span></span><span><i class="dot red"></i><span data-i18n="lg_red">Red entities</span></span>
+        <span><i class="sw heat"></i><span data-i18n="lg_reads">reads per bucket</span></span><span><i class="sw rep"></i><span data-i18n="lg_repmap">replicated bucket</span></span>
+        <span><i class="ln"></i><span data-i18n="lg_front">front line</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== RESULTS ============================== -->
+<section id="results" class="page">
+  <div id="res"></div>
+</section>
+</main>
+<footer data-i18n="foot">Liu Jintao · DMT2309228 · Xiamen University Malaysia · All numbers come from the pre-registered evaluation runs</footer>
+<script src="app.js"></script>
+</body>
+</html>
