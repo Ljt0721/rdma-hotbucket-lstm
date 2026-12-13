@@ -1,0 +1,13 @@
+pre-registered protocol: alibaba/PROTOCOL_CN.md; leads [1, 12] ; evaluation opened: False
+
+######## lead H = 1 windows (5 min) ########
+EWMA alpha chosen on validation (N=16): 0.9
+VALIDATION N=16: oracle 0.2165  last 0.2088  recent_window 0.2082  ewma 0.2087  yesterday 0.0492  ridge 0.2073
+VALIDATION N=32: oracle 0.2878  last 0.2793  recent_window 0.2785  ewma 0.2793  yesterday 0.0643  ridge 0.2788
+
+######## lead H = 12 windows (60 min) ########
+EWMA alpha chosen on validation (N=16): 0.9
+VALIDATION N=16: oracle 0.2165  last 0.1282  recent_window 0.1205  ewma 0.1281  yesterday 0.0492  ridge 0.1278
+VALIDATION N=32: oracle 0.2878  last 0.1734  recent_window 0.1676  ewma 0.1735  yesterday 0.0643  ridge 0.1747
+
+done in 29 s; no PyTorch: LSTM skipped

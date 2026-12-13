@@ -1,0 +1,63 @@
+loaded 33 dev clusters in 31s on cuda
+train [1, 3, 5, 6, 8, 10, 11, 13, 16, 17, 19, 22, 24, 34, 37, 42, 45, 49, 50, 54]
+val [2, 7, 12, 18, 30, 44, 53]
+eval [4, 9, 14, 20, 35, 48]
+train samples 931840 val samples 344064
+EWMA alpha chosen on validation: 0.3
+LSTM h=32 ep=12 lr=0.001 hotw=0.0: val_loss=0.0887 val_gate=0.0957 (11s)
+LSTM h=32 ep=12 lr=0.001 hotw=0.5: val_loss=0.2319 val_gate=0.0959 (10s)
+LSTM h=64 ep=12 lr=0.001 hotw=0.5: val_loss=0.2339 val_gate=0.0959 (11s)
+LSTM h=64 ep=20 lr=0.0005 hotw=1.0: val_loss=0.3770 val_gate=0.0958 (36s)
+selected LSTM (32, 12, 0.001, 0.5) val_gate 0.0959
+
+=== VALIDATION clusters: saving vs no replication (mean over clusters) ===
+    oracle    last  recent_window    ewma  ridge_ar    lstm
+N                                                          
+16  0.1565  0.0954         0.0922  0.0985    0.0958  0.0959
+32  0.2167  0.1348         0.1312  0.1368    0.1343  0.1335
+   lstm_minus_ewma                 lstm_minus_rw                
+              mean     min     max          mean     min     max
+N                                                               
+16         -0.0026 -0.0094  0.0012        0.0037 -0.0065  0.0269
+32         -0.0033 -0.0140  0.0011        0.0023 -0.0098  0.0277
+per-cluster LSTM - EWMA:
+ cluster  N  lstm_minus_ewma
+       2 16          -0.0094
+       7 16          -0.0033
+      12 16           0.0007
+      18 16          -0.0076
+      30 16           0.0004
+      44 16          -0.0003
+      53 16           0.0012
+       2 32          -0.0042
+       7 32          -0.0003
+      12 32          -0.0040
+      18 32          -0.0140
+      30 32           0.0000
+      44 32           0.0011
+      53 32          -0.0019
+
+=== EVALUATION clusters: saving vs no replication (mean over clusters) ===
+    oracle    last  recent_window    ewma  ridge_ar    lstm
+N                                                          
+16  0.0881  0.0478         0.0392  0.0525    0.0521  0.0524
+32  0.1547  0.0989         0.0837  0.1021    0.0997  0.1004
+   lstm_minus_ewma                 lstm_minus_rw                
+              mean     min     max          mean     min     max
+N                                                               
+16         -0.0001 -0.0024  0.0012        0.0132 -0.0005  0.0313
+32         -0.0017 -0.0063  0.0012        0.0167 -0.0063  0.0488
+per-cluster LSTM - EWMA:
+ cluster  N  lstm_minus_ewma
+       4 16           0.0003
+       9 16           0.0012
+      14 16           0.0001
+      20 16           0.0001
+      35 16          -0.0001
+      48 16          -0.0024
+       4 32          -0.0005
+       9 32          -0.0008
+      14 32          -0.0028
+      20 32          -0.0012
+      35 32          -0.0063
+      48 32           0.0012

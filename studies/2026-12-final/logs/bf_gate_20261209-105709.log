@@ -1,0 +1,15 @@
+pre-registered protocol: RULES_CN.md sections 6-7; leads [1, 10] ; evaluation opened: False
+
+################ lead time H = 1 windows (0.5 min) ################
+EWMA alpha chosen on validation (N=16): 0.9
+VALIDATION N= 3: oracle 0.0510  last 0.0500  recent_window 0.0490  ewma 0.0502  ridge_nb 0.0500
+VALIDATION N=16: oracle 0.3366  last 0.3322  recent_window 0.3289  ewma 0.3323  ridge_nb 0.3319
+VALIDATION N=32: oracle 0.4340  last 0.4315  recent_window 0.4287  ewma 0.4316  ridge_nb 0.4316
+
+################ lead time H = 10 windows (5 min) ################
+EWMA alpha chosen on validation (N=16): 0.9
+VALIDATION N= 3: oracle 0.0510  last 0.0376  recent_window 0.0357  ewma 0.0376  ridge_nb 0.0428
+VALIDATION N=16: oracle 0.3366  last 0.2634  recent_window 0.2286  ewma 0.2624  ridge_nb 0.2918
+VALIDATION N=32: oracle 0.4340  last 0.3869  recent_window 0.3177  ewma 0.3863  ridge_nb 0.4095
+
+done in 33 s; no PyTorch: LSTM skipped

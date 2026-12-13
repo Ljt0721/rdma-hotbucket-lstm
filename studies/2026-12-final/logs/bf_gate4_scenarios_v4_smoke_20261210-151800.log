@@ -1,0 +1,12 @@
+bf_gate4  data=scenarios_v4  smoke=True  leads=[20]  N=(3, 16)  torch=False device=none  evaluation opened: False
+pre-registered protocol: PROTOCOL_V4_CN.md; primary metric reads+writes (*_rw)
+
+################ lead time H = 20 windows (10 min) ################
+ridge_nb fitted on all training windows; EWMA alpha chosen on validation (N=16): 0.2  (1s)
+VALIDATION N= 3 reads+writes [primary] : oracle 0.1619  last 0.1607  recent_window 0.1229  ewma 0.1612  ridge_nb 0.1607
+VALIDATION N= 3 reads only             : oracle 0.2247  last 0.2233  recent_window 0.1705  ewma 0.2239  ridge_nb 0.2233
+VALIDATION N=16 reads+writes [primary] : oracle 0.3479  last 0.3478  recent_window 0.3198  ewma 0.3478  ridge_nb 0.3478
+VALIDATION N=16 reads only             : oracle 0.4714  last 0.4712  recent_window 0.4329  ewma 0.4712  ridge_nb 0.4712
+H=20 finished in 1s
+
+SMOKE TEST FAILED (no LSTM column or non-finite values) in 1s

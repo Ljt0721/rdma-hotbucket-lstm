@@ -1,0 +1,20 @@
+01:20:07 sleep prevention active while this script runs (keep the charger plugged in; closing the lid may still sleep on some laptops)
+01:20:07 frozen files verified: ['battlefield_sim_v4.py', 'RULES_V4_CN.md', 'PROTOCOL_V4_CN.md', 'bf_gate4.py', 'run_v4_all.py', 'v4_reference_content_sha256.json']
+01:20:07 generating scenarios with 8 worker processes (about 10-15 s each) ...
+01:35:14 scenarios_v4: 60 scenario files
+01:35:14 scenarios_v4_low: 60 scenario files
+01:35:14 scenarios_v4_high: 60 scenario files
+01:35:14 determinism scenarios_v4/scenario_000: identical to reference
+01:35:14 determinism scenarios_v4/scenario_001: identical to reference
+01:35:14 determinism scenarios_v4/scenario_040: identical to reference
+01:35:15 determinism scenarios_v4_high/scenario_000: identical to reference
+01:35:15 determinism scenarios_v4_high/scenario_001: identical to reference
+01:35:15 LSTM smoke test (scenarios 0, 1, 40; first 1500 windows; 1 epoch) ...
+01:35:30 smoke test PASSED
+01:35:30 === full gate on scenarios_v4 ===
+02:21:40 === scenarios_v4 done ===
+02:21:40 === full gate on scenarios_v4_low ===
+02:57:43 === scenarios_v4_low done ===
+02:57:43 === full gate on scenarios_v4_high ===
+03:41:13 === scenarios_v4_high done ===
+03:41:13 ALL DONE. Results: logs/bf_gate4_*.log and logs/bf_gate4_*_H*.csv

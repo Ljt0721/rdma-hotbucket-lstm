@@ -1,0 +1,202 @@
+bf_gate4  data=scenarios_v4  smoke=False  leads=[1, 5, 10, 20, 60, 120]  N=(3, 16, 32)  torch=True device=cuda  evaluation opened: True
+pre-registered protocol: PROTOCOL_V4_CN.md; primary metric reads+writes (*_rw)
+
+################ lead time H = 1 windows (0.5 min); input = 8 steps of 1 window(s) ################
+ridge_nb fitted on all training windows; EWMA alpha chosen on validation (N=16): 0.5  (75s)
+LSTM training samples 2946560, validation samples 368640, device cuda
+  LSTM hidden=32 layers=1 epochs=12 hot_weight=0.0: val_loss=0.0046 val_gate_rw(N=16)=0.3313 (24s)
+  LSTM hidden=64 layers=1 epochs=12 hot_weight=0.5: val_loss=0.0091 val_gate_rw(N=16)=0.3314 (51s)
+  LSTM hidden=64 layers=2 epochs=15 hot_weight=0.5: val_loss=0.0091 val_gate_rw(N=16)=0.3314 (114s)
+  selected on validation: hidden=64 layers=2
+VALIDATION N= 3 reads+writes [primary] : oracle 0.0970  last 0.0966  recent_window 0.0956  ewma 0.0966  ridge_nb 0.0965  lstm 0.0967
+                 LSTM - ewma: +0.0001 (better in 5/10); LSTM - ridge_nb: +0.0002 (better in 7/10)  -> criterion met: False
+VALIDATION N= 3 reads only             : oracle 0.1282  last 0.1276  recent_window 0.1264  ewma 0.1277  ridge_nb 0.1274  lstm 0.1277
+                 LSTM - ewma: +0.0001 (better in 4/10); LSTM - ridge_nb: +0.0003 (better in 8/10)  -> criterion met: False
+VALIDATION N=16 reads+writes [primary] : oracle 0.3320  last 0.3313  recent_window 0.3300  ewma 0.3314  ridge_nb 0.3311  lstm 0.3314
+                 LSTM - ewma: -0.0000 (better in 3/10); LSTM - ridge_nb: +0.0002 (better in 10/10)  -> criterion met: False
+VALIDATION N=16 reads only             : oracle 0.4395  last 0.4385  recent_window 0.4365  ewma 0.4386  ridge_nb 0.4381  lstm 0.4386
+                 LSTM - ewma: +0.0000 (better in 4/10); LSTM - ridge_nb: +0.0005 (better in 10/10)  -> criterion met: False
+VALIDATION N=32 reads+writes [primary] : oracle 0.3622  last 0.3620  recent_window 0.3616  ewma 0.3621  ridge_nb 0.3621  lstm 0.3621
+                 LSTM - ewma: -0.0001 (better in 1/10); LSTM - ridge_nb: +0.0000 (better in 7/10)  -> criterion met: False
+VALIDATION N=32 reads only             : oracle 0.4840  last 0.4836  recent_window 0.4830  ewma 0.4838  ridge_nb 0.4837  lstm 0.4837
+                 LSTM - ewma: -0.0001 (better in 1/10); LSTM - ridge_nb: +0.0000 (better in 8/10)  -> criterion met: False
+EVALUATION N= 3 reads+writes [primary] : oracle 0.0791  last 0.0787  recent_window 0.0784  ewma 0.0788  ridge_nb 0.0788  lstm 0.0787
+                 LSTM - ewma: -0.0001 (better in 8/10); LSTM - ridge_nb: -0.0001 (better in 7/10)  -> criterion met: False
+EVALUATION N= 3 reads only             : oracle 0.1058  last 0.1052  recent_window 0.1047  ewma 0.1054  ridge_nb 0.1053  lstm 0.1052
+                 LSTM - ewma: -0.0002 (better in 7/10); LSTM - ridge_nb: -0.0001 (better in 6/10)  -> criterion met: False
+EVALUATION N=16 reads+writes [primary] : oracle 0.3254  last 0.3246  recent_window 0.3233  ewma 0.3248  ridge_nb 0.3244  lstm 0.3248
+                 LSTM - ewma: -0.0000 (better in 5/10); LSTM - ridge_nb: +0.0003 (better in 9/10)  -> criterion met: False
+EVALUATION N=16 reads only             : oracle 0.4261  last 0.4247  recent_window 0.4227  ewma 0.4250  ridge_nb 0.4245  lstm 0.4250
+                 LSTM - ewma: -0.0000 (better in 6/10); LSTM - ridge_nb: +0.0005 (better in 10/10)  -> criterion met: False
+EVALUATION N=32 reads+writes [primary] : oracle 0.3613  last 0.3610  recent_window 0.3603  ewma 0.3612  ridge_nb 0.3612  lstm 0.3612
+                 LSTM - ewma: +0.0000 (better in 7/10); LSTM - ridge_nb: +0.0000 (better in 6/10)  -> criterion met: True
+EVALUATION N=32 reads only             : oracle 0.4809  last 0.4805  recent_window 0.4793  ewma 0.4807  ridge_nb 0.4807  lstm 0.4807
+                 LSTM - ewma: +0.0000 (better in 6/10); LSTM - ridge_nb: +0.0000 (better in 6/10)  -> criterion met: True
+H=1 finished in 359s
+
+################ lead time H = 5 windows (2.5 min); input = 8 steps of 1 window(s) ################
+ridge_nb fitted on all training windows; EWMA alpha chosen on validation (N=16): 0.5  (76s)
+LSTM training samples 2945024, validation samples 368640, device cuda
+  LSTM hidden=32 layers=1 epochs=12 hot_weight=0.0: val_loss=0.0054 val_gate_rw(N=16)=0.3305 (25s)
+  LSTM hidden=64 layers=1 epochs=12 hot_weight=0.5: val_loss=0.0130 val_gate_rw(N=16)=0.3305 (50s)
+  LSTM hidden=64 layers=2 epochs=15 hot_weight=0.5: val_loss=0.0130 val_gate_rw(N=16)=0.3305 (532s)
+  selected on validation: hidden=64 layers=1
+VALIDATION N= 3 reads+writes [primary] : oracle 0.0970  last 0.0962  recent_window 0.0889  ewma 0.0962  ridge_nb 0.0961  lstm 0.0961
+                 LSTM - ewma: -0.0001 (better in 1/10); LSTM - ridge_nb: -0.0000 (better in 6/10)  -> criterion met: False
+VALIDATION N= 3 reads only             : oracle 0.1282  last 0.1270  recent_window 0.1174  ewma 0.1271  ridge_nb 0.1269  lstm 0.1269
+                 LSTM - ewma: -0.0002 (better in 1/10); LSTM - ridge_nb: +0.0000 (better in 8/10)  -> criterion met: False
+VALIDATION N=16 reads+writes [primary] : oracle 0.3320  last 0.3304  recent_window 0.3181  ewma 0.3305  ridge_nb 0.3302  lstm 0.3305
+                 LSTM - ewma: +0.0000 (better in 4/10); LSTM - ridge_nb: +0.0003 (better in 10/10)  -> criterion met: False
+VALIDATION N=16 reads only             : oracle 0.4395  last 0.4370  recent_window 0.4186  ewma 0.4371  ridge_nb 0.4367  lstm 0.4372
+                 LSTM - ewma: +0.0001 (better in 6/10); LSTM - ridge_nb: +0.0005 (better in 9/10)  -> criterion met: True
+VALIDATION N=32 reads+writes [primary] : oracle 0.3622  last 0.3618  recent_window 0.3561  ewma 0.3619  ridge_nb 0.3618  lstm 0.3618
+                 LSTM - ewma: -0.0001 (better in 2/10); LSTM - ridge_nb: -0.0000 (better in 5/10)  -> criterion met: False
+VALIDATION N=32 reads only             : oracle 0.4840  last 0.4832  recent_window 0.4738  ewma 0.4833  ridge_nb 0.4833  lstm 0.4832
+                 LSTM - ewma: -0.0001 (better in 2/10); LSTM - ridge_nb: -0.0000 (better in 5/10)  -> criterion met: False
+EVALUATION N= 3 reads+writes [primary] : oracle 0.0791  last 0.0781  recent_window 0.0723  ewma 0.0783  ridge_nb 0.0783  lstm 0.0786
+                 LSTM - ewma: +0.0003 (better in 4/10); LSTM - ridge_nb: +0.0003 (better in 6/10)  -> criterion met: False
+EVALUATION N= 3 reads only             : oracle 0.1058  last 0.1044  recent_window 0.0965  ewma 0.1047  ridge_nb 0.1047  lstm 0.1052
+                 LSTM - ewma: +0.0004 (better in 4/10); LSTM - ridge_nb: +0.0004 (better in 6/10)  -> criterion met: False
+EVALUATION N=16 reads+writes [primary] : oracle 0.3254  last 0.3236  recent_window 0.3088  ewma 0.3237  ridge_nb 0.3234  lstm 0.3237
+                 LSTM - ewma: -0.0001 (better in 5/10); LSTM - ridge_nb: +0.0002 (better in 9/10)  -> criterion met: False
+EVALUATION N=16 reads only             : oracle 0.4261  last 0.4231  recent_window 0.4012  ewma 0.4235  ridge_nb 0.4230  lstm 0.4233
+                 LSTM - ewma: -0.0002 (better in 3/10); LSTM - ridge_nb: +0.0003 (better in 7/10)  -> criterion met: False
+EVALUATION N=32 reads+writes [primary] : oracle 0.3613  last 0.3607  recent_window 0.3525  ewma 0.3609  ridge_nb 0.3609  lstm 0.3608
+                 LSTM - ewma: -0.0000 (better in 4/10); LSTM - ridge_nb: -0.0000 (better in 5/10)  -> criterion met: False
+EVALUATION N=32 reads only             : oracle 0.4809  last 0.4800  recent_window 0.4660  ewma 0.4802  ridge_nb 0.4802  lstm 0.4801
+                 LSTM - ewma: -0.0001 (better in 4/10); LSTM - ridge_nb: -0.0000 (better in 4/10)  -> criterion met: False
+H=5 finished in 760s
+
+################ lead time H = 10 windows (5 min); input = 8 steps of 1 window(s) ################
+ridge_nb fitted on all training windows; EWMA alpha chosen on validation (N=16): 0.5  (72s)
+LSTM training samples 2943488, validation samples 368640, device cuda
+  LSTM hidden=32 layers=1 epochs=12 hot_weight=0.0: val_loss=0.0062 val_gate_rw(N=16)=0.3293 (25s)
+  LSTM hidden=64 layers=1 epochs=12 hot_weight=0.5: val_loss=0.0178 val_gate_rw(N=16)=0.3293 (54s)
+  LSTM hidden=64 layers=2 epochs=15 hot_weight=0.5: val_loss=0.0177 val_gate_rw(N=16)=0.3293 (128s)
+  selected on validation: hidden=64 layers=2
+VALIDATION N= 3 reads+writes [primary] : oracle 0.0970  last 0.0957  recent_window 0.0804  ewma 0.0958  ridge_nb 0.0956  lstm 0.0957
+                 LSTM - ewma: -0.0001 (better in 1/10); LSTM - ridge_nb: +0.0001 (better in 7/10)  -> criterion met: False
+VALIDATION N= 3 reads only             : oracle 0.1282  last 0.1264  recent_window 0.1061  ewma 0.1265  ridge_nb 0.1262  lstm 0.1263
+                 LSTM - ewma: -0.0002 (better in 2/10); LSTM - ridge_nb: +0.0001 (better in 7/10)  -> criterion met: False
+VALIDATION N=16 reads+writes [primary] : oracle 0.3320  last 0.3292  recent_window 0.2964  ewma 0.3293  ridge_nb 0.3290  lstm 0.3293
+                 LSTM - ewma: +0.0000 (better in 6/10); LSTM - ridge_nb: +0.0003 (better in 10/10)  -> criterion met: True
+VALIDATION N=16 reads only             : oracle 0.4395  last 0.4353  recent_window 0.3859  ewma 0.4355  ridge_nb 0.4350  lstm 0.4356
+                 LSTM - ewma: +0.0001 (better in 7/10); LSTM - ridge_nb: +0.0005 (better in 10/10)  -> criterion met: True
+VALIDATION N=32 reads+writes [primary] : oracle 0.3622  last 0.3615  recent_window 0.3387  ewma 0.3616  ridge_nb 0.3615  lstm 0.3616
+                 LSTM - ewma: -0.0000 (better in 5/10); LSTM - ridge_nb: +0.0001 (better in 8/10)  -> criterion met: False
+VALIDATION N=32 reads only             : oracle 0.4840  last 0.4827  recent_window 0.4457  ewma 0.4828  ridge_nb 0.4827  lstm 0.4828
+                 LSTM - ewma: +0.0000 (better in 5/10); LSTM - ridge_nb: +0.0001 (better in 8/10)  -> criterion met: False
+EVALUATION N= 3 reads+writes [primary] : oracle 0.0791  last 0.0776  recent_window 0.0637  ewma 0.0778  ridge_nb 0.0778  lstm 0.0781
+                 LSTM - ewma: +0.0003 (better in 5/10); LSTM - ridge_nb: +0.0003 (better in 8/10)  -> criterion met: False
+EVALUATION N= 3 reads only             : oracle 0.1058  last 0.1037  recent_window 0.0850  ewma 0.1040  ridge_nb 0.1041  lstm 0.1044
+                 LSTM - ewma: +0.0004 (better in 5/10); LSTM - ridge_nb: +0.0003 (better in 8/10)  -> criterion met: False
+EVALUATION N=16 reads+writes [primary] : oracle 0.3254  last 0.3223  recent_window 0.2805  ewma 0.3225  ridge_nb 0.3221  lstm 0.3225
+                 LSTM - ewma: +0.0001 (better in 6/10); LSTM - ridge_nb: +0.0004 (better in 9/10)  -> criterion met: True
+EVALUATION N=16 reads only             : oracle 0.4261  last 0.4214  recent_window 0.3608  ewma 0.4217  ridge_nb 0.4212  lstm 0.4218
+                 LSTM - ewma: +0.0001 (better in 6/10); LSTM - ridge_nb: +0.0006 (better in 8/10)  -> criterion met: True
+EVALUATION N=32 reads+writes [primary] : oracle 0.3613  last 0.3603  recent_window 0.3293  ewma 0.3605  ridge_nb 0.3605  lstm 0.3605
+                 LSTM - ewma: +0.0000 (better in 6/10); LSTM - ridge_nb: +0.0001 (better in 8/10)  -> criterion met: True
+EVALUATION N=32 reads only             : oracle 0.4809  last 0.4793  recent_window 0.4283  ewma 0.4796  ridge_nb 0.4796  lstm 0.4796
+                 LSTM - ewma: +0.0001 (better in 7/10); LSTM - ridge_nb: +0.0001 (better in 8/10)  -> criterion met: True
+H=10 finished in 375s
+
+################ lead time H = 20 windows (10 min); input = 8 steps of 1 window(s) ################
+ridge_nb fitted on all training windows; EWMA alpha chosen on validation (N=16): 0.5  (74s)
+LSTM training samples 2939904, validation samples 368640, device cuda
+  LSTM hidden=32 layers=1 epochs=12 hot_weight=0.0: val_loss=0.0081 val_gate_rw(N=16)=0.3269 (27s)
+  LSTM hidden=64 layers=1 epochs=12 hot_weight=0.5: val_loss=0.0277 val_gate_rw(N=16)=0.3270 (51s)
+  LSTM hidden=64 layers=2 epochs=15 hot_weight=0.5: val_loss=0.0276 val_gate_rw(N=16)=0.3271 (169s)
+  selected on validation: hidden=64 layers=2
+VALIDATION N= 3 reads+writes [primary] : oracle 0.0970  last 0.0948  recent_window 0.0670  ewma 0.0948  ridge_nb 0.0946  lstm 0.0948
+                 LSTM - ewma: -0.0000 (better in 4/10); LSTM - ridge_nb: +0.0001 (better in 6/10)  -> criterion met: False
+VALIDATION N= 3 reads only             : oracle 0.1282  last 0.1250  recent_window 0.0884  ewma 0.1251  ridge_nb 0.1248  lstm 0.1251
+                 LSTM - ewma: -0.0000 (better in 4/10); LSTM - ridge_nb: +0.0002 (better in 6/10)  -> criterion met: False
+VALIDATION N=16 reads+writes [primary] : oracle 0.3320  last 0.3268  recent_window 0.2520  ewma 0.3269  ridge_nb 0.3266  lstm 0.3271
+                 LSTM - ewma: +0.0002 (better in 5/10); LSTM - ridge_nb: +0.0005 (better in 10/10)  -> criterion met: False
+VALIDATION N=16 reads only             : oracle 0.4395  last 0.4319  recent_window 0.3225  ewma 0.4320  ridge_nb 0.4316  lstm 0.4324
+                 LSTM - ewma: +0.0004 (better in 5/10); LSTM - ridge_nb: +0.0009 (better in 10/10)  -> criterion met: False
+VALIDATION N=32 reads+writes [primary] : oracle 0.3622  last 0.3608  recent_window 0.2929  ewma 0.3609  ridge_nb 0.3607  lstm 0.3609
+                 LSTM - ewma: +0.0001 (better in 7/10); LSTM - ridge_nb: +0.0002 (better in 8/10)  -> criterion met: True
+VALIDATION N=32 reads only             : oracle 0.4840  last 0.4816  recent_window 0.3774  ewma 0.4818  ridge_nb 0.4816  lstm 0.4819
+                 LSTM - ewma: +0.0001 (better in 7/10); LSTM - ridge_nb: +0.0002 (better in 9/10)  -> criterion met: True
+EVALUATION N= 3 reads+writes [primary] : oracle 0.0791  last 0.0766  recent_window 0.0525  ewma 0.0768  ridge_nb 0.0768  lstm 0.0773
+                 LSTM - ewma: +0.0005 (better in 6/10); LSTM - ridge_nb: +0.0005 (better in 8/10)  -> criterion met: True
+EVALUATION N= 3 reads only             : oracle 0.1058  last 0.1024  recent_window 0.0699  ewma 0.1027  ridge_nb 0.1026  lstm 0.1033
+                 LSTM - ewma: +0.0006 (better in 6/10); LSTM - ridge_nb: +0.0006 (better in 8/10)  -> criterion met: True
+EVALUATION N=16 reads+writes [primary] : oracle 0.3254  last 0.3197  recent_window 0.2293  ewma 0.3198  ridge_nb 0.3194  lstm 0.3200
+                 LSTM - ewma: +0.0002 (better in 7/10); LSTM - ridge_nb: +0.0007 (better in 9/10)  -> criterion met: True
+EVALUATION N=16 reads only             : oracle 0.4261  last 0.4177  recent_window 0.2903  ewma 0.4179  ridge_nb 0.4173  lstm 0.4182
+                 LSTM - ewma: +0.0003 (better in 7/10); LSTM - ridge_nb: +0.0010 (better in 9/10)  -> criterion met: True
+EVALUATION N=32 reads+writes [primary] : oracle 0.3613  last 0.3594  recent_window 0.2720  ewma 0.3596  ridge_nb 0.3595  lstm 0.3598
+                 LSTM - ewma: +0.0001 (better in 8/10); LSTM - ridge_nb: +0.0002 (better in 9/10)  -> criterion met: True
+EVALUATION N=32 reads only             : oracle 0.4809  last 0.4780  recent_window 0.3443  ewma 0.4783  ridge_nb 0.4782  lstm 0.4785
+                 LSTM - ewma: +0.0002 (better in 8/10); LSTM - ridge_nb: +0.0003 (better in 9/10)  -> criterion met: True
+H=20 finished in 416s
+
+################ lead time H = 60 windows (30 min); input = 8 steps of 15 window(s) ################
+ridge_nb fitted on all training windows; EWMA alpha chosen on validation (N=16): 0.5  (78s)
+LSTM training samples 2888192, validation samples 363520, device cuda
+  LSTM hidden=32 layers=1 epochs=12 hot_weight=0.0: val_loss=0.0165 val_gate_rw(N=16)=0.3166 (26s)
+  LSTM hidden=64 layers=1 epochs=12 hot_weight=0.5: val_loss=0.0762 val_gate_rw(N=16)=0.3169 (50s)
+  LSTM hidden=64 layers=2 epochs=15 hot_weight=0.5: val_loss=0.0753 val_gate_rw(N=16)=0.3174 (187s)
+  selected on validation: hidden=64 layers=2
+VALIDATION N= 3 reads+writes [primary] : oracle 0.0970  last 0.0909  recent_window 0.0477  ewma 0.0909  ridge_nb 0.0906  lstm 0.0906
+                 LSTM - ewma: -0.0003 (better in 4/10); LSTM - ridge_nb: +0.0000 (better in 5/10)  -> criterion met: False
+VALIDATION N= 3 reads only             : oracle 0.1282  last 0.1198  recent_window 0.0629  ewma 0.1198  ridge_nb 0.1194  lstm 0.1196
+                 LSTM - ewma: -0.0002 (better in 5/10); LSTM - ridge_nb: +0.0002 (better in 5/10)  -> criterion met: False
+VALIDATION N=16 reads+writes [primary] : oracle 0.3320  last 0.3169  recent_window 0.1728  ewma 0.3169  ridge_nb 0.3158  lstm 0.3174
+                 LSTM - ewma: +0.0005 (better in 5/10); LSTM - ridge_nb: +0.0015 (better in 6/10)  -> criterion met: False
+VALIDATION N=16 reads only             : oracle 0.4395  last 0.4180  recent_window 0.2165  ewma 0.4181  ridge_nb 0.4166  lstm 0.4187
+                 LSTM - ewma: +0.0005 (better in 5/10); LSTM - ridge_nb: +0.0021 (better in 8/10)  -> criterion met: False
+VALIDATION N=32 reads+writes [primary] : oracle 0.3622  last 0.3572  recent_window 0.2012  ewma 0.3573  ridge_nb 0.3570  lstm 0.3576
+                 LSTM - ewma: +0.0004 (better in 6/10); LSTM - ridge_nb: +0.0006 (better in 9/10)  -> criterion met: True
+VALIDATION N=32 reads only             : oracle 0.4840  last 0.4763  recent_window 0.2522  ewma 0.4765  ridge_nb 0.4761  lstm 0.4770
+                 LSTM - ewma: +0.0005 (better in 8/10); LSTM - ridge_nb: +0.0009 (better in 8/10)  -> criterion met: True
+EVALUATION N= 3 reads+writes [primary] : oracle 0.0791  last 0.0722  recent_window 0.0387  ewma 0.0723  ridge_nb 0.0718  lstm 0.0728
+                 LSTM - ewma: +0.0004 (better in 5/10); LSTM - ridge_nb: +0.0010 (better in 6/10)  -> criterion met: False
+EVALUATION N= 3 reads only             : oracle 0.1058  last 0.0966  recent_window 0.0515  ewma 0.0967  ridge_nb 0.0961  lstm 0.0970
+                 LSTM - ewma: +0.0003 (better in 4/10); LSTM - ridge_nb: +0.0009 (better in 5/10)  -> criterion met: False
+EVALUATION N=16 reads+writes [primary] : oracle 0.3254  last 0.3086  recent_window 0.1563  ewma 0.3087  ridge_nb 0.3076  lstm 0.3100
+                 LSTM - ewma: +0.0013 (better in 7/10); LSTM - ridge_nb: +0.0024 (better in 9/10)  -> criterion met: True
+EVALUATION N=16 reads only             : oracle 0.4261  last 0.4022  recent_window 0.1940  ewma 0.4024  ridge_nb 0.4008  lstm 0.4042
+                 LSTM - ewma: +0.0018 (better in 7/10); LSTM - ridge_nb: +0.0034 (better in 8/10)  -> criterion met: True
+EVALUATION N=32 reads+writes [primary] : oracle 0.3613  last 0.3557  recent_window 0.1822  ewma 0.3559  ridge_nb 0.3556  lstm 0.3567
+                 LSTM - ewma: +0.0008 (better in 8/10); LSTM - ridge_nb: +0.0011 (better in 9/10)  -> criterion met: True
+EVALUATION N=32 reads only             : oracle 0.4809  last 0.4724  recent_window 0.2228  ewma 0.4727  ridge_nb 0.4723  lstm 0.4740
+                 LSTM - ewma: +0.0013 (better in 8/10); LSTM - ridge_nb: +0.0017 (better in 9/10)  -> criterion met: True
+H=60 finished in 440s
+
+################ lead time H = 120 windows (60 min); input = 8 steps of 15 window(s) ################
+ridge_nb fitted on all training windows; EWMA alpha chosen on validation (N=16): 0.5  (74s)
+LSTM training samples 2867712, validation samples 360960, device cuda
+  LSTM hidden=32 layers=1 epochs=12 hot_weight=0.0: val_loss=0.0272 val_gate_rw(N=16)=0.3044 (24s)
+  LSTM hidden=64 layers=1 epochs=12 hot_weight=0.5: val_loss=0.1347 val_gate_rw(N=16)=0.3047 (56s)
+  LSTM hidden=64 layers=2 epochs=15 hot_weight=0.5: val_loss=0.1346 val_gate_rw(N=16)=0.3052 (167s)
+  selected on validation: hidden=64 layers=2
+VALIDATION N= 3 reads+writes [primary] : oracle 0.0970  last 0.0856  recent_window 0.0408  ewma 0.0856  ridge_nb 0.0851  lstm 0.0855
+                 LSTM - ewma: -0.0002 (better in 3/10); LSTM - ridge_nb: +0.0003 (better in 6/10)  -> criterion met: False
+VALIDATION N= 3 reads only             : oracle 0.1282  last 0.1129  recent_window 0.0537  ewma 0.1129  ridge_nb 0.1124  lstm 0.1128
+                 LSTM - ewma: -0.0001 (better in 3/10); LSTM - ridge_nb: +0.0004 (better in 6/10)  -> criterion met: False
+VALIDATION N=16 reads+writes [primary] : oracle 0.3320  last 0.3027  recent_window 0.1446  ewma 0.3028  ridge_nb 0.3022  lstm 0.3052
+                 LSTM - ewma: +0.0024 (better in 8/10); LSTM - ridge_nb: +0.0030 (better in 8/10)  -> criterion met: True
+VALIDATION N=16 reads only             : oracle 0.4395  last 0.3982  recent_window 0.1801  ewma 0.3984  ridge_nb 0.3973  lstm 0.4014
+                 LSTM - ewma: +0.0030 (better in 8/10); LSTM - ridge_nb: +0.0041 (better in 8/10)  -> criterion met: True
+VALIDATION N=32 reads+writes [primary] : oracle 0.3622  last 0.3516  recent_window 0.1687  ewma 0.3517  ridge_nb 0.3517  lstm 0.3534
+                 LSTM - ewma: +0.0017 (better in 9/10); LSTM - ridge_nb: +0.0016 (better in 9/10)  -> criterion met: True
+VALIDATION N=32 reads only             : oracle 0.4840  last 0.4683  recent_window 0.2099  ewma 0.4684  ridge_nb 0.4684  lstm 0.4707
+                 LSTM - ewma: +0.0023 (better in 10/10); LSTM - ridge_nb: +0.0023 (better in 7/10)  -> criterion met: True
+EVALUATION N= 3 reads+writes [primary] : oracle 0.0791  last 0.0659  recent_window 0.0335  ewma 0.0661  ridge_nb 0.0657  lstm 0.0658
+                 LSTM - ewma: -0.0003 (better in 2/10); LSTM - ridge_nb: +0.0001 (better in 4/10)  -> criterion met: False
+EVALUATION N= 3 reads only             : oracle 0.1058  last 0.0880  recent_window 0.0446  ewma 0.0882  ridge_nb 0.0877  lstm 0.0879
+                 LSTM - ewma: -0.0003 (better in 2/10); LSTM - ridge_nb: +0.0002 (better in 4/10)  -> criterion met: False
+EVALUATION N=16 reads+writes [primary] : oracle 0.3254  last 0.2922  recent_window 0.1318  ewma 0.2925  ridge_nb 0.2916  lstm 0.2970
+                 LSTM - ewma: +0.0045 (better in 8/10); LSTM - ridge_nb: +0.0054 (better in 9/10)  -> criterion met: True
+EVALUATION N=16 reads only             : oracle 0.4261  last 0.3793  recent_window 0.1629  ewma 0.3797  ridge_nb 0.3789  lstm 0.3856
+                 LSTM - ewma: +0.0059 (better in 8/10); LSTM - ridge_nb: +0.0066 (better in 8/10)  -> criterion met: True
+EVALUATION N=32 reads+writes [primary] : oracle 0.3613  last 0.3493  recent_window 0.1532  ewma 0.3497  ridge_nb 0.3495  lstm 0.3526
+                 LSTM - ewma: +0.0030 (better in 10/10); LSTM - ridge_nb: +0.0032 (better in 10/10)  -> criterion met: True
+EVALUATION N=32 reads only             : oracle 0.4809  last 0.4626  recent_window 0.1858  ewma 0.4633  ridge_nb 0.4629  lstm 0.4676
+                 LSTM - ewma: +0.0043 (better in 10/10); LSTM - ridge_nb: +0.0047 (better in 10/10)  -> criterion met: True
+H=120 finished in 418s
+
+done in 2767s

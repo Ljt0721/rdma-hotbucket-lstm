@@ -1,0 +1,124 @@
+14:59:04 start: C:\Users\csqlj\Downloads\未确认 242134.crdownload; already saved days: []
+14:59:05 0.00 billion rows, day 1, 2.1 M rows/s
+15:00:24 0.20 billion rows, day 1, 2.5 M rows/s
+15:01:44 0.40 billion rows, day 1, 2.5 M rows/s
+15:02:45 saved day_20200101: 11,029,044 (minute, device, region) rows, 50,193,985 reads, 475,365,394 writes
+15:03:14 0.60 billion rows, day 2, 2.4 M rows/s
+15:04:31 0.80 billion rows, day 2, 2.4 M rows/s
+15:04:32 0.80 billion rows, day 2, 2.4 M rows/s
+15:05:52 1.00 billion rows, day 2, 2.5 M rows/s
+15:05:52 1.00 billion rows, day 2, 2.5 M rows/s
+15:06:42 saved day_20200102: 11,237,429 (minute, device, region) rows, 71,294,234 reads, 498,780,977 writes
+15:07:23 1.20 billion rows, day 3, 2.4 M rows/s
+15:08:41 1.40 billion rows, day 3, 2.4 M rows/s
+15:08:41 1.40 billion rows, day 3, 2.4 M rows/s
+15:10:01 1.60 billion rows, day 3, 2.4 M rows/s
+15:10:02 1.60 billion rows, day 3, 2.4 M rows/s
+15:10:43 saved day_20200103: 11,291,553 (minute, device, region) rows, 67,687,062 reads, 513,898,614 writes
+15:11:30 1.80 billion rows, day 4, 2.4 M rows/s
+15:12:48 2.00 billion rows, day 4, 2.4 M rows/s
+15:14:06 2.20 billion rows, day 4, 2.4 M rows/s
+15:14:21 saved day_20200104: 10,743,688 (minute, device, region) rows, 54,023,190 reads, 479,014,637 writes
+15:15:34 2.40 billion rows, day 5, 2.4 M rows/s
+15:16:55 2.60 billion rows, day 5, 2.4 M rows/s
+15:18:03 saved day_20200105: 10,655,410 (minute, device, region) rows, 38,865,401 reads, 489,815,398 writes
+15:18:26 2.80 billion rows, day 6, 2.4 M rows/s
+15:19:42 3.00 billion rows, day 6, 2.4 M rows/s
+15:21:01 3.20 billion rows, day 6, 2.4 M rows/s
+15:22:01 saved day_20200106: 10,894,433 (minute, device, region) rows, 67,182,701 reads, 512,327,731 writes
+15:22:32 3.40 billion rows, day 7, 2.4 M rows/s
+15:23:50 3.60 billion rows, day 7, 2.4 M rows/s
+15:25:08 3.80 billion rows, day 7, 2.4 M rows/s
+15:25:09 3.80 billion rows, day 7, 2.4 M rows/s
+15:25:54 saved day_20200107: 10,970,622 (minute, device, region) rows, 62,985,080 reads, 502,466,618 writes
+15:26:39 4.00 billion rows, day 8, 2.4 M rows/s
+15:27:58 4.20 billion rows, day 8, 2.4 M rows/s
+15:29:17 4.40 billion rows, day 8, 2.4 M rows/s
+15:29:50 saved day_20200108: 10,904,765 (minute, device, region) rows, 59,885,035 reads, 508,820,157 writes
+15:30:45 4.60 billion rows, day 9, 2.4 M rows/s
+15:32:03 4.80 billion rows, day 9, 2.4 M rows/s
+15:33:24 5.00 billion rows, day 9, 2.4 M rows/s
+15:33:48 saved day_20200109: 10,899,627 (minute, device, region) rows, 62,968,465 reads, 514,450,165 writes
+15:34:53 5.20 billion rows, day 10, 2.4 M rows/s
+15:36:13 5.40 billion rows, day 10, 2.4 M rows/s
+15:37:42 saved day_20200110: 10,863,428 (minute, device, region) rows, 58,309,182 reads, 504,770,979 writes
+15:37:45 5.60 billion rows, day 11, 2.4 M rows/s
+15:38:58 5.80 billion rows, day 11, 2.4 M rows/s
+15:38:59 5.80 billion rows, day 11, 2.4 M rows/s
+15:40:15 6.00 billion rows, day 11, 2.4 M rows/s
+15:41:26 saved day_20200111: 10,796,359 (minute, device, region) rows, 60,936,657 reads, 497,349,532 writes
+15:41:44 6.20 billion rows, day 12, 2.4 M rows/s
+15:42:56 6.40 billion rows, day 12, 2.4 M rows/s
+15:44:38 6.60 billion rows, day 12, 2.4 M rows/s
+15:47:44 saved day_20200112: 10,691,837 (minute, device, region) rows, 59,361,657 reads, 477,151,998 writes
+15:48:26 6.80 billion rows, day 13, 2.3 M rows/s
+15:48:27 6.80 billion rows, day 13, 2.3 M rows/s
+15:49:47 7.00 billion rows, day 13, 2.3 M rows/s
+15:49:47 7.00 billion rows, day 13, 2.3 M rows/s
+15:51:09 7.20 billion rows, day 13, 2.3 M rows/s
+15:51:10 7.20 billion rows, day 13, 2.3 M rows/s
+15:51:39 saved day_20200113: 10,840,216 (minute, device, region) rows, 68,331,250 reads, 484,627,522 writes
+15:52:41 7.40 billion rows, day 14, 2.3 M rows/s
+15:52:42 7.40 billion rows, day 14, 2.3 M rows/s
+15:54:06 7.60 billion rows, day 14, 2.3 M rows/s
+15:54:07 7.60 billion rows, day 14, 2.3 M rows/s
+15:55:31 7.80 billion rows, day 14, 2.3 M rows/s
+15:55:32 7.80 billion rows, day 14, 2.3 M rows/s
+15:55:50 saved day_20200114: 10,832,744 (minute, device, region) rows, 81,663,801 reads, 488,601,429 writes
+15:57:11 8.00 billion rows, day 15, 2.3 M rows/s
+15:58:43 8.20 billion rows, day 15, 2.3 M rows/s
+16:00:12 8.40 billion rows, day 15, 2.3 M rows/s
+16:01:15 saved day_20200115: 10,861,662 (minute, device, region) rows, 196,197,185 reads, 506,510,266 writes
+16:01:55 8.60 billion rows, day 16, 2.3 M rows/s
+16:03:27 8.80 billion rows, day 16, 2.3 M rows/s
+16:03:28 8.80 billion rows, day 16, 2.3 M rows/s
+16:05:00 9.00 billion rows, day 16, 2.3 M rows/s
+16:06:41 9.20 billion rows, day 16, 2.3 M rows/s
+16:07:28 saved day_20200116: 11,103,477 (minute, device, region) rows, 220,335,056 reads, 519,551,878 writes
+16:09:06 9.40 billion rows, day 17, 2.2 M rows/s
+16:11:25 9.60 billion rows, day 17, 2.2 M rows/s
+16:13:07 9.80 billion rows, day 17, 2.2 M rows/s
+16:14:33 10.00 billion rows, day 17, 2.2 M rows/s
+16:14:47 saved day_20200117: 11,162,645 (minute, device, region) rows, 231,919,060 reads, 516,030,486 writes
+16:16:17 10.20 billion rows, day 18, 2.2 M rows/s
+16:17:48 10.40 billion rows, day 18, 2.2 M rows/s
+16:17:49 10.40 billion rows, day 18, 2.2 M rows/s
+16:19:26 10.60 billion rows, day 18, 2.2 M rows/s
+16:21:04 saved day_20200118: 11,112,379 (minute, device, region) rows, 253,481,600 reads, 510,774,239 writes
+16:21:21 10.80 billion rows, day 19, 2.2 M rows/s
+16:21:21 10.80 billion rows, day 19, 2.2 M rows/s
+16:22:59 11.00 billion rows, day 19, 2.2 M rows/s
+16:24:39 11.20 billion rows, day 19, 2.2 M rows/s
+16:24:40 11.20 billion rows, day 19, 2.2 M rows/s
+16:26:15 11.40 billion rows, day 19, 2.2 M rows/s
+16:27:35 saved day_20200119: 10,935,783 (minute, device, region) rows, 243,959,454 reads, 523,094,461 writes
+16:28:06 11.60 billion rows, day 20, 2.2 M rows/s
+16:29:43 11.80 billion rows, day 20, 2.2 M rows/s
+16:31:20 12.00 billion rows, day 20, 2.2 M rows/s
+16:31:21 12.00 billion rows, day 20, 2.2 M rows/s
+16:32:56 12.20 billion rows, day 20, 2.2 M rows/s
+16:33:49 saved day_20200120: 10,821,668 (minute, device, region) rows, 245,752,659 reads, 506,884,037 writes
+16:34:37 12.40 billion rows, day 21, 2.2 M rows/s
+16:34:38 12.40 billion rows, day 21, 2.2 M rows/s
+16:36:09 12.60 billion rows, day 21, 2.2 M rows/s
+16:36:09 12.60 billion rows, day 21, 2.2 M rows/s
+16:37:41 12.80 billion rows, day 21, 2.2 M rows/s
+16:39:14 13.00 billion rows, day 21, 2.2 M rows/s
+16:39:35 saved day_20200121: 10,637,247 (minute, device, region) rows, 254,471,169 reads, 480,961,387 writes
+16:40:56 13.20 billion rows, day 22, 2.2 M rows/s
+16:42:25 13.40 billion rows, day 22, 2.2 M rows/s
+16:43:55 13.60 billion rows, day 22, 2.2 M rows/s
+16:45:19 saved day_20200122: 10,633,793 (minute, device, region) rows, 245,901,714 reads, 480,475,697 writes
+16:45:43 13.80 billion rows, day 23, 2.2 M rows/s
+16:47:35 14.00 billion rows, day 23, 2.2 M rows/s
+16:49:10 14.20 billion rows, day 23, 2.1 M rows/s
+16:50:32 14.40 billion rows, day 23, 2.2 M rows/s
+16:51:11 saved day_20200123: 10,799,479 (minute, device, region) rows, 244,643,085 reads, 468,445,506 writes
+16:52:05 14.60 billion rows, day 24, 2.2 M rows/s
+16:53:51 14.80 billion rows, day 24, 2.1 M rows/s
+16:55:52 15.00 billion rows, day 24, 2.1 M rows/s
+16:57:12 saved day_20200124: 10,775,839 (minute, device, region) rows, 239,485,074 reads, 449,663,405 writes
+16:57:45 15.20 billion rows, day 25, 2.1 M rows/s
+16:57:57 reached the end of the downloaded data (ReadError); keeping complete days only
+16:57:59 saved day_20200125_PARTIAL: 1,095,732 (minute, device, region) rows, 26,085,854 reads, 43,624,061 writes
+16:57:59 finished: 15,219,376,184 rows in 7135s

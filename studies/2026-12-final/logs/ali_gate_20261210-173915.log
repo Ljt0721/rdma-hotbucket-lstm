@@ -1,0 +1,95 @@
+pre-registered protocol: alibaba/PROTOCOL_CN.md; leads [1, 3, 6, 12] ; evaluation opened: True
+
+######## lead H = 1 windows (5 min) ########
+EWMA alpha chosen on validation (N=16): 0.9
+LSTM training samples 1910784, validation samples 294912, device cuda
+  LSTM hidden=32 layers=1: val_loss=0.0993 val_gate(N=16)=0.2061 (25s)
+  LSTM hidden=64 layers=1: val_loss=0.0945 val_gate(N=16)=0.2063 (45s)
+  LSTM hidden=64 layers=2: val_loss=0.0960 val_gate(N=16)=0.2054 (83s)
+VALIDATION N=16: oracle 0.2165  last 0.2088  recent_window 0.2082  ewma 0.2087  yesterday 0.0492  ridge 0.2073  lstm 0.2063
+                 LSTM - ewma: -0.0024 (better in 0/4 hash layouts)
+                 LSTM - yesterday: +0.1571 (better in 4/4 hash layouts)
+                 LSTM - ridge: -0.0010 (better in 1/4 hash layouts)
+VALIDATION N=32: oracle 0.2878  last 0.2793  recent_window 0.2785  ewma 0.2793  yesterday 0.0643  ridge 0.2788  lstm 0.2773
+                 LSTM - ewma: -0.0020 (better in 0/4 hash layouts)
+                 LSTM - yesterday: +0.2129 (better in 4/4 hash layouts)
+                 LSTM - ridge: -0.0015 (better in 0/4 hash layouts)
+EVALUATION N=16: oracle 0.2692  last 0.2673  recent_window 0.2668  ewma 0.2674  yesterday 0.2294  ridge 0.2676  lstm 0.2674
+                 LSTM - ewma: -0.0000 (better in 2/4 hash layouts)
+                 LSTM - yesterday: +0.0380 (better in 4/4 hash layouts)
+                 LSTM - ridge: -0.0002 (better in 1/4 hash layouts)
+EVALUATION N=32: oracle 0.3297  last 0.3276  recent_window 0.3269  ewma 0.3277  yesterday 0.2799  ridge 0.3278  lstm 0.3275
+                 LSTM - ewma: -0.0002 (better in 2/4 hash layouts)
+                 LSTM - yesterday: +0.0476 (better in 4/4 hash layouts)
+                 LSTM - ridge: -0.0003 (better in 0/4 hash layouts)
+
+######## lead H = 3 windows (15 min) ########
+EWMA alpha chosen on validation (N=16): 0.9
+LSTM training samples 1909760, validation samples 294912, device cuda
+  LSTM hidden=32 layers=1: val_loss=0.1460 val_gate(N=16)=0.1485 (14s)
+  LSTM hidden=64 layers=1: val_loss=0.1420 val_gate(N=16)=0.1561 (40s)
+  LSTM hidden=64 layers=2: val_loss=0.1455 val_gate(N=16)=0.1530 (88s)
+VALIDATION N=16: oracle 0.2165  last 0.1781  recent_window 0.1764  ewma 0.1780  yesterday 0.0492  ridge 0.1504  lstm 0.1561
+                 LSTM - ewma: -0.0219 (better in 0/4 hash layouts)
+                 LSTM - yesterday: +0.1069 (better in 4/4 hash layouts)
+                 LSTM - ridge: +0.0057 (better in 4/4 hash layouts)
+VALIDATION N=32: oracle 0.2878  last 0.2394  recent_window 0.2379  ewma 0.2396  yesterday 0.0643  ridge 0.2134  lstm 0.2109
+                 LSTM - ewma: -0.0287 (better in 0/4 hash layouts)
+                 LSTM - yesterday: +0.1465 (better in 4/4 hash layouts)
+                 LSTM - ridge: -0.0026 (better in 1/4 hash layouts)
+EVALUATION N=16: oracle 0.2692  last 0.2664  recent_window 0.2651  ewma 0.2664  yesterday 0.2294  ridge 0.2661  lstm 0.2664
+                 LSTM - ewma: -0.0000 (better in 2/4 hash layouts)
+                 LSTM - yesterday: +0.0370 (better in 4/4 hash layouts)
+                 LSTM - ridge: +0.0003 (better in 4/4 hash layouts)
+EVALUATION N=32: oracle 0.3297  last 0.3260  recent_window 0.3245  ewma 0.3262  yesterday 0.2799  ridge 0.3260  lstm 0.3258
+                 LSTM - ewma: -0.0004 (better in 2/4 hash layouts)
+                 LSTM - yesterday: +0.0459 (better in 4/4 hash layouts)
+                 LSTM - ridge: -0.0002 (better in 1/4 hash layouts)
+
+######## lead H = 6 windows (30 min) ########
+EWMA alpha chosen on validation (N=16): 0.7
+LSTM training samples 1907712, validation samples 294912, device cuda
+  LSTM hidden=32 layers=1: val_loss=0.1866 val_gate(N=16)=0.1305 (18s)
+  LSTM hidden=64 layers=1: val_loss=0.1749 val_gate(N=16)=0.1339 (38s)
+  LSTM hidden=64 layers=2: val_loss=0.1726 val_gate(N=16)=0.1333 (82s)
+VALIDATION N=16: oracle 0.2165  last 0.1434  recent_window 0.1403  ewma 0.1433  yesterday 0.0492  ridge 0.1313  lstm 0.1339
+                 LSTM - ewma: -0.0095 (better in 0/4 hash layouts)
+                 LSTM - yesterday: +0.0846 (better in 4/4 hash layouts)
+                 LSTM - ridge: +0.0025 (better in 4/4 hash layouts)
+VALIDATION N=32: oracle 0.2878  last 0.1932  recent_window 0.1912  ewma 0.1938  yesterday 0.0643  ridge 0.1834  lstm 0.1782
+                 LSTM - ewma: -0.0156 (better in 0/4 hash layouts)
+                 LSTM - yesterday: +0.1139 (better in 4/4 hash layouts)
+                 LSTM - ridge: -0.0052 (better in 0/4 hash layouts)
+EVALUATION N=16: oracle 0.2692  last 0.2655  recent_window 0.2623  ewma 0.2657  yesterday 0.2294  ridge 0.2652  lstm 0.2649
+                 LSTM - ewma: -0.0008 (better in 1/4 hash layouts)
+                 LSTM - yesterday: +0.0355 (better in 4/4 hash layouts)
+                 LSTM - ridge: -0.0003 (better in 1/4 hash layouts)
+EVALUATION N=32: oracle 0.3297  last 0.3251  recent_window 0.3214  ewma 0.3252  yesterday 0.2799  ridge 0.3248  lstm 0.3241
+                 LSTM - ewma: -0.0011 (better in 1/4 hash layouts)
+                 LSTM - yesterday: +0.0443 (better in 4/4 hash layouts)
+                 LSTM - ridge: -0.0007 (better in 0/4 hash layouts)
+
+######## lead H = 12 windows (60 min) ########
+EWMA alpha chosen on validation (N=16): 0.9
+LSTM training samples 1904640, validation samples 294912, device cuda
+  LSTM hidden=32 layers=1: val_loss=0.1892 val_gate(N=16)=0.1274 (15s)
+  LSTM hidden=64 layers=1: val_loss=0.1872 val_gate(N=16)=0.1277 (35s)
+  LSTM hidden=64 layers=2: val_loss=0.1897 val_gate(N=16)=0.1273 (76s)
+VALIDATION N=16: oracle 0.2165  last 0.1282  recent_window 0.1205  ewma 0.1281  yesterday 0.0492  ridge 0.1278  lstm 0.1277
+                 LSTM - ewma: -0.0004 (better in 2/4 hash layouts)
+                 LSTM - yesterday: +0.0785 (better in 4/4 hash layouts)
+                 LSTM - ridge: -0.0001 (better in 3/4 hash layouts)
+VALIDATION N=32: oracle 0.2878  last 0.1734  recent_window 0.1676  ewma 0.1735  yesterday 0.0643  ridge 0.1747  lstm 0.1722
+                 LSTM - ewma: -0.0013 (better in 1/4 hash layouts)
+                 LSTM - yesterday: +0.1079 (better in 4/4 hash layouts)
+                 LSTM - ridge: -0.0024 (better in 0/4 hash layouts)
+EVALUATION N=16: oracle 0.2692  last 0.2644  recent_window 0.2517  ewma 0.2644  yesterday 0.2294  ridge 0.2646  lstm 0.2646
+                 LSTM - ewma: +0.0002 (better in 2/4 hash layouts)
+                 LSTM - yesterday: +0.0353 (better in 4/4 hash layouts)
+                 LSTM - ridge: +0.0001 (better in 3/4 hash layouts)
+EVALUATION N=32: oracle 0.3297  last 0.3236  recent_window 0.3139  ewma 0.3237  yesterday 0.2799  ridge 0.3239  lstm 0.3238
+                 LSTM - ewma: +0.0001 (better in 2/4 hash layouts)
+                 LSTM - yesterday: +0.0439 (better in 4/4 hash layouts)
+                 LSTM - ridge: -0.0001 (better in 2/4 hash layouts)
+
+done in 807 s; LSTM included

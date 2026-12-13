@@ -1,0 +1,103 @@
+pre-registered protocol: RULES_CN.md sections 6-7; leads [1, 5, 10, 20] ; evaluation opened: True
+
+################ lead time H = 1 windows (0.5 min) ################
+EWMA alpha chosen on validation (N=16): 0.9
+LSTM training samples 3031040, validation samples 378880, device cuda
+  LSTM hidden=32 layers=1 epochs=12 hot_weight=0.0: val_loss=0.0106 val_gate(N=16)=0.3334 (127s)
+  LSTM hidden=64 layers=1 epochs=12 hot_weight=0.5: val_loss=0.0179 val_gate(N=16)=0.3336 (224s)
+  LSTM hidden=64 layers=2 epochs=15 hot_weight=0.5: val_loss=0.0177 val_gate(N=16)=0.3338 (5168s)
+VALIDATION N= 3: oracle 0.0511  last 0.0501  recent_window 0.0490  ewma 0.0503  ridge_nb 0.0501  lstm 0.0502
+                 LSTM - ewma: -0.0001 (better in 4/10 scenarios)
+                 LSTM - ridge_nb: +0.0001 (better in 6/10 scenarios)
+VALIDATION N=16: oracle 0.3370  last 0.3327  recent_window 0.3294  ewma 0.3328  ridge_nb 0.3323  lstm 0.3338
+                 LSTM - ewma: +0.0010 (better in 7/10 scenarios)
+                 LSTM - ridge_nb: +0.0015 (better in 10/10 scenarios)
+VALIDATION N=32: oracle 0.4344  last 0.4320  recent_window 0.4293  ewma 0.4321  ridge_nb 0.4321  lstm 0.4325
+                 LSTM - ewma: +0.0004 (better in 7/10 scenarios)
+                 LSTM - ridge_nb: +0.0004 (better in 6/10 scenarios)
+EVALUATION N= 3: oracle 0.0541  last 0.0529  recent_window 0.0523  ewma 0.0529  ridge_nb 0.0526  lstm 0.0533
+                 LSTM - ewma: +0.0004 (better in 8/10 scenarios)
+                 LSTM - ridge_nb: +0.0006 (better in 8/10 scenarios)
+EVALUATION N=16: oracle 0.3284  last 0.3245  recent_window 0.3217  ewma 0.3245  ridge_nb 0.3232  lstm 0.3248
+                 LSTM - ewma: +0.0003 (better in 7/10 scenarios)
+                 LSTM - ridge_nb: +0.0016 (better in 10/10 scenarios)
+EVALUATION N=32: oracle 0.4316  last 0.4290  recent_window 0.4263  ewma 0.4289  ridge_nb 0.4286  lstm 0.4296
+                 LSTM - ewma: +0.0008 (better in 6/10 scenarios)
+                 LSTM - ridge_nb: +0.0010 (better in 9/10 scenarios)
+
+################ lead time H = 5 windows (2.5 min) ################
+EWMA alpha chosen on validation (N=16): 0.9
+LSTM training samples 3010560, validation samples 376320, device cuda
+  LSTM hidden=32 layers=1 epochs=12 hot_weight=0.0: val_loss=0.0171 val_gate(N=16)=0.3235 (96s)
+  LSTM hidden=64 layers=1 epochs=12 hot_weight=0.5: val_loss=0.0367 val_gate(N=16)=0.3240 (583s)
+  LSTM hidden=64 layers=2 epochs=15 hot_weight=0.5: val_loss=0.0360 val_gate(N=16)=0.3236 (23902s)
+VALIDATION N= 3: oracle 0.0511  last 0.0462  recent_window 0.0423  ewma 0.0463  ridge_nb 0.0479  lstm 0.0486
+                 LSTM - ewma: +0.0023 (better in 7/10 scenarios)
+                 LSTM - ridge_nb: +0.0007 (better in 5/10 scenarios)
+VALIDATION N=16: oracle 0.3370  last 0.3122  recent_window 0.2850  ewma 0.3116  ridge_nb 0.3210  lstm 0.3240
+                 LSTM - ewma: +0.0124 (better in 10/10 scenarios)
+                 LSTM - ridge_nb: +0.0031 (better in 8/10 scenarios)
+VALIDATION N=32: oracle 0.4344  last 0.4239  recent_window 0.3882  ewma 0.4237  ridge_nb 0.4275  lstm 0.4290
+                 LSTM - ewma: +0.0054 (better in 10/10 scenarios)
+                 LSTM - ridge_nb: +0.0015 (better in 9/10 scenarios)
+EVALUATION N= 3: oracle 0.0541  last 0.0478  recent_window 0.0454  ewma 0.0476  ridge_nb 0.0496  lstm 0.0506
+                 LSTM - ewma: +0.0030 (better in 9/10 scenarios)
+                 LSTM - ridge_nb: +0.0011 (better in 9/10 scenarios)
+EVALUATION N=16: oracle 0.3284  last 0.3039  recent_window 0.2771  ewma 0.3033  ridge_nb 0.3111  lstm 0.3170
+                 LSTM - ewma: +0.0136 (better in 10/10 scenarios)
+                 LSTM - ridge_nb: +0.0059 (better in 10/10 scenarios)
+EVALUATION N=32: oracle 0.4316  last 0.4167  recent_window 0.3850  ewma 0.4164  ridge_nb 0.4222  lstm 0.4243
+                 LSTM - ewma: +0.0079 (better in 10/10 scenarios)
+                 LSTM - ridge_nb: +0.0021 (better in 9/10 scenarios)
+
+################ lead time H = 10 windows (5 min) ################
+EWMA alpha chosen on validation (N=16): 0.9
+LSTM training samples 2990080, validation samples 373760, device cuda
+  LSTM hidden=32 layers=1 epochs=12 hot_weight=0.0: val_loss=0.0336 val_gate(N=16)=0.3038 (116s)
+  LSTM hidden=64 layers=1 epochs=12 hot_weight=0.5: val_loss=0.0858 val_gate(N=16)=0.3063 (429s)
+  LSTM hidden=64 layers=2 epochs=15 hot_weight=0.5: val_loss=0.0833 val_gate(N=16)=0.3067 (27499s)
+VALIDATION N= 3: oracle 0.0511  last 0.0377  recent_window 0.0358  ewma 0.0377  ridge_nb 0.0428  lstm 0.0443
+                 LSTM - ewma: +0.0066 (better in 10/10 scenarios)
+                 LSTM - ridge_nb: +0.0015 (better in 7/10 scenarios)
+VALIDATION N=16: oracle 0.3370  last 0.2639  recent_window 0.2291  ewma 0.2629  ridge_nb 0.2922  lstm 0.3067
+                 LSTM - ewma: +0.0439 (better in 10/10 scenarios)
+                 LSTM - ridge_nb: +0.0145 (better in 10/10 scenarios)
+VALIDATION N=32: oracle 0.4344  last 0.3875  recent_window 0.3182  ewma 0.3869  ridge_nb 0.4099  lstm 0.4173
+                 LSTM - ewma: +0.0304 (better in 10/10 scenarios)
+                 LSTM - ridge_nb: +0.0074 (better in 10/10 scenarios)
+EVALUATION N= 3: oracle 0.0541  last 0.0380  recent_window 0.0368  ewma 0.0378  ridge_nb 0.0428  lstm 0.0458
+                 LSTM - ewma: +0.0079 (better in 10/10 scenarios)
+                 LSTM - ridge_nb: +0.0030 (better in 9/10 scenarios)
+EVALUATION N=16: oracle 0.3284  last 0.2516  recent_window 0.2185  ewma 0.2505  ridge_nb 0.2805  lstm 0.2963
+                 LSTM - ewma: +0.0458 (better in 10/10 scenarios)
+                 LSTM - ridge_nb: +0.0159 (better in 10/10 scenarios)
+EVALUATION N=32: oracle 0.4316  last 0.3723  recent_window 0.3139  ewma 0.3711  ridge_nb 0.4006  lstm 0.4090
+                 LSTM - ewma: +0.0379 (better in 10/10 scenarios)
+                 LSTM - ridge_nb: +0.0084 (better in 10/10 scenarios)
+
+################ lead time H = 20 windows (10 min) ################
+EWMA alpha chosen on validation (N=16): 0.9
+LSTM training samples 2938880, validation samples 368640, device cuda
+  LSTM hidden=32 layers=1 epochs=12 hot_weight=0.0: val_loss=0.0828 val_gate(N=16)=0.2383 (23s)
+  LSTM hidden=64 layers=1 epochs=12 hot_weight=0.5: val_loss=0.2585 val_gate(N=16)=0.2450 (38s)
+  LSTM hidden=64 layers=2 epochs=15 hot_weight=0.5: val_loss=0.2499 val_gate(N=16)=0.2497 (95s)
+VALIDATION N= 3: oracle 0.0511  last 0.0221  recent_window 0.0234  ewma 0.0222  ridge_nb 0.0287  lstm 0.0351
+                 LSTM - ewma: +0.0129 (better in 10/10 scenarios)
+                 LSTM - ridge_nb: +0.0064 (better in 10/10 scenarios)
+VALIDATION N=16: oracle 0.3370  last 0.1652  recent_window 0.1400  ewma 0.1643  ridge_nb 0.2097  lstm 0.2497
+                 LSTM - ewma: +0.0853 (better in 10/10 scenarios)
+                 LSTM - ridge_nb: +0.0399 (better in 10/10 scenarios)
+VALIDATION N=32: oracle 0.4344  last 0.2539  recent_window 0.2008  ewma 0.2526  ridge_nb 0.3214  lstm 0.3608
+                 LSTM - ewma: +0.1082 (better in 10/10 scenarios)
+                 LSTM - ridge_nb: +0.0394 (better in 10/10 scenarios)
+EVALUATION N= 3: oracle 0.0541  last 0.0208  recent_window 0.0226  ewma 0.0207  ridge_nb 0.0291  lstm 0.0358
+                 LSTM - ewma: +0.0151 (better in 10/10 scenarios)
+                 LSTM - ridge_nb: +0.0067 (better in 9/10 scenarios)
+EVALUATION N=16: oracle 0.3284  last 0.1437  recent_window 0.1308  ewma 0.1430  ridge_nb 0.1909  lstm 0.2311
+                 LSTM - ewma: +0.0881 (better in 10/10 scenarios)
+                 LSTM - ridge_nb: +0.0403 (better in 10/10 scenarios)
+EVALUATION N=32: oracle 0.4316  last 0.2278  recent_window 0.1980  ewma 0.2270  ridge_nb 0.2956  lstm 0.3419
+                 LSTM - ewma: +0.1149 (better in 10/10 scenarios)
+                 LSTM - ridge_nb: +0.0463 (better in 10/10 scenarios)
+
+done in 59817 s; LSTM included

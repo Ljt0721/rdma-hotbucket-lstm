@@ -1,0 +1,21 @@
+pre-registered protocol: RULES_CN.md sections 6-7; leads [1, 10] ; evaluation opened: False
+
+################ lead time H = 1 windows (0.5 min) ################
+EWMA alpha chosen on validation (N=16): 0.9
+VALIDATION N= 3 [reads only]: oracle 0.0433  last 0.0414  recent_window 0.0407  ewma 0.0415  ridge_nb 0.0412
+VALIDATION N= 3 [reads+writes]: oracle 0.0241  last 0.0231  recent_window 0.0227  ewma 0.0231  ridge_nb 0.0230
+VALIDATION N=16 [reads only]: oracle 0.3132  last 0.3068  recent_window 0.3013  ewma 0.3069  ridge_nb 0.3054
+VALIDATION N=16 [reads+writes]: oracle 0.2029  last 0.1994  recent_window 0.1965  ewma 0.1994  ridge_nb 0.1984
+VALIDATION N=32 [reads only]: oracle 0.4187  last 0.4144  recent_window 0.4091  ewma 0.4145  ridge_nb 0.4146
+VALIDATION N=32 [reads+writes]: oracle 0.2751  last 0.2726  recent_window 0.2698  ewma 0.2727  ridge_nb 0.2728
+
+################ lead time H = 10 windows (5 min) ################
+EWMA alpha chosen on validation (N=16): 0.9
+VALIDATION N= 3 [reads only]: oracle 0.0433  last 0.0339  recent_window 0.0269  ewma 0.0339  ridge_nb 0.0359
+VALIDATION N= 3 [reads+writes]: oracle 0.0241  last 0.0189  recent_window 0.0154  ewma 0.0189  ridge_nb 0.0201
+VALIDATION N=16 [reads only]: oracle 0.3132  last 0.2603  recent_window 0.1902  ewma 0.2598  ridge_nb 0.2678
+VALIDATION N=16 [reads+writes]: oracle 0.2029  last 0.1718  recent_window 0.1313  ewma 0.1715  ridge_nb 0.1766
+VALIDATION N=32 [reads only]: oracle 0.4187  last 0.3802  recent_window 0.2751  ewma 0.3797  ridge_nb 0.3894
+VALIDATION N=32 [reads+writes]: oracle 0.2751  last 0.2539  recent_window 0.1947  ewma 0.2536  ridge_nb 0.2591
+
+done in 46 s; no PyTorch: LSTM skipped

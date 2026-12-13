@@ -1,0 +1,34 @@
+
+##### B=256, N=16, available days: [1, 2, 4, 6, 7, 8, 10, 11, 12, 13, 14]
+EWMA alpha chosen on validation: 0.7
+--- VALIDATION (days [10, 11]), mean over 4 hash layouts, hours used per layout: 23
+oracle           0.0479
+last             0.0453
+recent_window    0.0459
+ewma             0.0453
+yesterday        0.0420
+ridge_ar         0.0456
+--- EVALUATION (days [12, 13, 14]), mean over 4 hash layouts, hours used per layout: 72
+oracle           0.0462
+last             0.0457
+recent_window    0.0453
+ewma             0.0456
+yesterday        0.0446
+ridge_ar         0.0453
+
+##### B=512, N=32, available days: [1, 2, 4, 6, 7, 8, 10, 11, 12, 13, 14]
+EWMA alpha chosen on validation: 0.7
+--- VALIDATION (days [10, 11]), mean over 4 hash layouts, hours used per layout: 23
+oracle           0.0967
+last             0.0935
+recent_window    0.0928
+ewma             0.0935
+yesterday        0.0879
+ridge_ar         0.0947
+--- EVALUATION (days [12, 13, 14]), mean over 4 hash layouts, hours used per layout: 72
+oracle           0.0980
+last             0.0961
+recent_window    0.0961
+ewma             0.0966
+yesterday        0.0938
+ridge_ar         0.0966

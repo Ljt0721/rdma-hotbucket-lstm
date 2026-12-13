@@ -1,0 +1,22 @@
+EWMA alpha chosen on validation (N=16): 0.9
+
+=== VALIDATION scenarios 40-49, N=3: saving vs no replication (mean) ===
+oracle           0.0507
+last             0.0498
+recent_window    0.0487
+ewma             0.0499
+ridge_nb         0.0497
+
+=== VALIDATION scenarios 40-49, N=16: saving vs no replication (mean) ===
+oracle           0.3358
+last             0.3313
+recent_window    0.3279
+ewma             0.3314
+ridge_nb         0.3310
+
+=== VALIDATION scenarios 40-49, N=32: saving vs no replication (mean) ===
+oracle           0.4333
+last             0.4308
+recent_window    0.4279
+ewma             0.4309
+ridge_nb         0.4309

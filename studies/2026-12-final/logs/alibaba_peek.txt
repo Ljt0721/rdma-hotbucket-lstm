@@ -1,0 +1,17 @@
+member: alibaba_block_traces_2020 size(bytes, from header): 0
+member: alibaba_block_traces_2020/device_size.csv size(bytes, from header): 16282
+member: alibaba_block_traces_2020/README.txt size(bytes, from header): 167
+member: alibaba_block_traces_2020/io_traces.csv size(bytes, from header): 805827648401
+first lines:
+   0,R,126703661056,4096,1577808000000046
+   1,W,19496058880,77824,1577808000000426
+   2,W,9811763200,12288,1577808000000494
+   3,W,573190144,12288,1577808000000553
+   4,W,4184444928,4096,1577808000000573
+   0,R,126703644672,4096,1577808000000626
+   5,W,19546832896,4096,1577808000000809
+   6,W,573562880,12288,1577808000000908
+rows read: 5000000; distinct devices: 801; ops: {'R': 1585241, 'W': 3414759}
+timestamp range: 1577808000000046 .. 1577808579219933 (span 579219887 in raw units); timestamps going backwards: 0
+top devices by rows: [('12', 290057), ('32', 229397), ('38', 213789), ('679', 164928), ('4', 151698)]
+peek done in 5s
