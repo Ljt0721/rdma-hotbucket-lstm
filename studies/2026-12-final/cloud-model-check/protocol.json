@@ -1,0 +1,2291 @@
+{
+ "created": "2026-12-18",
+ "question": "Does the saturated-node evaluation model predict real wall-clock savings of replication?",
+ "setup": {
+  "buckets": 256,
+  "nodes": 3,
+  "keys_per_bucket": 4,
+  "gets_per_window": 1536,
+  "windows": 40,
+  "read_batch": 64,
+  "reps": 5,
+  "ttl": 1,
+  "arms": [
+   "none",
+   "oracle",
+   "ewma",
+   "oracle_k2",
+   "adverse"
+  ]
+ },
+ "outcome": "measured saving = 1 - T(arm)/T(none) in the same block, T = sum of read-batch elapsed time over windows 1..40 (replica installs reported separately and in a cost-inclusive variant)",
+ "criteria": {
+  "primary": "Pearson r between batch-level predicted saving and measured saving over the 48 (segment, non-none arm) cells >= 0.80",
+  "secondary": [
+   "sign agreement >= 80% for cells with |predicted| >= 1 percentage point",
+   "OLS slope of measured on window-level (thesis) predicted saving in [0.5, 1.5]: magnitude calibrated; otherwise direction only",
+   "cost-inclusive saving reported for every arm"
+  ],
+  "note": "If the primary criterion fails, the report states that the evaluation model is not validated on hardware at this scale."
+ },
+ "segments": {
+  "v1-50": {
+   "source": "cloud/battlefield/scenarios/scenario_050.npz",
+   "source_sha256": "5765c7b27297b490615dc55f98a6fee426e050b34ed83bd2f3ef1ea61b921557",
+   "first_window": 127,
+   "arms": {
+    "none": {
+     "copies": 0,
+     "plan_sha256": "2bf09d0dc324709c2558b1ff6a688ab1b8d2460b362e3d829ee21d864c12cac8",
+     "predicted_window_model": 0.0,
+     "predicted_batch_model": 0.0
+    },
+    "oracle": {
+     "copies": 40,
+     "plan_sha256": "9628c8d177cc23786891834f31c25ae95bd3261dea010284f68f2916cb48b3e3",
+     "predicted_window_model": -0.03333790957349447,
+     "predicted_batch_model": -0.005501222493887514
+    },
+    "ewma": {
+     "copies": 40,
+     "plan_sha256": "d0a21afaebef6c211755ae29cf12344eb1820b41bafdb7fb31dddcbfa9bc742c",
+     "predicted_window_model": -0.032742998352553565,
+     "predicted_batch_model": -0.005378973105134577
+    },
+    "oracle_k2": {
+     "copies": 80,
+     "plan_sha256": "e33d76f3e0731bb8d849188a6154d1a9f81a8d283b59b89b7bcd01aaeae164ff",
+     "predicted_window_model": -0.02100494233937389,
+     "predicted_batch_model": -0.0006112469437653534
+    },
+    "adverse": {
+     "copies": 40,
+     "plan_sha256": "c8807ee414b20cb9e5a379e2ca993597a63640b95cc8346589a023e1ef65c7e3",
+     "predicted_window_model": -0.09131887241442427,
+     "predicted_batch_model": -0.032722086389568084
+    }
+   },
+   "workload_sha256": "f37c4b940f59df9041aee3d7cad2527fb7e740cfab2f07c5e278e2b49ffe71d4"
+  },
+  "v1-51": {
+   "source": "cloud/battlefield/scenarios/scenario_051.npz",
+   "source_sha256": "fdd736a85de7e8f70559446e613efb17656c818bd7248b7fe7638b6896f7f8bb",
+   "first_window": 127,
+   "arms": {
+    "none": {
+     "copies": 0,
+     "plan_sha256": "2bf09d0dc324709c2558b1ff6a688ab1b8d2460b362e3d829ee21d864c12cac8",
+     "predicted_window_model": 0.0,
+     "predicted_batch_model": 0.0
+    },
+    "oracle": {
+     "copies": 40,
+     "plan_sha256": "bae486b416f5c0e03b6cb1ea5f9d36e599a27c2f12bb61515494dbc254d26bb2",
+     "predicted_window_model": -0.01977271685836035,
+     "predicted_batch_model": 0.0010235414534288667
+    },
+    "ewma": {
+     "copies": 40,
+     "plan_sha256": "d86d49d0fb1d68ec335b5d0c9f16ab569499c27e403dfd7678ac8b208615da61",
+     "predicted_window_model": -0.01844384365119378,
+     "predicted_batch_model": 0.0010235414534288667
+    },
+    "oracle_k2": {
+     "copies": 80,
+     "plan_sha256": "d7e2cfc213fd23f3d50df8c6cbb8612e86234b57d41b4ff585831cc746e31d8a",
+     "predicted_window_model": -0.012234798148742065,
+     "predicted_batch_model": 0.000573183213920192
+    },
+    "adverse": {
+     "copies": 40,
+     "plan_sha256": "d0668f8e4160319405d92bde60031e2ac22a4a4a1a0c89c7b22801c2e36bcce7",
+     "predicted_window_model": -0.08415433258488747,
+     "predicted_batch_model": -0.029027635619242487
+    }
+   },
+   "workload_sha256": "5f374897bceb20f89a1ee8aa1672075eb698c171ccce8e92440dd8a5432fbb2b"
+  },
+  "v1-52": {
+   "source": "cloud/battlefield/scenarios/scenario_052.npz",
+   "source_sha256": "a08bf52aaac2e5a7a756f537be4ccdb256686679fe8449734bbd5204165fbaba",
+   "first_window": 127,
+   "arms": {
+    "none": {
+     "copies": 0,
+     "plan_sha256": "2bf09d0dc324709c2558b1ff6a688ab1b8d2460b362e3d829ee21d864c12cac8",
+     "predicted_window_model": 0.0,
+     "predicted_batch_model": 0.0
+    },
+    "oracle": {
+     "copies": 40,
+     "plan_sha256": "66ebc7177155f2766fc04ef21b9d3f01c53f084b6e978fbace33e3fbbc0e546e",
+     "predicted_window_model": 0.0058176968359087144,
+     "predicted_batch_model": 0.004018534465083823
+    },
+    "ewma": {
+     "copies": 40,
+     "plan_sha256": "707423ff040244ee2e2eb55430377ba099c813a8df284fa79f31cca434a83ff2",
+     "predicted_window_model": 0.00816317144959533,
+     "predicted_batch_model": 0.003239430844302338
+    },
+    "oracle_k2": {
+     "copies": 80,
+     "plan_sha256": "bb07f447b18434a0bf34f8a6fc454945cda389ad36b7f6f13dd39aa877b50950",
+     "predicted_window_model": 0.016625275938189854,
+     "predicted_batch_model": 0.010046336162709668
+    },
+    "adverse": {
+     "copies": 40,
+     "plan_sha256": "d82cbe10d312221b9c3a972e3a72dba33548aaf84385bb0ea006e2f91e95e5de",
+     "predicted_window_model": -0.06930647534952161,
+     "predicted_batch_model": -0.02136384139090497
+    }
+   },
+   "workload_sha256": "f88a97f5d74bbfbaec014aa67b8008de531cf4c01bba3f5b3eea47bbc3ae8ffb"
+  },
+  "v1-53": {
+   "source": "cloud/battlefield/scenarios/scenario_053.npz",
+   "source_sha256": "8ec59f87c7b4e9905c84fd130a17bf469ad007d9557d070fe96bf55a3cb6dbb4",
+   "first_window": 127,
+   "arms": {
+    "none": {
+     "copies": 0,
+     "plan_sha256": "2bf09d0dc324709c2558b1ff6a688ab1b8d2460b362e3d829ee21d864c12cac8",
+     "predicted_window_model": 0.0,
+     "predicted_batch_model": 0.0
+    },
+    "oracle": {
+     "copies": 40,
+     "plan_sha256": "37289f4c7e65263bc9299fa2e7f2f73c03219ed2ce32a4241f7c4b28bf689932",
+     "predicted_window_model": -0.0062776788567775466,
+     "predicted_batch_model": 0.0023939947250963822
+    },
+    "ewma": {
+     "copies": 40,
+     "plan_sha256": "d9348f0b39a877c211f2ef27beb2c2771ad84034aa227ab18d44c0dde53f8f1a",
+     "predicted_window_model": -0.00869743870702644,
+     "predicted_batch_model": 0.001501318725907863
+    },
+    "oracle_k2": {
+     "copies": 80,
+     "plan_sha256": "f37e6a21bf7199561acc36baca8a0acd767ac101b6e1e4a3ac042bf883f405b9",
+     "predicted_window_model": 0.0058667762406976465,
+     "predicted_batch_model": 0.011807668898356716
+    },
+    "adverse": {
+     "copies": 40,
+     "plan_sha256": "8dbccce8ec0ea14daf0629a78584e214e37dfe3c5d0385ec55acb0d95aa5fcd8",
+     "predicted_window_model": -0.06389535680043834,
+     "predicted_batch_model": -0.02089673361736666
+    }
+   },
+   "workload_sha256": "2baded7e5cd9dfa895ea74e994fa6a803dc53b5d1811b3546bf7f2ba45a4932b"
+  },
+  "v4-50": {
+   "source": "cloud/battlefield/scenarios_v4/scenario_050.npz",
+   "source_sha256": "bafd0f3baeebb9c18450480a8aa8602f38f26d9c17bad0832420cc5be2fc0fa2",
+   "first_window": 4300,
+   "arms": {
+    "none": {
+     "copies": 0,
+     "plan_sha256": "2bf09d0dc324709c2558b1ff6a688ab1b8d2460b362e3d829ee21d864c12cac8",
+     "predicted_window_model": 0.0,
+     "predicted_batch_model": 0.0
+    },
+    "oracle": {
+     "copies": 40,
+     "plan_sha256": "44f126aa6843449b87bbdb41f758745909a2e685e99144c210e2f0f1dfbc34dd",
+     "predicted_window_model": 0.08707001214083365,
+     "predicted_batch_model": 0.046051866496104155
+    },
+    "ewma": {
+     "copies": 40,
+     "plan_sha256": "ef9a3a462f8aa251587947d783d73c50f34e14125b1403e83c07c5e8e8068376",
+     "predicted_window_model": 0.0878794010522056,
+     "predicted_batch_model": 0.04647827266736437
+    },
+    "oracle_k2": {
+     "copies": 80,
+     "plan_sha256": "1497da379a43b885a7e7e51357c6d218ab0d0cde0bc0085868e7fa21936c90d2",
+     "predicted_window_model": 0.13178874949413188,
+     "predicted_batch_model": 0.06306934914912588
+    },
+    "adverse": {
+     "copies": 40,
+     "plan_sha256": "76b91d3d37c1dacacc874b8e5a1aa23481c3cf3ae70ff44eefdf23f20723659c",
+     "predicted_window_model": -0.05631323350870088,
+     "predicted_batch_model": -0.03674845912315394
+    }
+   },
+   "workload_sha256": "67ca612ebfdd1a727ac0ccf44eac733c505492a2480f60440016fbb25b6570d3"
+  },
+  "v4-51": {
+   "source": "cloud/battlefield/scenarios_v4/scenario_051.npz",
+   "source_sha256": "cb0129a82aa3d5b292ec84bcce8c65f0cb905a3efd647785e1a3b40cc40ffcf1",
+   "first_window": 4300,
+   "arms": {
+    "none": {
+     "copies": 0,
+     "plan_sha256": "2bf09d0dc324709c2558b1ff6a688ab1b8d2460b362e3d829ee21d864c12cac8",
+     "predicted_window_model": 0.0,
+     "predicted_batch_model": 0.0
+    },
+    "oracle": {
+     "copies": 40,
+     "plan_sha256": "1983ded91ffa7981ef5b164c257cb3f5186efd9947ee950c897392e5446d20eb",
+     "predicted_window_model": 0.055102454858997785,
+     "predicted_batch_model": 0.05332671679963352
+    },
+    "ewma": {
+     "copies": 40,
+     "plan_sha256": "0a979b6488c971d43443ca1ea41721aee7537652905a4ec87d04231a40784d9e",
+     "predicted_window_model": 0.05171434368025973,
+     "predicted_batch_model": 0.051341756689697315
+    },
+    "oracle_k2": {
+     "copies": 80,
+     "plan_sha256": "75b942a5fef225fa35a270aa274099880da501bed034aced8257c5dd0ce70c8e",
+     "predicted_window_model": 0.12576587543112194,
+     "predicted_batch_model": 0.08107798602893457
+    },
+    "adverse": {
+     "copies": 40,
+     "plan_sha256": "10af64d10fa62b9aa3693f3b24d07a96c7898823541087553bd65f04c291ed4a",
+     "predicted_window_model": -0.053986609860012136,
+     "predicted_batch_model": -0.03469862961407788
+    }
+   },
+   "workload_sha256": "f376fbc63e673ef5f9ea9126f9ce593770931d04e7e797c35aacc088d69ffa0a"
+  },
+  "v4-52": {
+   "source": "cloud/battlefield/scenarios_v4/scenario_052.npz",
+   "source_sha256": "d90820673b25d008dce1b05d393a74794ff494da02f43529cbf22366be561bba",
+   "first_window": 4300,
+   "arms": {
+    "none": {
+     "copies": 0,
+     "plan_sha256": "2bf09d0dc324709c2558b1ff6a688ab1b8d2460b362e3d829ee21d864c12cac8",
+     "predicted_window_model": 0.0,
+     "predicted_batch_model": 0.0
+    },
+    "oracle": {
+     "copies": 40,
+     "plan_sha256": "65453e0a17928a22e02caf183ca7f2292203c02574f0d83a666a7405b27fd234",
+     "predicted_window_model": 0.11335331616498501,
+     "predicted_batch_model": 0.042739791261558024
+    },
+    "ewma": {
+     "copies": 40,
+     "plan_sha256": "65453e0a17928a22e02caf183ca7f2292203c02574f0d83a666a7405b27fd234",
+     "predicted_window_model": 0.11335331616498501,
+     "predicted_batch_model": 0.042739791261558024
+    },
+    "oracle_k2": {
+     "copies": 80,
+     "plan_sha256": "7d37c59be808d77a476748a93caf1fc42657d5b63966c341c05a47b7539ffa2a",
+     "predicted_window_model": 0.0668510153248617,
+     "predicted_batch_model": 0.03579507123298542
+    },
+    "adverse": {
+     "copies": 40,
+     "plan_sha256": "0e68bdd28b35a7c29d0efa053b61db204d66aa70fee53fabb36eb55873f9a23e",
+     "predicted_window_model": -0.052729345210452916,
+     "predicted_batch_model": -0.03349339259494433
+    }
+   },
+   "workload_sha256": "81aafc755f769d2d080cd64a33faecc76c71535e80826042c8d04ebab906470b"
+  },
+  "v4-53": {
+   "source": "cloud/battlefield/scenarios_v4/scenario_053.npz",
+   "source_sha256": "6d697f8899ef21e279df15fbbd596bb38cb91c1096128e03955a090b6ba34a5b",
+   "first_window": 4300,
+   "arms": {
+    "none": {
+     "copies": 0,
+     "plan_sha256": "2bf09d0dc324709c2558b1ff6a688ab1b8d2460b362e3d829ee21d864c12cac8",
+     "predicted_window_model": 0.0,
+     "predicted_batch_model": 0.0
+    },
+    "oracle": {
+     "copies": 40,
+     "plan_sha256": "0e68bdd28b35a7c29d0efa053b61db204d66aa70fee53fabb36eb55873f9a23e",
+     "predicted_window_model": 0.0856454986778229,
+     "predicted_batch_model": 0.09343657817109141
+    },
+    "ewma": {
+     "copies": 40,
+     "plan_sha256": "0e68bdd28b35a7c29d0efa053b61db204d66aa70fee53fabb36eb55873f9a23e",
+     "predicted_window_model": 0.0856454986778229,
+     "predicted_batch_model": 0.09343657817109141
+    },
+    "oracle_k2": {
+     "copies": 80,
+     "plan_sha256": "cdfd6f8ad165dd99fbffabce4a01eac418b8936a8f37e01678247d8f66e1beb3",
+     "predicted_window_model": 0.14238070805541303,
+     "predicted_batch_model": 0.11780973451327437
+    },
+    "adverse": {
+     "copies": 40,
+     "plan_sha256": "0479ddca51df46e46cefb2d5f6d8c8bec55e9e59746aae6b5d00a5867ea796ca",
+     "predicted_window_model": -0.10792516872557911,
+     "predicted_batch_model": -0.0712758112094396
+    }
+   },
+   "workload_sha256": "881a8d591070af251ea836d4449b8187a7c82612711ab3638af559383747f7d7"
+  },
+  "ais-2": {
+   "source": "cloud/ais/data/r2_d17.npz",
+   "source_sha256": "f577422be914bd93acedafa9138e774d137b440550939a46124cffb386875465",
+   "first_window": 840,
+   "arms": {
+    "none": {
+     "copies": 0,
+     "plan_sha256": "2bf09d0dc324709c2558b1ff6a688ab1b8d2460b362e3d829ee21d864c12cac8",
+     "predicted_window_model": 0.0,
+     "predicted_batch_model": 0.0
+    },
+    "oracle": {
+     "copies": 40,
+     "plan_sha256": "d9f66d101e6c1a74f4e819d76ac63145135f605d2cadb2148667c81039c4472b",
+     "predicted_window_model": 0.1861551528878822,
+     "predicted_batch_model": 0.1370877585243152
+    },
+    "ewma": {
+     "copies": 40,
+     "plan_sha256": "d9f66d101e6c1a74f4e819d76ac63145135f605d2cadb2148667c81039c4472b",
+     "predicted_window_model": 0.1861551528878822,
+     "predicted_batch_model": 0.1370877585243152
+    },
+    "oracle_k2": {
+     "copies": 80,
+     "plan_sha256": "554985aa063e1834bf4e9755f698063e5810560a220cadf033430a26d2a39fba",
+     "predicted_window_model": 0.21703355039637595,
+     "predicted_batch_model": 0.15067775293460028
+    },
+    "adverse": {
+     "copies": 40,
+     "plan_sha256": "8ff0645b6f29e1ebd1f8cf882929bbe51f903a6132c98631158f8cc2d5357462",
+     "predicted_window_model": -0.042150339750849364,
+     "predicted_batch_model": -0.03776551145891549
+    }
+   },
+   "workload_sha256": "f980c73865f634874a9955b5742134e7fb0668b18e4dd1c253befa1147941b5f"
+  },
+  "ais-3": {
+   "source": "cloud/ais/data/r3_d17.npz",
+   "source_sha256": "debdd568ce86860801455cf589c6376154af49de6115ae2ed9013805f5b8955a",
+   "first_window": 840,
+   "arms": {
+    "none": {
+     "copies": 0,
+     "plan_sha256": "2bf09d0dc324709c2558b1ff6a688ab1b8d2460b362e3d829ee21d864c12cac8",
+     "predicted_window_model": 0.0,
+     "predicted_batch_model": 0.0
+    },
+    "oracle": {
+     "copies": 40,
+     "plan_sha256": "1a5bc06986d5a61cc05292b7c9d6b352d3c17a446d2dc9e7b70cc8129444f6f8",
+     "predicted_window_model": -0.03169315265835326,
+     "predicted_batch_model": -0.010431581100429632
+    },
+    "ewma": {
+     "copies": 40,
+     "plan_sha256": "290e3c5519be1c1b56e442930362c9c446bc4c8fba8c8a907166a7bef3e24106",
+     "predicted_window_model": -0.07423580786026207,
+     "predicted_batch_model": -0.04238085498056865
+    },
+    "oracle_k2": {
+     "copies": 80,
+     "plan_sha256": "627499829072708625f6ed3574f8224d06e11fb81216f02425ce36042407332b",
+     "predicted_window_model": 2.250934137670857e-05,
+     "predicted_batch_model": 0.011822458580486805
+    },
+    "adverse": {
+     "copies": 40,
+     "plan_sha256": "84da733556370c0b38b3cb877271dbfd5d68f629aafdd548db4d56f5cbbe6c43",
+     "predicted_window_model": -0.147031017872417,
+     "predicted_batch_model": -0.07613008795254661
+    }
+   },
+   "workload_sha256": "338648b73fbaf77227a208ec55d0e6be74fa8d144c28101091cfb3d98c1a0692"
+  },
+  "ais-6": {
+   "source": "cloud/ais/data/r6_d17.npz",
+   "source_sha256": "1527121ef7aeff5a2cc17e5e97b527bdd862ec92aaf74954db1b3463d1686da8",
+   "first_window": 840,
+   "arms": {
+    "none": {
+     "copies": 0,
+     "plan_sha256": "2bf09d0dc324709c2558b1ff6a688ab1b8d2460b362e3d829ee21d864c12cac8",
+     "predicted_window_model": 0.0,
+     "predicted_batch_model": 0.0
+    },
+    "oracle": {
+     "copies": 40,
+     "plan_sha256": "47823fe478f7aded276fbb7559746dc3ee5de6f4ef5715f60db2dc38e4065745",
+     "predicted_window_model": 0.012628728693181768,
+     "predicted_batch_model": 0.004580520732883286
+    },
+    "ewma": {
+     "copies": 40,
+     "plan_sha256": "1102bfab6993833e4769869fcd4c331f29ff455b18f2ef891ed1ff68f383a31e",
+     "predicted_window_model": 0.017356178977272707,
+     "predicted_batch_model": 0.008196721311475419
+    },
+    "oracle_k2": {
+     "copies": 80,
+     "plan_sha256": "4329c58bc0b9fc277470cc527d9181f74d0176cde8ee228c4574b79ca6b840a2",
+     "predicted_window_model": 0.00943270596590906,
+     "predicted_batch_model": 0.005062680810028919
+    },
+    "adverse": {
+     "copies": 40,
+     "plan_sha256": "49c82863b86dd418fd65985e232db35fa72bbf6ed062b8d82053bd93170d81aa",
+     "predicted_window_model": -0.06640625,
+     "predicted_batch_model": -0.028005464480874265
+    }
+   },
+   "workload_sha256": "acdf58be626d9a051cf9f03337e8d1f81682826dfd3723db6de54bcd4552a08c"
+  },
+  "ais-7": {
+   "source": "cloud/ais/data/r7_d17.npz",
+   "source_sha256": "970627130824db6f9f9d88b86fb396b7af28d5df69f19c108ae1cd0013a14229",
+   "first_window": 840,
+   "arms": {
+    "none": {
+     "copies": 0,
+     "plan_sha256": "2bf09d0dc324709c2558b1ff6a688ab1b8d2460b362e3d829ee21d864c12cac8",
+     "predicted_window_model": 0.0,
+     "predicted_batch_model": 0.0
+    },
+    "oracle": {
+     "copies": 40,
+     "plan_sha256": "227d0ba08a71be5b297405314fd4de800ef0fe7488943ea99f2fce84be9bb951",
+     "predicted_window_model": 0.06838062726690852,
+     "predicted_batch_model": 0.031013585772567076
+    },
+    "ewma": {
+     "copies": 40,
+     "plan_sha256": "7770e119cbe244fcefdd89c554cb5ace8495142a36968e5b5796b91bf944d6d8",
+     "predicted_window_model": 0.01706848730531252,
+     "predicted_batch_model": 0.012041034578365695
+    },
+    "oracle_k2": {
+     "copies": 80,
+     "plan_sha256": "6a09624c52e35983b864a7d912552578201bb2cc6094e928e06d5cf7988f14c0",
+     "predicted_window_model": 0.03185406443353955,
+     "predicted_batch_model": 0.026220937141046452
+    },
+    "adverse": {
+     "copies": 40,
+     "plan_sha256": "dcf90f477b939ef6a56b683065e84801dd1abfabe491e9b96f8e3a5605d47505",
+     "predicted_window_model": -0.06620439513548115,
+     "predicted_batch_model": -0.035608191072206585
+    }
+   },
+   "workload_sha256": "c0fb6a9db85aee9e928824d6180d7d94b8beafa7874c72dc10e4e5b0859ddfd8"
+  }
+ },
+ "order": [
+  {
+   "segment": "v4-52",
+   "arm": "none",
+   "block": 0,
+   "label": "v4-52-none-0"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "adverse",
+   "block": 0,
+   "label": "v1-52-adverse-0"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "oracle_k2",
+   "block": 0,
+   "label": "v4-53-oracle_k2-0"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "oracle_k2",
+   "block": 0,
+   "label": "v1-52-oracle_k2-0"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "ewma",
+   "block": 0,
+   "label": "v1-51-ewma-0"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "none",
+   "block": 0,
+   "label": "v1-53-none-0"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "ewma",
+   "block": 0,
+   "label": "v4-50-ewma-0"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "oracle",
+   "block": 0,
+   "label": "v4-50-oracle-0"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "oracle_k2",
+   "block": 0,
+   "label": "ais-6-oracle_k2-0"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "none",
+   "block": 0,
+   "label": "v1-51-none-0"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "oracle_k2",
+   "block": 0,
+   "label": "ais-7-oracle_k2-0"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "adverse",
+   "block": 0,
+   "label": "ais-3-adverse-0"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "ewma",
+   "block": 0,
+   "label": "ais-7-ewma-0"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "oracle_k2",
+   "block": 0,
+   "label": "v1-50-oracle_k2-0"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "oracle",
+   "block": 0,
+   "label": "ais-3-oracle-0"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "ewma",
+   "block": 0,
+   "label": "v4-51-ewma-0"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "none",
+   "block": 0,
+   "label": "v4-53-none-0"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "none",
+   "block": 0,
+   "label": "v4-50-none-0"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "ewma",
+   "block": 0,
+   "label": "ais-6-ewma-0"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "oracle_k2",
+   "block": 0,
+   "label": "v4-50-oracle_k2-0"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "oracle",
+   "block": 0,
+   "label": "ais-2-oracle-0"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "adverse",
+   "block": 0,
+   "label": "v4-53-adverse-0"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "oracle_k2",
+   "block": 0,
+   "label": "ais-2-oracle_k2-0"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "none",
+   "block": 0,
+   "label": "ais-2-none-0"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "ewma",
+   "block": 0,
+   "label": "v4-52-ewma-0"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "adverse",
+   "block": 0,
+   "label": "v1-50-adverse-0"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "oracle",
+   "block": 0,
+   "label": "v1-51-oracle-0"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "none",
+   "block": 0,
+   "label": "v1-52-none-0"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "ewma",
+   "block": 0,
+   "label": "v4-53-ewma-0"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "oracle_k2",
+   "block": 0,
+   "label": "v4-52-oracle_k2-0"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "ewma",
+   "block": 0,
+   "label": "ais-3-ewma-0"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "oracle_k2",
+   "block": 0,
+   "label": "ais-3-oracle_k2-0"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "none",
+   "block": 0,
+   "label": "ais-3-none-0"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "none",
+   "block": 0,
+   "label": "v4-51-none-0"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "oracle",
+   "block": 0,
+   "label": "ais-7-oracle-0"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "oracle",
+   "block": 0,
+   "label": "v1-52-oracle-0"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "adverse",
+   "block": 0,
+   "label": "v1-53-adverse-0"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "oracle",
+   "block": 0,
+   "label": "ais-6-oracle-0"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "oracle_k2",
+   "block": 0,
+   "label": "v1-51-oracle_k2-0"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "oracle",
+   "block": 0,
+   "label": "v1-50-oracle-0"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "adverse",
+   "block": 0,
+   "label": "v4-52-adverse-0"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "ewma",
+   "block": 0,
+   "label": "v1-52-ewma-0"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "oracle",
+   "block": 0,
+   "label": "v4-51-oracle-0"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "oracle",
+   "block": 0,
+   "label": "v4-52-oracle-0"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "adverse",
+   "block": 0,
+   "label": "ais-7-adverse-0"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "oracle",
+   "block": 0,
+   "label": "v1-53-oracle-0"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "adverse",
+   "block": 0,
+   "label": "v1-51-adverse-0"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "adverse",
+   "block": 0,
+   "label": "ais-2-adverse-0"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "adverse",
+   "block": 0,
+   "label": "v4-51-adverse-0"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "ewma",
+   "block": 0,
+   "label": "ais-2-ewma-0"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "oracle_k2",
+   "block": 0,
+   "label": "v4-51-oracle_k2-0"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "oracle_k2",
+   "block": 0,
+   "label": "v1-53-oracle_k2-0"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "none",
+   "block": 0,
+   "label": "ais-6-none-0"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "ewma",
+   "block": 0,
+   "label": "v1-50-ewma-0"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "none",
+   "block": 0,
+   "label": "ais-7-none-0"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "ewma",
+   "block": 0,
+   "label": "v1-53-ewma-0"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "oracle",
+   "block": 0,
+   "label": "v4-53-oracle-0"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "adverse",
+   "block": 0,
+   "label": "ais-6-adverse-0"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "none",
+   "block": 0,
+   "label": "v1-50-none-0"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "adverse",
+   "block": 0,
+   "label": "v4-50-adverse-0"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "ewma",
+   "block": 1,
+   "label": "v1-50-ewma-1"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "none",
+   "block": 1,
+   "label": "v4-51-none-1"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "oracle_k2",
+   "block": 1,
+   "label": "ais-7-oracle_k2-1"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "oracle",
+   "block": 1,
+   "label": "v4-52-oracle-1"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "none",
+   "block": 1,
+   "label": "v1-51-none-1"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "adverse",
+   "block": 1,
+   "label": "ais-3-adverse-1"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "oracle_k2",
+   "block": 1,
+   "label": "v1-52-oracle_k2-1"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "oracle_k2",
+   "block": 1,
+   "label": "ais-2-oracle_k2-1"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "none",
+   "block": 1,
+   "label": "ais-6-none-1"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "adverse",
+   "block": 1,
+   "label": "v1-51-adverse-1"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "ewma",
+   "block": 1,
+   "label": "ais-7-ewma-1"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "ewma",
+   "block": 1,
+   "label": "v1-52-ewma-1"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "oracle_k2",
+   "block": 1,
+   "label": "ais-6-oracle_k2-1"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "adverse",
+   "block": 1,
+   "label": "ais-6-adverse-1"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "oracle_k2",
+   "block": 1,
+   "label": "v4-52-oracle_k2-1"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "ewma",
+   "block": 1,
+   "label": "ais-6-ewma-1"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "ewma",
+   "block": 1,
+   "label": "v4-51-ewma-1"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "ewma",
+   "block": 1,
+   "label": "v1-51-ewma-1"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "none",
+   "block": 1,
+   "label": "ais-7-none-1"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "oracle_k2",
+   "block": 1,
+   "label": "v1-53-oracle_k2-1"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "oracle",
+   "block": 1,
+   "label": "v1-50-oracle-1"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "oracle",
+   "block": 1,
+   "label": "ais-7-oracle-1"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "oracle",
+   "block": 1,
+   "label": "v1-52-oracle-1"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "adverse",
+   "block": 1,
+   "label": "v4-52-adverse-1"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "ewma",
+   "block": 1,
+   "label": "v4-50-ewma-1"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "adverse",
+   "block": 1,
+   "label": "v4-50-adverse-1"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "oracle",
+   "block": 1,
+   "label": "v4-51-oracle-1"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "adverse",
+   "block": 1,
+   "label": "v1-53-adverse-1"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "adverse",
+   "block": 1,
+   "label": "ais-7-adverse-1"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "adverse",
+   "block": 1,
+   "label": "v1-52-adverse-1"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "none",
+   "block": 1,
+   "label": "v4-50-none-1"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "none",
+   "block": 1,
+   "label": "v1-53-none-1"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "none",
+   "block": 1,
+   "label": "v4-53-none-1"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "oracle_k2",
+   "block": 1,
+   "label": "v4-51-oracle_k2-1"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "ewma",
+   "block": 1,
+   "label": "ais-2-ewma-1"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "oracle",
+   "block": 1,
+   "label": "v4-50-oracle-1"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "adverse",
+   "block": 1,
+   "label": "v4-51-adverse-1"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "oracle_k2",
+   "block": 1,
+   "label": "v1-50-oracle_k2-1"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "oracle",
+   "block": 1,
+   "label": "v4-53-oracle-1"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "oracle_k2",
+   "block": 1,
+   "label": "v4-50-oracle_k2-1"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "oracle_k2",
+   "block": 1,
+   "label": "v1-51-oracle_k2-1"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "none",
+   "block": 1,
+   "label": "v1-50-none-1"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "ewma",
+   "block": 1,
+   "label": "ais-3-ewma-1"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "adverse",
+   "block": 1,
+   "label": "v1-50-adverse-1"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "none",
+   "block": 1,
+   "label": "v4-52-none-1"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "oracle",
+   "block": 1,
+   "label": "ais-2-oracle-1"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "oracle",
+   "block": 1,
+   "label": "v1-53-oracle-1"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "oracle",
+   "block": 1,
+   "label": "ais-3-oracle-1"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "ewma",
+   "block": 1,
+   "label": "v4-53-ewma-1"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "none",
+   "block": 1,
+   "label": "ais-2-none-1"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "none",
+   "block": 1,
+   "label": "v1-52-none-1"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "adverse",
+   "block": 1,
+   "label": "ais-2-adverse-1"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "oracle_k2",
+   "block": 1,
+   "label": "ais-3-oracle_k2-1"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "oracle",
+   "block": 1,
+   "label": "ais-6-oracle-1"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "oracle",
+   "block": 1,
+   "label": "v1-51-oracle-1"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "adverse",
+   "block": 1,
+   "label": "v4-53-adverse-1"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "oracle_k2",
+   "block": 1,
+   "label": "v4-53-oracle_k2-1"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "ewma",
+   "block": 1,
+   "label": "v4-52-ewma-1"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "ewma",
+   "block": 1,
+   "label": "v1-53-ewma-1"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "none",
+   "block": 1,
+   "label": "ais-3-none-1"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "ewma",
+   "block": 2,
+   "label": "v1-52-ewma-2"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "ewma",
+   "block": 2,
+   "label": "v1-53-ewma-2"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "oracle_k2",
+   "block": 2,
+   "label": "v4-52-oracle_k2-2"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "none",
+   "block": 2,
+   "label": "v4-53-none-2"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "oracle_k2",
+   "block": 2,
+   "label": "ais-2-oracle_k2-2"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "none",
+   "block": 2,
+   "label": "v1-53-none-2"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "oracle_k2",
+   "block": 2,
+   "label": "v4-51-oracle_k2-2"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "oracle",
+   "block": 2,
+   "label": "ais-2-oracle-2"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "oracle",
+   "block": 2,
+   "label": "ais-7-oracle-2"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "oracle",
+   "block": 2,
+   "label": "v1-52-oracle-2"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "ewma",
+   "block": 2,
+   "label": "v1-51-ewma-2"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "adverse",
+   "block": 2,
+   "label": "ais-3-adverse-2"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "oracle_k2",
+   "block": 2,
+   "label": "v1-53-oracle_k2-2"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "none",
+   "block": 2,
+   "label": "v1-50-none-2"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "ewma",
+   "block": 2,
+   "label": "v1-50-ewma-2"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "oracle",
+   "block": 2,
+   "label": "ais-6-oracle-2"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "oracle_k2",
+   "block": 2,
+   "label": "v4-50-oracle_k2-2"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "adverse",
+   "block": 2,
+   "label": "v4-52-adverse-2"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "ewma",
+   "block": 2,
+   "label": "ais-3-ewma-2"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "adverse",
+   "block": 2,
+   "label": "ais-7-adverse-2"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "oracle",
+   "block": 2,
+   "label": "v4-52-oracle-2"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "oracle",
+   "block": 2,
+   "label": "v4-53-oracle-2"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "none",
+   "block": 2,
+   "label": "v1-52-none-2"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "adverse",
+   "block": 2,
+   "label": "v4-51-adverse-2"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "ewma",
+   "block": 2,
+   "label": "v4-52-ewma-2"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "oracle",
+   "block": 2,
+   "label": "v1-51-oracle-2"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "ewma",
+   "block": 2,
+   "label": "ais-2-ewma-2"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "adverse",
+   "block": 2,
+   "label": "v1-53-adverse-2"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "adverse",
+   "block": 2,
+   "label": "v4-53-adverse-2"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "adverse",
+   "block": 2,
+   "label": "ais-2-adverse-2"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "adverse",
+   "block": 2,
+   "label": "v1-51-adverse-2"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "adverse",
+   "block": 2,
+   "label": "v1-52-adverse-2"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "none",
+   "block": 2,
+   "label": "ais-7-none-2"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "ewma",
+   "block": 2,
+   "label": "v4-51-ewma-2"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "oracle_k2",
+   "block": 2,
+   "label": "ais-7-oracle_k2-2"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "oracle",
+   "block": 2,
+   "label": "v1-53-oracle-2"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "none",
+   "block": 2,
+   "label": "v4-52-none-2"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "oracle",
+   "block": 2,
+   "label": "v4-50-oracle-2"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "ewma",
+   "block": 2,
+   "label": "v4-53-ewma-2"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "ewma",
+   "block": 2,
+   "label": "ais-6-ewma-2"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "oracle_k2",
+   "block": 2,
+   "label": "ais-3-oracle_k2-2"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "oracle_k2",
+   "block": 2,
+   "label": "v1-51-oracle_k2-2"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "oracle_k2",
+   "block": 2,
+   "label": "v1-50-oracle_k2-2"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "adverse",
+   "block": 2,
+   "label": "v1-50-adverse-2"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "adverse",
+   "block": 2,
+   "label": "v4-50-adverse-2"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "oracle",
+   "block": 2,
+   "label": "v4-51-oracle-2"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "none",
+   "block": 2,
+   "label": "ais-6-none-2"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "ewma",
+   "block": 2,
+   "label": "ais-7-ewma-2"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "none",
+   "block": 2,
+   "label": "v1-51-none-2"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "oracle",
+   "block": 2,
+   "label": "v1-50-oracle-2"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "oracle",
+   "block": 2,
+   "label": "ais-3-oracle-2"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "oracle_k2",
+   "block": 2,
+   "label": "v4-53-oracle_k2-2"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "none",
+   "block": 2,
+   "label": "v4-51-none-2"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "ewma",
+   "block": 2,
+   "label": "v4-50-ewma-2"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "oracle_k2",
+   "block": 2,
+   "label": "v1-52-oracle_k2-2"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "none",
+   "block": 2,
+   "label": "ais-3-none-2"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "oracle_k2",
+   "block": 2,
+   "label": "ais-6-oracle_k2-2"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "adverse",
+   "block": 2,
+   "label": "ais-6-adverse-2"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "none",
+   "block": 2,
+   "label": "ais-2-none-2"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "none",
+   "block": 2,
+   "label": "v4-50-none-2"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "oracle_k2",
+   "block": 3,
+   "label": "v4-52-oracle_k2-3"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "none",
+   "block": 3,
+   "label": "v4-50-none-3"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "none",
+   "block": 3,
+   "label": "v4-52-none-3"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "oracle_k2",
+   "block": 3,
+   "label": "v1-50-oracle_k2-3"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "oracle",
+   "block": 3,
+   "label": "v1-52-oracle-3"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "oracle_k2",
+   "block": 3,
+   "label": "v4-50-oracle_k2-3"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "none",
+   "block": 3,
+   "label": "ais-7-none-3"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "adverse",
+   "block": 3,
+   "label": "v4-51-adverse-3"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "ewma",
+   "block": 3,
+   "label": "v4-51-ewma-3"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "ewma",
+   "block": 3,
+   "label": "ais-3-ewma-3"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "none",
+   "block": 3,
+   "label": "ais-3-none-3"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "oracle",
+   "block": 3,
+   "label": "ais-6-oracle-3"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "adverse",
+   "block": 3,
+   "label": "v4-53-adverse-3"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "adverse",
+   "block": 3,
+   "label": "v1-53-adverse-3"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "oracle_k2",
+   "block": 3,
+   "label": "ais-7-oracle_k2-3"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "none",
+   "block": 3,
+   "label": "v1-51-none-3"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "ewma",
+   "block": 3,
+   "label": "ais-7-ewma-3"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "adverse",
+   "block": 3,
+   "label": "ais-2-adverse-3"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "none",
+   "block": 3,
+   "label": "v1-53-none-3"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "oracle",
+   "block": 3,
+   "label": "ais-2-oracle-3"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "oracle",
+   "block": 3,
+   "label": "v1-53-oracle-3"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "none",
+   "block": 3,
+   "label": "v1-50-none-3"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "ewma",
+   "block": 3,
+   "label": "v1-52-ewma-3"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "oracle",
+   "block": 3,
+   "label": "v4-50-oracle-3"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "oracle",
+   "block": 3,
+   "label": "ais-7-oracle-3"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "oracle_k2",
+   "block": 3,
+   "label": "v1-53-oracle_k2-3"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "ewma",
+   "block": 3,
+   "label": "ais-6-ewma-3"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "adverse",
+   "block": 3,
+   "label": "v1-51-adverse-3"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "oracle_k2",
+   "block": 3,
+   "label": "ais-6-oracle_k2-3"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "adverse",
+   "block": 3,
+   "label": "ais-6-adverse-3"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "oracle",
+   "block": 3,
+   "label": "v1-50-oracle-3"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "none",
+   "block": 3,
+   "label": "v4-53-none-3"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "adverse",
+   "block": 3,
+   "label": "v4-50-adverse-3"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "oracle",
+   "block": 3,
+   "label": "v1-51-oracle-3"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "ewma",
+   "block": 3,
+   "label": "v4-50-ewma-3"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "ewma",
+   "block": 3,
+   "label": "v1-53-ewma-3"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "none",
+   "block": 3,
+   "label": "v1-52-none-3"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "ewma",
+   "block": 3,
+   "label": "v1-50-ewma-3"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "none",
+   "block": 3,
+   "label": "ais-2-none-3"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "oracle_k2",
+   "block": 3,
+   "label": "v1-51-oracle_k2-3"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "oracle_k2",
+   "block": 3,
+   "label": "v4-53-oracle_k2-3"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "adverse",
+   "block": 3,
+   "label": "ais-7-adverse-3"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "oracle_k2",
+   "block": 3,
+   "label": "ais-2-oracle_k2-3"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "oracle_k2",
+   "block": 3,
+   "label": "ais-3-oracle_k2-3"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "adverse",
+   "block": 3,
+   "label": "v1-50-adverse-3"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "ewma",
+   "block": 3,
+   "label": "ais-2-ewma-3"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "oracle",
+   "block": 3,
+   "label": "v4-51-oracle-3"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "oracle",
+   "block": 3,
+   "label": "ais-3-oracle-3"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "none",
+   "block": 3,
+   "label": "v4-51-none-3"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "ewma",
+   "block": 3,
+   "label": "v4-53-ewma-3"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "adverse",
+   "block": 3,
+   "label": "ais-3-adverse-3"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "ewma",
+   "block": 3,
+   "label": "v4-52-ewma-3"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "oracle",
+   "block": 3,
+   "label": "v4-52-oracle-3"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "oracle_k2",
+   "block": 3,
+   "label": "v4-51-oracle_k2-3"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "adverse",
+   "block": 3,
+   "label": "v1-52-adverse-3"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "oracle_k2",
+   "block": 3,
+   "label": "v1-52-oracle_k2-3"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "none",
+   "block": 3,
+   "label": "ais-6-none-3"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "adverse",
+   "block": 3,
+   "label": "v4-52-adverse-3"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "ewma",
+   "block": 3,
+   "label": "v1-51-ewma-3"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "oracle",
+   "block": 3,
+   "label": "v4-53-oracle-3"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "oracle",
+   "block": 4,
+   "label": "v1-51-oracle-4"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "oracle",
+   "block": 4,
+   "label": "ais-2-oracle-4"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "oracle",
+   "block": 4,
+   "label": "v4-53-oracle-4"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "oracle",
+   "block": 4,
+   "label": "ais-3-oracle-4"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "ewma",
+   "block": 4,
+   "label": "v1-53-ewma-4"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "oracle",
+   "block": 4,
+   "label": "v4-51-oracle-4"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "oracle_k2",
+   "block": 4,
+   "label": "v1-50-oracle_k2-4"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "adverse",
+   "block": 4,
+   "label": "ais-7-adverse-4"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "ewma",
+   "block": 4,
+   "label": "v1-51-ewma-4"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "oracle_k2",
+   "block": 4,
+   "label": "v4-51-oracle_k2-4"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "none",
+   "block": 4,
+   "label": "v4-52-none-4"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "adverse",
+   "block": 4,
+   "label": "v4-51-adverse-4"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "adverse",
+   "block": 4,
+   "label": "v1-52-adverse-4"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "oracle",
+   "block": 4,
+   "label": "v4-50-oracle-4"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "ewma",
+   "block": 4,
+   "label": "ais-2-ewma-4"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "adverse",
+   "block": 4,
+   "label": "v4-50-adverse-4"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "none",
+   "block": 4,
+   "label": "v4-53-none-4"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "ewma",
+   "block": 4,
+   "label": "v4-51-ewma-4"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "adverse",
+   "block": 4,
+   "label": "ais-2-adverse-4"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "oracle_k2",
+   "block": 4,
+   "label": "ais-3-oracle_k2-4"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "none",
+   "block": 4,
+   "label": "ais-6-none-4"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "oracle_k2",
+   "block": 4,
+   "label": "v4-53-oracle_k2-4"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "none",
+   "block": 4,
+   "label": "v1-51-none-4"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "none",
+   "block": 4,
+   "label": "v1-53-none-4"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "oracle_k2",
+   "block": 4,
+   "label": "ais-6-oracle_k2-4"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "adverse",
+   "block": 4,
+   "label": "v4-53-adverse-4"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "oracle_k2",
+   "block": 4,
+   "label": "v1-51-oracle_k2-4"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "oracle_k2",
+   "block": 4,
+   "label": "v4-52-oracle_k2-4"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "none",
+   "block": 4,
+   "label": "ais-3-none-4"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "oracle_k2",
+   "block": 4,
+   "label": "ais-7-oracle_k2-4"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "none",
+   "block": 4,
+   "label": "ais-7-none-4"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "oracle_k2",
+   "block": 4,
+   "label": "v1-52-oracle_k2-4"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "none",
+   "block": 4,
+   "label": "v1-52-none-4"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "oracle_k2",
+   "block": 4,
+   "label": "v4-50-oracle_k2-4"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "ewma",
+   "block": 4,
+   "label": "v4-50-ewma-4"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "ewma",
+   "block": 4,
+   "label": "ais-7-ewma-4"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "oracle",
+   "block": 4,
+   "label": "v1-53-oracle-4"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "oracle",
+   "block": 4,
+   "label": "ais-6-oracle-4"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "adverse",
+   "block": 4,
+   "label": "v4-52-adverse-4"
+  },
+  {
+   "segment": "v4-53",
+   "arm": "ewma",
+   "block": 4,
+   "label": "v4-53-ewma-4"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "none",
+   "block": 4,
+   "label": "v1-50-none-4"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "none",
+   "block": 4,
+   "label": "ais-2-none-4"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "adverse",
+   "block": 4,
+   "label": "ais-6-adverse-4"
+  },
+  {
+   "segment": "v1-51",
+   "arm": "adverse",
+   "block": 4,
+   "label": "v1-51-adverse-4"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "ewma",
+   "block": 4,
+   "label": "v1-50-ewma-4"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "ewma",
+   "block": 4,
+   "label": "ais-3-ewma-4"
+  },
+  {
+   "segment": "ais-6",
+   "arm": "ewma",
+   "block": 4,
+   "label": "ais-6-ewma-4"
+  },
+  {
+   "segment": "v4-51",
+   "arm": "none",
+   "block": 4,
+   "label": "v4-51-none-4"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "adverse",
+   "block": 4,
+   "label": "v1-53-adverse-4"
+  },
+  {
+   "segment": "v1-53",
+   "arm": "oracle_k2",
+   "block": 4,
+   "label": "v1-53-oracle_k2-4"
+  },
+  {
+   "segment": "ais-2",
+   "arm": "oracle_k2",
+   "block": 4,
+   "label": "ais-2-oracle_k2-4"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "adverse",
+   "block": 4,
+   "label": "v1-50-adverse-4"
+  },
+  {
+   "segment": "v1-50",
+   "arm": "oracle",
+   "block": 4,
+   "label": "v1-50-oracle-4"
+  },
+  {
+   "segment": "ais-7",
+   "arm": "oracle",
+   "block": 4,
+   "label": "ais-7-oracle-4"
+  },
+  {
+   "segment": "ais-3",
+   "arm": "adverse",
+   "block": 4,
+   "label": "ais-3-adverse-4"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "ewma",
+   "block": 4,
+   "label": "v4-52-ewma-4"
+  },
+  {
+   "segment": "v4-52",
+   "arm": "oracle",
+   "block": 4,
+   "label": "v4-52-oracle-4"
+  },
+  {
+   "segment": "v4-50",
+   "arm": "none",
+   "block": 4,
+   "label": "v4-50-none-4"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "ewma",
+   "block": 4,
+   "label": "v1-52-ewma-4"
+  },
+  {
+   "segment": "v1-52",
+   "arm": "oracle",
+   "block": 4,
+   "label": "v1-52-oracle-4"
+  }
+ ]
+}

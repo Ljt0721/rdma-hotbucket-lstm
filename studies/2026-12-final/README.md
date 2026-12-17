@@ -32,7 +32,10 @@ Not part of any pre-registered verdict. Ablation and time shuffle report on vali
 
 `ais/PROTOCOL_AIS_CN.md` fixes data (NOAA AIS, 2023-01-01..21, 8 port regions, 16 x 16 grid, 1-minute windows), splits, methods and the verdict rule before any AIS data was downloaded; `ais/FROZEN_SHA256_AIS.txt` holds the hashes the gate checks at start-up. Run `python ais/ais_gate.py` (downloads about 6 GB, resumable). Result (`ais/results/AIS_SUMMARY.txt`): two regions fell below the pre-registered traffic threshold, leaving 6 regions x 5 evaluation days = 30 scenarios. At 5 min lead LSTM beats EWMA (+0.70 pt, 27/30) and ridge (+0.10 pt, 24/30): PASS, but the margin over the equally informed linear model is below the registered 0.5 pt practical-significance line. At 10, 30 and 60 min the criterion fails. Headroom (oracle minus copy-last) is 2.5-3.7 pt, close to battlefield v4 (3.4 pt) and far below v1 (11.8 pt); `analysis/STYLIZED_FACTS.txt` shows the same: AIS hot-set persistence and spatial autocorrelation sit next to v4, not v1. Raw files and prepared arrays are not committed; `ais/data/manifest.csv` records the SHA-256 of every downloaded file.
 
-## Layout
+## Cloud check of the evaluation model (pre-registered 2026-12-18, not yet run)
+
+`cloud-model-check/PROTOCOL_CN.md`: does the saturated-node model predict real wall-clock savings on 3 eRDMA memory nodes? 12 segments (v1, v4, AIS) x 5 replication plans whose predicted savings range from -15% to +22%, 5 randomized blocks, 300 runs. Primary criterion: Pearson r >= 0.80 between the batch-level prediction and the measured saving. All inputs are frozen in `FROZEN_SHA256.txt` before the instances are started; replay traces and plans are regenerated deterministically by `prepare.py` (hashes in `protocol.json`). The client adds a `plan` policy to `rdma_kv_main.cpp`; the server binary is unchanged.
+
 
 - `battlefield/` — generators v1–v4, rules with literature (`RULES_V4_CN.md`), protocols (`RULES_CN.md` §6–7, `PROTOCOL_V4_CN.md`), gates (`bf_gate.py`, `bf_gate2.py`, `bf_gate4.py`), frozen hashes, figures.
 - `alibaba/` — protocol, preparation and gate for the Alibaba block trace.
