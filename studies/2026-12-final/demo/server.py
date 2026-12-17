@@ -29,6 +29,11 @@ EVAL = list(range(50, 60))
 NODE_OF = np.array([zlib.crc32(str(c).encode()) % N for c in range(NB)])
 
 _runs, _lock = {}, threading.Lock()
+_jobs, _jlock = {}, threading.Lock()
+
+def say(msg):
+    try: print(time.strftime('%H:%M:%S'), msg, flush=True)
+    except Exception: pass
 
 
 # ---------------------------------------------------------------- simulation with snapshot hooks
@@ -157,6 +162,23 @@ def frames(wl, scn, H, method):
     return dict(km=WORKLOADS[wl]['km'], frames=out)
 
 
+# ---------------------------------------------------------------- jobs (polled by the browser; more robust than streaming on Windows)
+def start_job(wl, scn, H):
+    jid = f'{wl}-{scn}-{H}-{time.time():.3f}'; j = dict(msgs=[], done=False, error=None); _jobs[jid] = j
+    def put(m):
+        j['msgs'].append(m)
+        if m.get('kind') == 'log': say(f'  {m["msg"]}')
+    def work():
+        say(f'run {wl} scenario #{scn}, lead time {H * 0.5:g} min')
+        if (wl, scn) in _runs: put(dict(kind='log', msg=f'Scenario {wl} #{scn} already simulated in this session; reusing it'))
+        try:
+            evaluate(wl, scn, H, put); j['done'] = True; say('  done')
+        except Exception as e:
+            import traceback; traceback.print_exc(); j['error'] = f'{type(e).__name__}: {e}'; j['done'] = True
+    threading.Thread(target=work, daemon=True).start()
+    return dict(job=jid)
+
+
 # ---------------------------------------------------------------- HTTP
 def meta():
     return dict(workloads={k: dict(label=v['label'], leads=[h for h in v['leads'] if (LOGS / v['dec'].format(H=h)).exists()], windows=v['windows'], km=v['km'])
@@ -164,7 +186,8 @@ def meta():
 
 
 class H(BaseHTTPRequestHandler):
-    def log_message(self, *a): pass
+    def log_message(self, fmt, *a):
+        if '/api/status' not in self.path and '/api/window' not in self.path: say(f'{self.command} {self.path.split("?")[0]}')
 
     def send(self, code, body, ctype='application/json'):
         if isinstance(body, (dict, list)): body = json.dumps(body, separators=(',', ':')).encode()
@@ -176,6 +199,11 @@ class H(BaseHTTPRequestHandler):
         try:
             if u.path == '/api/meta': return self.send(200, meta())
             if u.path == '/api/run_stream': return self.stream(q['wl'], int(q['scn']), int(q['H']))
+            if u.path == '/api/start': return self.send(200, start_job(q['wl'], int(q['scn']), int(q['H'])))
+            if u.path == '/api/status':
+                j = _jobs.get(q['job']); n = int(q.get('since', 0))
+                if j is None: return self.send(404, {'error': 'unknown job'})
+                return self.send(200, dict(msgs=j['msgs'][n:], n=len(j['msgs']), done=j['done'], error=j['error']))
             if u.path == '/api/summary': return self.send(200, summary(q['wl'], int(q['scn']), int(q['H'])))
             if u.path == '/api/window': return self.send(200, window_detail(q['wl'], int(q['scn']), int(q['H']), int(q['t'])))
             if u.path == '/api/frames': return self.send(200, frames(q['wl'], int(q['scn']), int(q['H']), q.get('method', 'lstm')))

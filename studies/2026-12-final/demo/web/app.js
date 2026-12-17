@@ -24,7 +24,7 @@ const ZH = {
   nodes_h: '本窗口各内存节点负载', nodes_note: '灰色：不复制时 · 彩色：该方法复制后。最高的一根决定窗口耗时。',
   ev_h: '战场事件', lg_blue: '蓝方实体', lg_red: '红方实体', lg_reads: '每个 bucket 的读请求', lg_repmap: '被复制的 bucket', lg_front: '战线',
   foot: '刘谨滔 · DMT2309228 · 厦门大学马来西亚分校 · 所有数字均来自预先登记的正式评估',
-  m_oracle: '先知（上限）', m_lstm: 'LSTM', m_ridge_nb: '线性模型 + 邻居', m_ewma: 'EWMA', m_last: '照抄上一窗', m_recent_window: 'Recent-window',
+  m_oracle: '先知（完美预测）', m_lstm: 'LSTM', m_ridge_nb: '线性模型 + 邻居', m_ewma: 'EWMA', m_last: '照抄上一窗', m_recent_window: 'Recent-window',
   saved: '比不复制节省', copies: '新建副本', cum_h: '累计节省的时间（%）', window: '窗口', wtime: '窗口耗时', norep: '不复制',
   entities: '存活实体', getsw: '本窗口读请求', putsw: '本窗口写请求', busiest: '最忙节点负载', day: '第', dayu: '天', night: '夜间', battle: '战斗时间',
   replicate: '复制', reads_moved: '次读转移', writes_mirrored: '次写同步到副本', no_ops: '本窗口没有新的复制操作（沿用上一窗的副本）', kept: '沿用',
@@ -46,7 +46,7 @@ function applyI18n() {
 
 /* ---------------------------------------------------------------- constants */
 const METHODS = ['oracle', 'lstm', 'ridge_nb', 'ewma', 'last', 'recent_window'];
-const MLABEL = { oracle: 'Oracle (upper bound)', lstm: 'LSTM', ridge_nb: 'Ridge + neighbours', ewma: 'EWMA', last: 'Copy last window', recent_window: 'Recent-window' };
+const MLABEL = { oracle: 'Oracle (perfect forecast)', lstm: 'LSTM', ridge_nb: 'Ridge + neighbours', ewma: 'EWMA', last: 'Copy last window', recent_window: 'Recent-window' };
 const MCOL = { oracle: '#0f172a', lstm: '#7c3aed', ridge_nb: '#0ea5e9', ewma: '#64748b', last: '#a3a3a3', recent_window: '#d6d3d1' };
 const ml = m => T('m_' + m, MLABEL[m]);
 const $ = id => document.getElementById(id);
@@ -113,25 +113,33 @@ function fillMethodSelects() {
   }
 }
 function log(msg) { const c = $('console'); c.textContent += msg + '\n'; c.scrollTop = c.scrollHeight; }
-function run() {
+async function runJob(wl, scn, H, onMsg) {   // start a backend job and poll its progress
+  const { job } = await (await fetch(`/api/start?wl=${wl}&scn=${scn}&H=${H}`)).json();
+  let n = 0, quiet = 0;
+  while (true) {
+    await new Promise(r => setTimeout(r, 300));
+    let st; try { st = await (await fetch(`/api/status?job=${encodeURIComponent(job)}&since=${n}`)).json(); } catch (e) { if (++quiet > 100) throw new Error('backend not responding'); continue; }
+    n = st.n; st.msgs.forEach(onMsg);
+    if (st.error) throw new Error(st.error);
+    if (st.done) return;
+  }
+}
+async function run() {
   S.wl = $('wl').value; S.scn = +$('scn').value; S.H = +$('lead').value;
   $('run').disabled = true; $('console').textContent = ''; $('prog').style.width = '0';
   log(`> run ${S.wl} scenario #${S.scn}, lead time ${S.H * 0.5} min, N = 16 nodes, k = 8 replicas per window`);
-  const es = new EventSource(`/api/run_stream?wl=${S.wl}&scn=${S.scn}&H=${S.H}`);
   let lastLog = -1;
-  es.onmessage = async e => {
-    const m = JSON.parse(e.data);
-    if (m.kind === 'progress') {
-      $('prog').style.width = (100 * m.t / m.T) + '%';
-      const step = Math.floor(m.t / (m.T / 8)); if (step !== lastLog) { lastLog = step; log(`  simulating window ${fmt(m.t)} / ${fmt(m.T)}  (${m.elapsed} s)`); }
-    } else if (m.kind === 'log') log('  ' + m.msg);
-    else if (m.kind === 'error') { log('ERROR ' + m.msg); es.close(); $('run').disabled = false; }
-    else if (m.kind === 'done') {
-      es.close(); $('prog').style.width = '100%'; log('  done — results below');
-      S.summary = await (await fetch(`/api/summary?wl=${S.wl}&scn=${S.scn}&H=${S.H}`)).json();
-      $('run').disabled = false; showLab();
-    }
-  };
+  try {
+    await runJob(S.wl, S.scn, S.H, m => {
+      if (m.kind === 'progress') {
+        $('prog').style.width = (100 * m.t / m.T) + '%';
+        const step = Math.floor(m.t / (m.T / 8)); if (step !== lastLog) { lastLog = step; log(`  simulating window ${fmt(m.t)} / ${fmt(m.T)}  (${m.elapsed} s)`); }
+      } else if (m.kind === 'log') log('  ' + m.msg);
+    });
+    $('prog').style.width = '100%'; log('  done — results below');
+    S.summary = await (await fetch(`/api/summary?wl=${S.wl}&scn=${S.scn}&H=${S.H}`)).json(); RP.frames = null; showLab();
+  } catch (e) { log('ERROR ' + e.message); }
+  $('run').disabled = false;
 }
 
 /* ---------------------------------------------------------------- lab: results */
@@ -232,7 +240,7 @@ function offsets(n) { // deterministic gaussian jitter, std 2 km, for up to n fo
 async function loadReplay() {
   if (!S.summary) { S.wl = $('wl').value; S.scn = +$('scn').value; S.H = +$('lead').value; }
   $('rp-info').textContent = `${T('running', 'loading…')} ${S.wl} #${S.scn}`;
-  if (!S.summary) { await new Promise(res => { const es = new EventSource(`/api/run_stream?wl=${S.wl}&scn=${S.scn}&H=${S.H}`); es.onmessage = e => { const m = JSON.parse(e.data); if (m.kind === 'done' || m.kind === 'error') { es.close(); res(); } }; }); S.summary = await (await fetch(`/api/summary?wl=${S.wl}&scn=${S.scn}&H=${S.H}`)).json(); showLab(); }
+  if (!S.summary) { await runJob(S.wl, S.scn, S.H, () => {}); S.summary = await (await fetch(`/api/summary?wl=${S.wl}&scn=${S.scn}&H=${S.H}`)).json(); showLab(); }
   const r = await (await fetch(`/api/frames?wl=${S.wl}&scn=${S.scn}&H=${S.H}&method=${$('rpm').value}`)).json();
   RP.frames = r.frames; RP.km = r.km; RP.key = rpKey(); if (!OFF) offsets(1500);
   const sl = $('rpslider'); sl.min = 0; sl.max = RP.frames.length - 1; sl.oninput = () => { RP.i = +sl.value; drawFrame(); };
