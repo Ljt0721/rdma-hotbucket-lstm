@@ -14,12 +14,27 @@ When does learned prediction (LSTM) improve hot-bucket replication? Every study 
 
 Value of prediction = lead time × tempo of the workload × learnable structure. Details: `battlefield/RESULTS_CN.md`, `battlefield/RESULTS_V4_CN.md`, `alibaba/RESULTS_CN.md`, `logs/`.
 
+## Exploratory analyses (post hoc, added 2026-12-17)
+
+Not part of any pre-registered verdict. Ablation and time shuffle report on validation scenarios 40-49; the evaluation scenarios were not re-opened for them.
+
+- `battlefield/exploratory/ablation_gate.py` - LSTM and ridge with own-bucket-only, true 8-neighbour and random 8-bucket inputs, and the same with every scenario's windows shuffled in time. Results: `battlefield/exploratory/results/ABLATION_SUMMARY.txt`.
+  - v1, 10 min lead, N=16: LSTM true neighbours 17.28% vs own-bucket 14.31% vs random neighbours 14.33% (10/10 scenarios); after time shuffling LSTM falls to 6.10% (below EWMA 6.54%) while the oracle stays at 22.68%.
+  - v4, 60 min lead: neighbour gain +0.28 pt (8/10); the shuffled-time edge over EWMA disappears against a running-mean baseline.
+- `battlefield/exploratory/rescore.py` - read share moved to a replica (30/50/70%), time granularity (30 s / 1 min / 5 min) and bucket coarsening (256 -> 64). Results: `battlefield/exploratory/results/RESCORE_SUMMARY.txt`.
+- `analysis/stylized_facts.py` - concentration, hot-set persistence, autocorrelation and spatial autocorrelation (Moran's I) for every dataset. Results: `analysis/STYLIZED_FACTS.txt`.
+
+## Real spatial entity-state data: NOAA AIS (pre-registered 2026-12-17)
+
+`ais/PROTOCOL_AIS_CN.md` fixes data (NOAA AIS, 2023-01-01..21, 8 port regions, 16 x 16 grid, 1-minute windows), splits, methods and the verdict rule before any AIS data was downloaded; `ais/FROZEN_SHA256_AIS.txt` holds the hashes the gate checks at start-up. Run `python ais/ais_gate.py` (downloads about 6 GB, resumable). Raw files and prepared arrays are not committed; `ais/data/manifest.csv` records the SHA-256 of every downloaded file.
+
 ## Layout
 
 - `battlefield/` — generators v1–v4, rules with literature (`RULES_V4_CN.md`), protocols (`RULES_CN.md` §6–7, `PROTOCOL_V4_CN.md`), gates (`bf_gate.py`, `bf_gate2.py`, `bf_gate4.py`), frozen hashes, figures.
 - `alibaba/` — protocol, preparation and gate for the Alibaba block trace.
 - `analysis/` — Twitter and Wikipedia analyses (`lstm_gate.py`, `wiki_gate.py`, headroom bounds).
 - `logs/` — every run log and per-scenario CSV, including `V4_EVALUATION_SUMMARY.csv`.
+- `battlefield/exploratory/`, `ais/` — see the two sections above.
 - `report-figures/` — figures used in the thesis and the script that draws them.
 
 ## Reproduce battlefield v4

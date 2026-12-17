@@ -1,0 +1,99 @@
+04:18:53 === exploratory ablation start, device cuda ===
+04:18:54   v1_H20 baselines: EWMA alpha 0.9
+04:18:54   v1_H20 baselines: finished in 0s
+04:18:54   v1_H20 ridge_self: finished in 0s
+04:18:54   v1_H20 training LSTM self seed 7 on cuda ...
+04:18:57   v1_H20 LSTM self seed 7: 264,192 training samples
+04:18:57   v1_H20 lstm_self_s7: finished in 4s
+04:18:57 smoke test PASSED
+04:18:57 --- v1 lead 5 min ---
+04:18:58   v1_H10 baselines: EWMA alpha 0.9
+04:18:58   v1_H10 baselines: finished in 1s
+04:18:59   v1_H10 ridge_self: finished in 1s
+04:18:59   v1_H10 training LSTM self seed 7 on cuda ...
+04:20:04   v1_H10 LSTM self seed 7: 2,686,464 training samples
+04:20:04   v1_H10 lstm_self_s7: finished in 65s
+04:20:04   v1_H10 training LSTM self seed 8 on cuda ...
+04:21:08   v1_H10 LSTM self seed 8: 2,686,464 training samples
+04:21:08   v1_H10 lstm_self_s8: finished in 64s
+04:21:12   v1_H10 ridge_nb: finished in 4s
+04:21:12   v1_H10 training LSTM nb seed 7 on cuda ...
+04:22:18   v1_H10 LSTM nb seed 7: 2,686,464 training samples
+04:22:18   v1_H10 lstm_nb_s7: finished in 67s
+04:22:18   v1_H10 training LSTM nb seed 8 on cuda ...
+04:23:26   v1_H10 LSTM nb seed 8: 2,686,464 training samples
+04:23:26   v1_H10 lstm_nb_s8: finished in 67s
+04:23:30   v1_H10 ridge_rand: finished in 4s
+04:23:30   v1_H10 training LSTM rand seed 7 on cuda ...
+04:24:37   v1_H10 LSTM rand seed 7: 2,686,464 training samples
+04:24:37   v1_H10 lstm_rand_s7: finished in 68s
+04:24:37   v1_H10 training LSTM rand seed 8 on cuda ...
+04:25:45   v1_H10 LSTM rand seed 8: 2,686,464 training samples
+04:25:45   v1_H10 lstm_rand_s8: finished in 67s
+04:25:45   v1_H10 baselines_shuf: EWMA alpha 0.1
+04:25:45   v1_H10 baselines_shuf: finished in 1s
+04:25:49   v1_H10 ridge_nb_shuf: finished in 4s
+04:25:49   v1_H10 training LSTM nb_shuf seed 7 on cuda ...
+04:26:57   v1_H10 LSTM nb_shuf seed 7: 2,686,464 training samples
+04:26:57   v1_H10 lstm_nb_shuf_s7: finished in 67s
+04:26:57 --- v1 lead 10 min ---
+04:26:57   v1_H20 baselines: EWMA alpha 0.9
+04:26:57   v1_H20 baselines: finished in 1s
+04:26:58   v1_H20 ridge_self: finished in 1s
+04:26:58   v1_H20 training LSTM self seed 7 on cuda ...
+04:28:03   v1_H20 LSTM self seed 7: 2,640,384 training samples
+04:28:03   v1_H20 lstm_self_s7: finished in 65s
+04:28:03   v1_H20 training LSTM self seed 8 on cuda ...
+04:29:09   v1_H20 LSTM self seed 8: 2,640,384 training samples
+04:29:09   v1_H20 lstm_self_s8: finished in 66s
+04:29:13   v1_H20 ridge_nb: finished in 4s
+04:29:13   v1_H20 training LSTM nb seed 7 on cuda ...
+04:30:23   v1_H20 LSTM nb seed 7: 2,640,384 training samples
+04:30:23   v1_H20 lstm_nb_s7: finished in 70s
+04:30:23   v1_H20 training LSTM nb seed 8 on cuda ...
+04:31:31   v1_H20 LSTM nb seed 8: 2,640,384 training samples
+04:31:31   v1_H20 lstm_nb_s8: finished in 68s
+04:31:35   v1_H20 ridge_rand: finished in 4s
+04:31:35   v1_H20 training LSTM rand seed 7 on cuda ...
+04:32:42   v1_H20 LSTM rand seed 7: 2,640,384 training samples
+04:32:42   v1_H20 lstm_rand_s7: finished in 67s
+04:32:42   v1_H20 training LSTM rand seed 8 on cuda ...
+04:33:50   v1_H20 LSTM rand seed 8: 2,640,384 training samples
+04:33:50   v1_H20 lstm_rand_s8: finished in 67s
+04:33:50   v1_H20 baselines_shuf: EWMA alpha 0.1
+04:33:50   v1_H20 baselines_shuf: finished in 1s
+04:33:54   v1_H20 ridge_nb_shuf: finished in 4s
+04:33:54   v1_H20 training LSTM nb_shuf seed 7 on cuda ...
+04:35:01   v1_H20 LSTM nb_shuf seed 7: 2,640,384 training samples
+04:35:01   v1_H20 lstm_nb_shuf_s7: finished in 67s
+04:35:01 --- v4 lead 60 min ---
+04:35:08   v4_H120 baselines: EWMA alpha 0.7
+04:35:08   v4_H120 baselines: finished in 7s
+04:35:19   v4_H120 ridge_self: finished in 11s
+04:35:19   v4_H120 training LSTM self seed 7 on cuda ...
+04:36:42   v4_H120 LSTM self seed 7: 2,580,992 training samples
+04:36:42   v4_H120 lstm_self_s7: finished in 83s
+04:36:42   v4_H120 training LSTM self seed 8 on cuda ...
+04:38:06   v4_H120 LSTM self seed 8: 2,580,992 training samples
+04:38:06   v4_H120 lstm_self_s8: finished in 84s
+04:38:56   v4_H120 ridge_nb: finished in 50s
+04:38:56   v4_H120 training LSTM nb seed 7 on cuda ...
+04:40:26   v4_H120 LSTM nb seed 7: 2,580,992 training samples
+04:40:26   v4_H120 lstm_nb_s7: finished in 90s
+04:40:26   v4_H120 training LSTM nb seed 8 on cuda ...
+04:41:56   v4_H120 LSTM nb seed 8: 2,580,992 training samples
+04:41:56   v4_H120 lstm_nb_s8: finished in 91s
+04:42:47   v4_H120 ridge_rand: finished in 51s
+04:42:47   v4_H120 training LSTM rand seed 7 on cuda ...
+04:44:17   v4_H120 LSTM rand seed 7: 2,580,992 training samples
+04:44:17   v4_H120 lstm_rand_s7: finished in 90s
+04:44:17   v4_H120 training LSTM rand seed 8 on cuda ...
+04:45:49   v4_H120 LSTM rand seed 8: 2,580,992 training samples
+04:45:49   v4_H120 lstm_rand_s8: finished in 92s
+04:45:55   v4_H120 baselines_shuf: EWMA alpha 0.1
+04:45:55   v4_H120 baselines_shuf: finished in 6s
+04:46:46   v4_H120 ridge_nb_shuf: finished in 51s
+04:46:46   v4_H120 training LSTM nb_shuf seed 7 on cuda ...
+04:48:15   v4_H120 LSTM nb_shuf seed 7: 2,580,992 training samples
+04:48:15   v4_H120 lstm_nb_shuf_s7: finished in 90s
+04:48:15 === all done in 29 min; see results/ABLATION_SUMMARY.txt ===

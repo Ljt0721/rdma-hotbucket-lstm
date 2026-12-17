@@ -1,0 +1,9 @@
+Workload stylized facts (read counts; mean over scenarios / layouts / region-days). top8_share = share of reads in the 8 hottest of 256 buckets;
+overlap_X = fraction of the hottest 8 that are still among the hottest 8 X later; autocorr = per-bucket share autocorrelation; moran_I = spatial autocorrelation on the 16x16 layout (~0 for hashed data).
+
+                              window_min  windows  top8_share  top26_share  overlap_1win  overlap_10min  overlap_60min  overlap_360min  autocorr_1win  autocorr_60min  moran_I
+dataset                                                                                                                                                                       
+battlefield v1 (generated)           0.5    600.0       0.364        0.614         0.889          0.435          0.102             NaN          0.718           0.008    0.580
+battlefield v4 (generated)           0.5   8640.0       0.563        0.823         0.939          0.898          0.738           0.533          0.598           0.397    0.335
+Alibaba block storage (real)         5.0   6912.0       0.448        0.626         0.526          0.466          0.389           0.345          0.437           0.168   -0.003
+Wikipedia page views (real)         60.0    264.0       0.053        0.134         0.814            NaN          0.814           0.655          0.634           0.634   -0.019

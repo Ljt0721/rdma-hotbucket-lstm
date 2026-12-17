@@ -1,0 +1,4 @@
+# frozen 2026-12-17 before any AIS data was downloaded
+ad727fea677aa0ba14bd196b279244dd672438c17460af3f8b32b3eef54943f2  PROTOCOL_AIS_CN.md
+53b89becb90a15270f10769d938cb7bcff606963cafb7f0f3b90db69ef3ceaec  ais_prep.py
+9a1088dfb2e0af95435f893d41abd6e080bf145a13ae29de4422a0d43adca57a  ais_gate.py

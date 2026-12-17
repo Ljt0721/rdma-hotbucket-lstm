@@ -1,0 +1,121 @@
+EXPLORATORY ablation, reported on validation scenarios 40-49 (mean over scenarios; LSTM averaged over seeds), write-aware saving %
+
+v1  lead 5 min  N=16
+  oracle            22.77
+  last              18.29
+  ewma              18.23
+  ridge_self        19.42
+  ridge_nb          20.01
+  ridge_rand        19.43
+  lstm_self         20.38
+  lstm_nb           20.97
+  lstm_rand         20.44
+  oracle_shuf       22.68
+  last_shuf          3.65
+  ewma_shuf          6.61
+  ridge_nb_shuf      4.84
+  lstm_nb_shuf       6.12
+  lstm_nb - lstm_self: +0.59 pt, better in 9/10 scenarios
+  lstm_nb - lstm_rand: +0.53 pt, better in 9/10 scenarios
+  lstm_nb - ewma: +2.74 pt, better in 10/10 scenarios
+  lstm_nb_shuf - ewma_shuf: -0.49 pt, better in 0/10 scenarios
+
+v1  lead 5 min  N=32
+  oracle            29.78
+  last              26.96
+  ewma              26.92
+  ridge_self        27.72
+  ridge_nb          28.35
+  ridge_rand        27.71
+  lstm_self         28.34
+  lstm_nb           28.79
+  lstm_rand         28.37
+  oracle_shuf       29.72
+  last_shuf          6.10
+  ewma_shuf         11.53
+  ridge_nb_shuf      8.88
+  lstm_nb_shuf      10.65
+  lstm_nb - lstm_self: +0.45 pt, better in 9/10 scenarios
+  lstm_nb - lstm_rand: +0.42 pt, better in 9/10 scenarios
+  lstm_nb - ewma: +1.87 pt, better in 10/10 scenarios
+  lstm_nb_shuf - ewma_shuf: -0.89 pt, better in 2/10 scenarios
+
+v1  lead 10 min  N=16
+  oracle            22.77
+  last              11.70
+  ewma              11.62
+  ridge_self        12.87
+  ridge_nb          14.67
+  ridge_rand        12.92
+  lstm_self         14.31
+  lstm_nb           17.28
+  lstm_rand         14.33
+  oracle_shuf       22.68
+  last_shuf          3.58
+  ewma_shuf          6.54
+  ridge_nb_shuf      4.92
+  lstm_nb_shuf       6.10
+  lstm_nb - lstm_self: +2.97 pt, better in 10/10 scenarios
+  lstm_nb - lstm_rand: +2.94 pt, better in 10/10 scenarios
+  lstm_nb - ewma: +5.66 pt, better in 10/10 scenarios
+  lstm_nb_shuf - ewma_shuf: -0.43 pt, better in 1/10 scenarios
+
+v1  lead 10 min  N=32
+  oracle            29.78
+  last              18.20
+  ewma              18.12
+  ridge_self        19.82
+  ridge_nb          22.86
+  ridge_rand        19.84
+  lstm_self         21.49
+  lstm_nb           25.37
+  lstm_rand         21.60
+  oracle_shuf       29.72
+  last_shuf          6.03
+  ewma_shuf         11.31
+  ridge_nb_shuf      8.82
+  lstm_nb_shuf      10.42
+  lstm_nb - lstm_self: +3.88 pt, better in 10/10 scenarios
+  lstm_nb - lstm_rand: +3.77 pt, better in 10/10 scenarios
+  lstm_nb - ewma: +7.25 pt, better in 10/10 scenarios
+  lstm_nb_shuf - ewma_shuf: -0.89 pt, better in 0/10 scenarios
+
+v4  lead 60 min  N=16
+  oracle            33.20
+  last              30.27
+  ewma              30.27
+  ridge_self        30.24
+  ridge_nb          30.22
+  ridge_rand        30.25
+  lstm_self         30.27
+  lstm_nb           30.56
+  lstm_rand         30.26
+  oracle_shuf       33.17
+  last_shuf         17.81
+  ewma_shuf         27.92
+  ridge_nb_shuf     28.31
+  lstm_nb_shuf      28.38
+  lstm_nb - lstm_self: +0.28 pt, better in 8/10 scenarios
+  lstm_nb - lstm_rand: +0.29 pt, better in 8/10 scenarios
+  lstm_nb - ewma: +0.28 pt, better in 8/10 scenarios
+  lstm_nb_shuf - ewma_shuf: +0.46 pt, better in 8/10 scenarios
+
+v4  lead 60 min  N=32
+  oracle            36.22
+  last              35.16
+  ewma              35.17
+  ridge_self        35.16
+  ridge_nb          35.17
+  ridge_rand        35.16
+  lstm_self         35.17
+  lstm_nb           35.34
+  lstm_rand         35.17
+  oracle_shuf       36.19
+  last_shuf         26.69
+  ewma_shuf         34.52
+  ridge_nb_shuf     34.80
+  lstm_nb_shuf      34.92
+  lstm_nb - lstm_self: +0.18 pt, better in 8/10 scenarios
+  lstm_nb - lstm_rand: +0.17 pt, better in 8/10 scenarios
+  lstm_nb - ewma: +0.17 pt, better in 9/10 scenarios
+  lstm_nb_shuf - ewma_shuf: +0.40 pt, better in 10/10 scenarios

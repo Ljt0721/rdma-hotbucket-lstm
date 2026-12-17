@@ -1,3 +1,6 @@
 check_nodes_*.log
 __pycache__/
 *.npz
+ais/raw/
+ais/data/
+*.zip
