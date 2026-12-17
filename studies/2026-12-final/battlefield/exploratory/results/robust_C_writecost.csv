@@ -1,0 +1,401 @@
+dataset,s,method,wcost,v
+battlefield v1,50,oracle,0.0,23.72875791145144
+battlefield v1,50,oracle,0.5,23.711744839741343
+battlefield v1,50,oracle,1.0,23.43498394950998
+battlefield v1,50,oracle,2.0,18.217343483471204
+battlefield v1,50,lstm,0.0,18.46261526729177
+battlefield v1,50,lstm,0.5,18.41060600859906
+battlefield v1,50,lstm,1.0,18.066091306469588
+battlefield v1,50,lstm,2.0,13.225200836326788
+battlefield v1,50,ridge_nb,0.0,14.946729684676152
+battlefield v1,50,ridge_nb,0.5,14.826369664200767
+battlefield v1,50,ridge_nb,1.0,14.36835986526841
+battlefield v1,50,ridge_nb,2.0,10.266791827159128
+battlefield v1,50,ewma,0.0,10.736740623782781
+battlefield v1,50,ewma,0.5,10.654585395919547
+battlefield v1,50,ewma,1.0,10.376481368447921
+battlefield v1,50,ewma,2.0,7.9162270379495965
+battlefield v1,50,last,0.0,10.763155656174773
+battlefield v1,50,last,0.5,10.683612084056515
+battlefield v1,50,last,1.0,10.392076684182172
+battlefield v1,50,last,2.0,7.941149695630179
+battlefield v1,51,oracle,0.0,24.412225763333073
+battlefield v1,51,oracle,0.5,24.375811367508593
+battlefield v1,51,oracle,1.0,23.582614050331795
+battlefield v1,51,oracle,2.0,17.28173936470202
+battlefield v1,51,lstm,0.0,19.88300025016394
+battlefield v1,51,lstm,0.5,19.81631453748537
+battlefield v1,51,lstm,1.0,18.85540376311695
+battlefield v1,51,lstm,2.0,12.88092640591394
+battlefield v1,51,ridge_nb,0.0,16.343624594223726
+battlefield v1,51,ridge_nb,0.5,16.251256370668944
+battlefield v1,51,ridge_nb,1.0,15.495805683310216
+battlefield v1,51,ridge_nb,2.0,10.835651173772165
+battlefield v1,51,ewma,0.0,13.182011288462704
+battlefield v1,51,ewma,0.5,13.087718726917197
+battlefield v1,51,ewma,1.0,12.434702031064738
+battlefield v1,51,ewma,2.0,8.337490396813296
+battlefield v1,51,last,0.0,13.202882954362105
+battlefield v1,51,last,0.5,13.107554210821593
+battlefield v1,51,last,1.0,12.454537514969132
+battlefield v1,51,last,2.0,8.315212483920675
+battlefield v1,52,oracle,0.0,23.519402212111117
+battlefield v1,52,oracle,0.5,23.502419601631676
+battlefield v1,52,oracle,1.0,22.916099178445204
+battlefield v1,52,oracle,2.0,17.89950330067964
+battlefield v1,52,lstm,0.0,17.113342951207787
+battlefield v1,52,lstm,0.5,17.01279244559679
+battlefield v1,52,lstm,1.0,16.403520276564333
+battlefield v1,52,lstm,2.0,12.079091884329928
+battlefield v1,52,ridge_nb,0.0,12.85264138443586
+battlefield v1,52,ridge_nb,0.5,12.771007152873759
+battlefield v1,52,ridge_nb,1.0,12.379902677871824
+battlefield v1,52,ridge_nb,2.0,9.694464341562337
+battlefield v1,52,ewma,0.0,9.372215104098359
+battlefield v1,52,ewma,0.5,9.330851518178118
+battlefield v1,52,ewma,1.0,9.239885258085234
+battlefield v1,52,ewma,2.0,7.738185315590707
+battlefield v1,52,last,0.0,9.41425126865144
+battlefield v1,52,last,0.5,9.372887682731212
+battlefield v1,52,last,1.0,9.280071831397985
+battlefield v1,52,last,2.0,7.74112784710943
+battlefield v1,53,oracle,0.0,20.277263629724196
+battlefield v1,53,oracle,0.5,20.259911132915942
+battlefield v1,53,oracle,1.0,19.976905150834313
+battlefield v1,53,oracle,2.0,15.528254603638313
+battlefield v1,53,lstm,0.0,14.672267783173233
+battlefield v1,53,lstm,0.5,14.653242756552132
+battlefield v1,53,lstm,1.0,14.314973601904457
+battlefield v1,53,lstm,2.0,10.63540801364784
+battlefield v1,53,ridge_nb,0.0,12.345012237343134
+battlefield v1,53,ridge_nb,0.5,12.328217250472495
+battlefield v1,53,ridge_nb,1.0,12.049950102860585
+battlefield v1,53,ridge_nb,2.0,9.067271936622268
+battlefield v1,53,ewma,0.0,9.487495052099304
+battlefield v1,53,ewma,0.5,9.47948084674609
+battlefield v1,53,ewma,1.0,9.324353706604816
+battlefield v1,53,ewma,2.0,7.073755777196733
+battlefield v1,53,last,0.0,9.569030880475449
+battlefield v1,53,last,0.5,9.561016675122236
+battlefield v1,53,last,1.0,9.39745719717454
+battlefield v1,53,last,2.0,7.119680658307736
+battlefield v1,54,oracle,0.0,20.784937356129962
+battlefield v1,54,oracle,0.5,20.74803633871619
+battlefield v1,54,oracle,1.0,20.45242269372021
+battlefield v1,54,oracle,2.0,15.852095856137394
+battlefield v1,54,lstm,0.0,15.132323263726033
+battlefield v1,54,lstm,0.5,15.105357135615971
+battlefield v1,54,lstm,1.0,14.730196791909355
+battlefield v1,54,lstm,2.0,10.604717112475115
+battlefield v1,54,ridge_nb,0.0,12.809046020840286
+battlefield v1,54,ridge_nb,0.5,12.801408997089824
+battlefield v1,54,ridge_nb,1.0,12.67212026757969
+battlefield v1,54,ridge_nb,2.0,9.558782780065878
+battlefield v1,54,ewma,0.0,9.260600932392737
+battlefield v1,54,ewma,0.5,9.260600932392737
+battlefield v1,54,ewma,1.0,9.181054233682119
+battlefield v1,54,ewma,2.0,7.28470689373183
+battlefield v1,54,last,0.0,9.299123972549971
+battlefield v1,54,last,0.5,9.299123972549971
+battlefield v1,54,last,1.0,9.231472107291394
+battlefield v1,54,last,2.0,7.3061311108017275
+battlefield v1,55,oracle,0.0,19.94369303768979
+battlefield v1,55,oracle,0.5,19.94230290577289
+battlefield v1,55,oracle,1.0,19.696249556481725
+battlefield v1,55,oracle,2.0,17.257891977482508
+battlefield v1,55,lstm,0.0,13.694586693922083
+battlefield v1,55,lstm,0.5,13.692137413878013
+battlefield v1,55,lstm,1.0,13.427284185329736
+battlefield v1,55,lstm,2.0,11.14362842965403
+battlefield v1,55,ridge_nb,0.0,11.922300893391446
+battlefield v1,55,ridge_nb,0.5,11.904427768745595
+battlefield v1,55,ridge_nb,1.0,11.59926071460724
+battlefield v1,55,ridge_nb,2.0,9.572315986252256
+battlefield v1,55,ewma,0.0,8.547126795918047
+battlefield v1,55,ewma,0.5,8.521310060318488
+battlefield v1,55,ewma,1.0,8.420889578512003
+battlefield v1,55,ewma,2.0,7.0344646800578285
+battlefield v1,55,last,0.0,8.61974463938654
+battlefield v1,55,last,0.5,8.59366311675519
+battlefield v1,55,last,1.0,8.49172010951592
+battlefield v1,55,last,2.0,7.1103923614237114
+battlefield v1,56,oracle,0.0,22.246441565073084
+battlefield v1,56,oracle,0.5,22.242356545605414
+battlefield v1,56,oracle,1.0,21.906619008106208
+battlefield v1,56,oracle,2.0,16.81355715835833
+battlefield v1,56,lstm,0.0,15.282249313844387
+battlefield v1,56,lstm,0.5,15.25620731473798
+battlefield v1,56,lstm,1.0,15.00134039701283
+battlefield v1,56,lstm,2.0,11.119614476287742
+battlefield v1,56,ridge_nb,0.0,12.830280206804112
+battlefield v1,56,ridge_nb,0.5,12.800791472521865
+battlefield v1,56,ridge_nb,1.0,12.618752792493781
+battlefield v1,56,ridge_nb,2.0,9.417437926852623
+battlefield v1,56,ewma,0.0,9.937256654113746
+battlefield v1,56,ewma,0.5,9.934767345375628
+battlefield v1,56,ewma,1.0,9.894746920278298
+battlefield v1,56,ewma,2.0,7.947341545924558
+battlefield v1,56,last,0.0,10.03676517520904
+battlefield v1,56,last,0.5,10.026680283398226
+battlefield v1,56,last,1.0,9.964894363949705
+battlefield v1,56,last,2.0,7.956532839726815
+battlefield v1,57,oracle,0.0,21.41424701869983
+battlefield v1,57,oracle,0.5,21.344644680061254
+battlefield v1,57,oracle,1.0,21.007870864461044
+battlefield v1,57,oracle,2.0,16.565719108162035
+battlefield v1,57,lstm,0.0,14.943404598394505
+battlefield v1,57,lstm,0.5,14.847628880330376
+battlefield v1,57,lstm,1.0,14.447850447775046
+battlefield v1,57,lstm,2.0,10.369733423043016
+battlefield v1,57,ridge_nb,0.0,12.955315298594028
+battlefield v1,57,ridge_nb,0.5,12.918049046447965
+battlefield v1,57,ridge_nb,1.0,12.650805067050253
+battlefield v1,57,ridge_nb,2.0,9.235577815414597
+battlefield v1,57,ewma,0.0,9.912460558674773
+battlefield v1,57,ewma,0.5,9.910285485592318
+battlefield v1,57,ewma,1.0,9.735844624379375
+battlefield v1,57,ewma,2.0,7.0868956196928234
+battlefield v1,57,last,0.0,9.937908913739502
+battlefield v1,57,last,0.5,9.935733840657047
+battlefield v1,57,last,1.0,9.768833232796625
+battlefield v1,57,last,2.0,7.052094450373536
+battlefield v1,58,oracle,0.0,23.550670710152744
+battlefield v1,58,oracle,0.5,23.54807929981422
+battlefield v1,58,oracle,1.0,23.475852042430024
+battlefield v1,58,oracle,2.0,19.762759705828415
+battlefield v1,58,lstm,0.0,17.517402317119522
+battlefield v1,58,lstm,0.5,17.517402317119522
+battlefield v1,58,lstm,1.0,17.427035187365615
+battlefield v1,58,lstm,2.0,14.156476000882412
+battlefield v1,58,ridge_nb,0.0,15.689926457103521
+battlefield v1,58,ridge_nb,0.5,15.689926457103521
+battlefield v1,58,ridge_nb,1.0,15.569658438828093
+battlefield v1,58,ridge_nb,2.0,11.884207812504155
+battlefield v1,58,ewma,0.0,12.351724816142761
+battlefield v1,58,ewma,0.5,12.351724816142761
+battlefield v1,58,ewma,1.0,12.275909452135991
+battlefield v1,58,ewma,2.0,9.409610278463653
+battlefield v1,58,last,0.0,12.440630124680062
+battlefield v1,58,last,0.5,12.440630124680062
+battlefield v1,58,last,1.0,12.367539063849698
+battlefield v1,58,last,2.0,9.514861406059383
+battlefield v1,59,oracle,0.0,21.42247865517547
+battlefield v1,59,oracle,0.5,21.419326890321265
+battlefield v1,59,oracle,1.0,21.163765701824268
+battlefield v1,59,oracle,2.0,16.723733728175706
+battlefield v1,59,lstm,0.0,15.020707765680363
+battlefield v1,59,lstm,0.5,14.997505411647316
+battlefield v1,59,lstm,1.0,14.641154806642575
+battlefield v1,59,lstm,2.0,10.561765202906592
+battlefield v1,59,ridge_nb,0.0,12.386100582875326
+battlefield v1,59,ridge_nb,0.5,12.381875876794158
+battlefield v1,59,ridge_nb,1.0,11.990855858393212
+battlefield v1,59,ridge_nb,2.0,8.671443937479717
+battlefield v1,59,ewma,0.0,8.964759245400433
+battlefield v1,59,ewma,0.5,8.964222774786956
+battlefield v1,59,ewma,1.0,8.712081586450893
+battlefield v1,59,ewma,2.0,6.550306190602639
+battlefield v1,59,last,0.0,9.03530513107318
+battlefield v1,59,last,0.5,9.030745130858598
+battlefield v1,59,last,1.0,8.755871000276283
+battlefield v1,59,last,2.0,6.5322673662243425
+battlefield v4 base,50,oracle,0.0,31.42900712931015
+battlefield v4 base,50,oracle,0.5,31.418989596598568
+battlefield v4 base,50,oracle,1.0,30.402477529548765
+battlefield v4 base,50,oracle,2.0,12.503699845645134
+battlefield v4 base,50,lstm,0.0,27.346215007171672
+battlefield v4 base,50,lstm,0.5,27.287869797312293
+battlefield v4 base,50,lstm,1.0,26.259229689738383
+battlefield v4 base,50,lstm,2.0,10.18874581302185
+battlefield v4 base,50,ridge_nb,0.0,27.03212200270071
+battlefield v4 base,50,ridge_nb,0.5,26.996413096040428
+battlefield v4 base,50,ridge_nb,1.0,25.949962811524053
+battlefield v4 base,50,ridge_nb,2.0,10.096352061040015
+battlefield v4 base,50,ewma,0.0,27.393092632623095
+battlefield v4 base,50,ewma,0.5,27.309295879248253
+battlefield v4 base,50,ewma,1.0,26.262546729115066
+battlefield v4 base,50,ewma,2.0,10.199600907400285
+battlefield v4 base,50,last,0.0,27.297105113841603
+battlefield v4 base,50,last,0.5,27.213138634314006
+battlefield v4 base,50,last,1.0,26.184683011688747
+battlefield v4 base,50,last,2.0,10.179329701242857
+battlefield v4 base,51,oracle,0.0,34.30515716248457
+battlefield v4 base,51,oracle,0.5,34.30493187137586
+battlefield v4 base,51,oracle,1.0,33.88589930222601
+battlefield v4 base,51,oracle,2.0,22.406549544538457
+battlefield v4 base,51,lstm,0.0,32.46880933530467
+battlefield v4 base,51,lstm,0.5,32.464054507167994
+battlefield v4 base,51,lstm,1.0,31.91797257448331
+battlefield v4 base,51,lstm,2.0,20.567403364639702
+battlefield v4 base,51,ridge_nb,0.0,31.69037816061193
+battlefield v4 base,51,ridge_nb,0.5,31.684879278945132
+battlefield v4 base,51,ridge_nb,1.0,31.157496508284254
+battlefield v4 base,51,ridge_nb,2.0,20.150970536310233
+battlefield v4 base,51,ewma,0.0,31.789859006895448
+battlefield v4 base,51,ewma,0.5,31.78427415888454
+battlefield v4 base,51,ewma,1.0,31.256188835687247
+battlefield v4 base,51,ewma,2.0,20.171670639102256
+battlefield v4 base,51,last,0.0,31.794963629121987
+battlefield v4 base,51,last,0.5,31.7889904503842
+battlefield v4 base,51,last,1.0,31.26550877313221
+battlefield v4 base,51,last,2.0,20.197270823508962
+battlefield v4 base,52,oracle,0.0,33.74215514741088
+battlefield v4 base,52,oracle,0.5,33.74215514741088
+battlefield v4 base,52,oracle,1.0,33.73273440495099
+battlefield v4 base,52,oracle,2.0,25.555677601232308
+battlefield v4 base,52,lstm,0.0,31.794901577560363
+battlefield v4 base,52,lstm,0.5,31.79420095688571
+battlefield v4 base,52,lstm,1.0,31.736796383592946
+battlefield v4 base,52,lstm,2.0,23.985861706395816
+battlefield v4 base,52,ridge_nb,0.0,30.98323252598477
+battlefield v4 base,52,ridge_nb,0.5,30.98323252598477
+battlefield v4 base,52,ridge_nb,1.0,30.946339925749268
+battlefield v4 base,52,ridge_nb,2.0,23.399303235634193
+battlefield v4 base,52,ewma,0.0,31.004285887745166
+battlefield v4 base,52,ewma,0.5,31.00060328651315
+battlefield v4 base,52,ewma,1.0,30.928271439672994
+battlefield v4 base,52,ewma,2.0,23.34722859069688
+battlefield v4 base,52,last,0.0,30.89744992024215
+battlefield v4 base,52,last,0.5,30.893978663263233
+battlefield v4 base,52,last,1.0,30.826869625088616
+battlefield v4 base,52,last,2.0,23.28444487189383
+battlefield v4 base,53,oracle,0.0,32.78089273440878
+battlefield v4 base,53,oracle,0.5,32.78034163704332
+battlefield v4 base,53,oracle,1.0,32.72263569036509
+battlefield v4 base,53,oracle,2.0,21.710751482738612
+battlefield v4 base,53,lstm,0.0,29.798853921354006
+battlefield v4 base,53,lstm,0.5,29.787755521231073
+battlefield v4 base,53,lstm,1.0,29.70723796626341
+battlefield v4 base,53,lstm,2.0,18.777409926480427
+battlefield v4 base,53,ridge_nb,0.0,29.39382921307884
+battlefield v4 base,53,ridge_nb,0.5,29.39128078595531
+battlefield v4 base,53,ridge_nb,1.0,29.32481143550606
+battlefield v4 base,53,ridge_nb,2.0,18.491613381179206
+battlefield v4 base,53,ewma,0.0,29.84246706603918
+battlefield v4 base,53,ewma,0.5,29.809127268195702
+battlefield v4 base,53,ewma,1.0,29.700446407979232
+battlefield v4 base,53,ewma,2.0,18.719789989217606
+battlefield v4 base,53,last,0.0,29.831486530670702
+battlefield v4 base,53,last,0.5,29.806476903987246
+battlefield v4 base,53,last,1.0,29.701354285141978
+battlefield v4 base,53,last,2.0,18.72607504761099
+battlefield v4 base,54,oracle,0.0,32.86510986722011
+battlefield v4 base,54,oracle,0.5,32.861925573574304
+battlefield v4 base,54,oracle,1.0,32.331393772297254
+battlefield v4 base,54,oracle,2.0,16.482328079198318
+battlefield v4 base,54,lstm,0.0,30.228554115570773
+battlefield v4 base,54,lstm,0.5,30.216792528574565
+battlefield v4 base,54,lstm,1.0,29.68798466933792
+battlefield v4 base,54,lstm,2.0,14.241170099149391
+battlefield v4 base,54,ridge_nb,0.0,29.402828295069796
+battlefield v4 base,54,ridge_nb,0.5,29.400231777796293
+battlefield v4 base,54,ridge_nb,1.0,28.829600902872986
+battlefield v4 base,54,ridge_nb,2.0,13.598648720298733
+battlefield v4 base,54,ewma,0.0,29.44481491861266
+battlefield v4 base,54,ewma,0.5,29.44275467153451
+battlefield v4 base,54,ewma,1.0,28.917846132870785
+battlefield v4 base,54,ewma,2.0,13.710898858532229
+battlefield v4 base,54,last,0.0,29.481272202570764
+battlefield v4 base,54,last,0.5,29.478475720139674
+battlefield v4 base,54,last,1.0,28.94813176491975
+battlefield v4 base,54,last,2.0,13.720188149034641
+battlefield v4 base,55,oracle,0.0,35.109600292825014
+battlefield v4 base,55,oracle,0.5,35.109600292825014
+battlefield v4 base,55,oracle,1.0,35.016901381235165
+battlefield v4 base,55,oracle,2.0,31.222490958186956
+battlefield v4 base,55,lstm,0.0,34.07742789246749
+battlefield v4 base,55,lstm,0.5,34.06721692555714
+battlefield v4 base,55,lstm,1.0,33.90418993327729
+battlefield v4 base,55,lstm,2.0,29.93629263797767
+battlefield v4 base,55,ridge_nb,0.0,33.613981273330076
+battlefield v4 base,55,ridge_nb,0.5,33.59076413802218
+battlefield v4 base,55,ridge_nb,1.0,33.376756063208724
+battlefield v4 base,55,ridge_nb,2.0,29.571480124089245
+battlefield v4 base,55,ewma,0.0,33.74377191863884
+battlefield v4 base,55,ewma,0.5,33.730026386259524
+battlefield v4 base,55,ewma,1.0,33.53356576036008
+battlefield v4 base,55,ewma,2.0,29.728736020950297
+battlefield v4 base,55,last,0.0,33.69926626329721
+battlefield v4 base,55,last,0.5,33.685459885502944
+battlefield v4 base,55,last,1.0,33.493337722070095
+battlefield v4 base,55,last,2.0,29.696602266650274
+battlefield v4 base,56,oracle,0.0,32.76531928346314
+battlefield v4 base,56,oracle,0.5,32.76362396839932
+battlefield v4 base,56,oracle,1.0,32.55262423994103
+battlefield v4 base,56,oracle,2.0,18.5156805865627
+battlefield v4 base,56,lstm,0.0,31.63739587721515
+battlefield v4 base,56,lstm,0.5,31.607343359150864
+battlefield v4 base,56,lstm,1.0,31.228685127035906
+battlefield v4 base,56,lstm,2.0,17.11022070497026
+battlefield v4 base,56,ridge_nb,0.0,30.463448453770713
+battlefield v4 base,56,ridge_nb,0.5,30.435708788216175
+battlefield v4 base,56,ridge_nb,1.0,30.090918989515323
+battlefield v4 base,56,ridge_nb,2.0,16.636333538033398
+battlefield v4 base,56,ewma,0.0,30.521762048723588
+battlefield v4 base,56,ewma,0.5,30.50653625518651
+battlefield v4 base,56,ewma,1.0,30.205495489034607
+battlefield v4 base,56,ewma,2.0,16.73007397457762
+battlefield v4 base,56,last,0.0,30.48851697858036
+battlefield v4 base,56,last,0.5,30.472781425359152
+battlefield v4 base,56,last,1.0,30.16198822822157
+battlefield v4 base,56,last,2.0,16.730388569125545
+battlefield v4 base,57,oracle,0.0,32.17114207552954
+battlefield v4 base,57,oracle,0.5,32.15906867775854
+battlefield v4 base,57,oracle,1.0,31.790543594302147
+battlefield v4 base,57,oracle,2.0,20.3722390501638
+battlefield v4 base,57,lstm,0.0,26.972366701413343
+battlefield v4 base,57,lstm,0.5,26.907632212193043
+battlefield v4 base,57,lstm,1.0,26.48572814046617
+battlefield v4 base,57,lstm,2.0,16.122827407277796
+battlefield v4 base,57,ridge_nb,0.0,26.29680811049415
+battlefield v4 base,57,ridge_nb,0.5,26.22774148528396
+battlefield v4 base,57,ridge_nb,1.0,25.821804429062666
+battlefield v4 base,57,ridge_nb,2.0,15.651437965015013
+battlefield v4 base,57,ewma,0.0,26.12582842817658
+battlefield v4 base,57,ewma,0.5,26.0698536947497
+battlefield v4 base,57,ewma,1.0,25.65035440055191
+battlefield v4 base,57,ewma,2.0,15.560912236795332
+battlefield v4 base,57,last,0.0,26.146739383366945
+battlefield v4 base,57,last,0.5,26.084310651424524
+battlefield v4 base,57,last,1.0,25.6705474589211
+battlefield v4 base,57,last,2.0,15.588432793753126
+battlefield v4 base,58,oracle,0.0,31.528646140171944
+battlefield v4 base,58,oracle,0.5,31.51900362627974
+battlefield v4 base,58,oracle,1.0,30.92081242944268
+battlefield v4 base,58,oracle,2.0,14.867371420832498
+battlefield v4 base,58,lstm,0.0,27.934596944130675
+battlefield v4 base,58,lstm,0.5,27.868036140529707
+battlefield v4 base,58,lstm,1.0,26.80153695533828
+battlefield v4 base,58,lstm,2.0,12.131530188619365
+battlefield v4 base,58,ridge_nb,0.0,27.669924474242734
+battlefield v4 base,58,ridge_nb,0.5,27.62254775083518
+battlefield v4 base,58,ridge_nb,1.0,26.71112829283976
+battlefield v4 base,58,ridge_nb,2.0,12.235401221853493
+battlefield v4 base,58,ewma,0.0,27.40050746757785
+battlefield v4 base,58,ewma,0.5,27.362159496709225
+battlefield v4 base,58,ewma,1.0,26.485405441462795
+battlefield v4 base,58,ewma,2.0,12.073255163287577
+battlefield v4 base,58,last,0.0,27.39271027564911
+battlefield v4 base,58,last,0.5,27.351507506907037
+battlefield v4 base,58,last,1.0,26.465114975672034
+battlefield v4 base,58,last,2.0,12.085849384740587
+battlefield v4 base,59,oracle,0.0,32.72508186945024
+battlefield v4 base,59,oracle,0.5,32.7113302043605
+battlefield v4 base,59,oracle,1.0,32.08830921135587
+battlefield v4 base,59,oracle,2.0,16.061386189682423
+battlefield v4 base,59,lstm,0.0,30.15650688553515
+battlefield v4 base,59,lstm,0.5,30.080078877602034
+battlefield v4 base,59,lstm,1.0,29.29730503486513
+battlefield v4 base,59,lstm,2.0,13.968827150978413
+battlefield v4 base,59,ridge_nb,0.0,30.295556632876664
+battlefield v4 base,59,ridge_nb,0.5,30.223895924844836
+battlefield v4 base,59,ridge_nb,1.0,29.399862886574468
+battlefield v4 base,59,ridge_nb,2.0,14.018024845907007
+battlefield v4 base,59,ewma,0.0,30.44146121144189
+battlefield v4 base,59,ewma,0.5,30.361034551961595
+battlefield v4 base,59,ewma,1.0,29.567957461067962
+battlefield v4 base,59,ewma,2.0,14.18124291362921
+battlefield v4 base,59,last,0.0,30.335984176092545
+battlefield v4 base,59,last,0.5,30.258518702894566
+battlefield v4 base,59,last,1.0,29.48268369666599
+battlefield v4 base,59,last,2.0,14.181175709401527
