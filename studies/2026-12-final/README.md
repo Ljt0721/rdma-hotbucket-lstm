@@ -24,6 +24,7 @@ Not part of any pre-registered verdict. Ablation and time shuffle report on vali
   - v1, 10 min lead, N=16: LSTM true neighbours 17.28% vs own-bucket 14.31% vs random neighbours 14.33% (10/10 scenarios); after time shuffling LSTM falls to 6.10% (below EWMA 6.54%) while the oracle stays at 22.68%.
   - v4, 60 min lead: neighbour gain +0.28 pt (8/10); the shuffled-time edge over EWMA disappears against a running-mean baseline.
 - `battlefield/exploratory/rescore.py` - read share moved to a replica (30/50/70%), time granularity (30 s / 1 min / 5 min) and bucket coarsening (256 -> 64). Results: `battlefield/exploratory/results/RESCORE_SUMMARY.txt`.
+- `battlefield/exploratory/node_sweep.py` - number of logical nodes N = 2..128 (k = N/2, 256 buckets) on the evaluation sets of v1, v4 and AIS, non-learned methods. The value of prediction (oracle minus copy-last) is hump-shaped in N and largest at N = 16-32 for all three: v1 11.75 / 12.68 pt, v4 3.32 / 1.20 pt, AIS 3.19 / 3.42 pt at N = 16 / 32, falling to 3.16, 0.03 and 0.49 pt at N = 128. Results: `battlefield/exploratory/results/NODE_SWEEP_SUMMARY.csv`.
 - `analysis/stylized_facts.py` - concentration, hot-set persistence, autocorrelation and spatial autocorrelation (Moran's I) for every dataset. Results: `analysis/STYLIZED_FACTS.txt`.
 
 ## Real spatial entity-state data: NOAA AIS (pre-registered 2026-12-17)
