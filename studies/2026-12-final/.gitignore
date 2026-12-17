@@ -2,5 +2,7 @@ check_nodes_*.log
 __pycache__/
 *.npz
 ais/raw/
-ais/data/
+ais/data/*
+!ais/data/manifest.csv
+!ais/data/region_day_stats.csv
 *.zip

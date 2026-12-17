@@ -9,6 +9,8 @@ When does learned prediction (LSTM) improve hot-bucket replication? Every study 
 | Twitter cache trace, 6 clusters | 1 window | 8.81% | 4.78% | 5.25% | 5.21% | 5.24% | tie with EWMA |
 | Wikipedia hourly views, Jan 12–14 2024 | 1 hour | 4.62% | 4.57% | 4.56% | 4.53% | — | no headroom |
 | Alibaba block trace, Jan 19–24 2020 | 60 min | 26.92% | 26.44% | 26.44% | 26.46% | 26.46% | not effective |
+| NOAA AIS vessels, 6 US port regions, Jan 17–21 2023, write-aware | 5 min | 29.86% | 26.68% | 27.60% | 28.19% | 28.30% | PASS (vs ridge only +0.10 pt) |
+| NOAA AIS, same | 10 / 30 / 60 min | 29.86% | 26.16 / 27.35 / 27.08% | 27.25 / 27.38 / 27.13% | 27.91 / 26.87 / 26.73% | 27.86 / 27.03 / 26.87% | FAIL |
 | Battlefield v1 (high intensity), write-aware | 10 min | 21.76% | 10.01% | 9.96% | 13.14% | 15.73% | LSTM 10/10 |
 | Battlefield v4 (historically calibrated), write-aware | 60 min | 32.54% | 29.22% | 29.25% | 29.16% | 29.70% | LSTM 8/10 and 9/10 |
 
@@ -26,7 +28,7 @@ Not part of any pre-registered verdict. Ablation and time shuffle report on vali
 
 ## Real spatial entity-state data: NOAA AIS (pre-registered 2026-12-17)
 
-`ais/PROTOCOL_AIS_CN.md` fixes data (NOAA AIS, 2023-01-01..21, 8 port regions, 16 x 16 grid, 1-minute windows), splits, methods and the verdict rule before any AIS data was downloaded; `ais/FROZEN_SHA256_AIS.txt` holds the hashes the gate checks at start-up. Run `python ais/ais_gate.py` (downloads about 6 GB, resumable). Raw files and prepared arrays are not committed; `ais/data/manifest.csv` records the SHA-256 of every downloaded file.
+`ais/PROTOCOL_AIS_CN.md` fixes data (NOAA AIS, 2023-01-01..21, 8 port regions, 16 x 16 grid, 1-minute windows), splits, methods and the verdict rule before any AIS data was downloaded; `ais/FROZEN_SHA256_AIS.txt` holds the hashes the gate checks at start-up. Run `python ais/ais_gate.py` (downloads about 6 GB, resumable). Result (`ais/results/AIS_SUMMARY.txt`): two regions fell below the pre-registered traffic threshold, leaving 6 regions x 5 evaluation days = 30 scenarios. At 5 min lead LSTM beats EWMA (+0.70 pt, 27/30) and ridge (+0.10 pt, 24/30): PASS, but the margin over the equally informed linear model is below the registered 0.5 pt practical-significance line. At 10, 30 and 60 min the criterion fails. Headroom (oracle minus copy-last) is 2.5-3.7 pt, close to battlefield v4 (3.4 pt) and far below v1 (11.8 pt); `analysis/STYLIZED_FACTS.txt` shows the same: AIS hot-set persistence and spatial autocorrelation sit next to v4, not v1. Raw files and prepared arrays are not committed; `ais/data/manifest.csv` records the SHA-256 of every downloaded file.
 
 ## Layout
 

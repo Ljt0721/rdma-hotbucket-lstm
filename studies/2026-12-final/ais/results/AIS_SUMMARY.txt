@@ -1,0 +1,39 @@
+AIS gate (pre-registered, PROTOCOL_AIS_CN.md). Evaluation days 17-21, mean saving %, write-aware metric.
+
+N=16   (columns: lead time in minutes)
+H                5       10      30      60
+method                                     
+ewma         27.599  27.248  27.382  27.131
+last         26.676  26.155  27.349  27.077
+lstm         28.295  27.863  27.027  26.874
+lstm_rand    28.187  27.772  26.965  26.717
+lstm_self    28.154  27.834  26.928  26.740
+mean_so_far  26.386  26.366  26.321  26.262
+oracle       29.863  29.863  29.863  29.863
+ridge_nb     28.194  27.911  26.868  26.726
+ridge_rand   28.111  27.760  26.864  26.715
+ridge_self   28.107  27.758  26.869  26.715
+yesterday    25.989  25.989  25.989  25.989
+  lead  5 min: LSTM - ewma: +0.697 pt, better in 27/30; LSTM - ridge_nb: +0.101 pt, better in 24/30; [secondary] LSTM - yesterday: +2.306 pt, better in 26/30; headroom (oracle - copy-last) 3.19 pt -> PASS
+  lead 10 min: LSTM - ewma: +0.615 pt, better in 23/30; LSTM - ridge_nb: -0.048 pt, better in 14/30; [secondary] LSTM - yesterday: +1.874 pt, better in 26/30; headroom (oracle - copy-last) 3.71 pt -> FAIL
+  lead 30 min: LSTM - ewma: -0.355 pt, better in 15/30; LSTM - ridge_nb: +0.159 pt, better in 19/30; [secondary] LSTM - yesterday: +1.038 pt, better in 19/30; headroom (oracle - copy-last) 2.51 pt -> FAIL
+  lead 60 min: LSTM - ewma: -0.257 pt, better in 19/30; LSTM - ridge_nb: +0.148 pt, better in 16/30; [secondary] LSTM - yesterday: +0.884 pt, better in 19/30; headroom (oracle - copy-last) 2.79 pt -> FAIL
+
+N=32   (columns: lead time in minutes)
+H                5       10      30      60
+method                                     
+ewma         37.932  37.673  37.223  36.985
+last         35.990  35.675  36.786  36.525
+lstm         38.277  37.960  37.467  37.166
+lstm_rand    38.165  37.861  37.486  37.199
+lstm_self    38.199  37.859  37.443  37.160
+mean_so_far  36.828  36.800  36.728  36.640
+oracle       39.405  39.405  39.405  39.405
+ridge_nb     38.167  37.816  37.448  37.187
+ridge_rand   38.134  37.772  37.437  37.171
+ridge_self   38.137  37.776  37.433  37.174
+yesterday    35.227  35.227  35.227  35.227
+  lead  5 min: LSTM - ewma: +0.346 pt, better in 18/30; LSTM - ridge_nb: +0.111 pt, better in 24/30; [secondary] LSTM - yesterday: +3.050 pt, better in 29/30; headroom (oracle - copy-last) 3.42 pt -> PASS (registered criterion applies to N=16)
+  lead 10 min: LSTM - ewma: +0.286 pt, better in 18/30; LSTM - ridge_nb: +0.144 pt, better in 20/30; [secondary] LSTM - yesterday: +2.733 pt, better in 29/30; headroom (oracle - copy-last) 3.73 pt -> PASS (registered criterion applies to N=16)
+  lead 30 min: LSTM - ewma: +0.244 pt, better in 20/30; LSTM - ridge_nb: +0.019 pt, better in 17/30; [secondary] LSTM - yesterday: +2.240 pt, better in 27/30; headroom (oracle - copy-last) 2.62 pt -> FAIL (registered criterion applies to N=16)
+  lead 60 min: LSTM - ewma: +0.180 pt, better in 19/30; LSTM - ridge_nb: -0.022 pt, better in 11/30; [secondary] LSTM - yesterday: +1.938 pt, better in 26/30; headroom (oracle - copy-last) 2.88 pt -> FAIL (registered criterion applies to N=16)
