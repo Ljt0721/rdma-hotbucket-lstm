@@ -6,3 +6,9 @@ ais/data/*
 !ais/data/manifest.csv
 !ais/data/region_day_stats.csv
 *.zip
+round3/rpgm_scenarios/
+round3/ais_july/raw/
+round3/ais_july/data/*
+!round3/ais_july/data/manifest.csv
+!round3/ais_july/data/region_day_stats.csv
+round3/results/pred_*.npz

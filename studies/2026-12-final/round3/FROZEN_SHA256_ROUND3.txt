@@ -1,0 +1,6 @@
+# frozen 2026-12-19 before any round-3 result
+65e8944f5bb1d7d24888228418ad9c2330ff2a62e774ebcaef2c8c8943edd7b9  PROTOCOL_ROUND3_CN.md
+bbd1a1b533a04edf78b1031d3dd7593eda66ffb33974568a2226d6a949195437  rpgm_sim.py
+ce8f0ad1edb909fafae148617047694481f8ab2d2e0b2ff4876d0b99768c5ff1  gen_gate.py
+272eaaefe78b716d94f9456fc1bc7fa9e7608a3e1c01dea822ed3c861c2ca073  ais_july/ais_prep_july.py
+26fa784a8be9cec56f1b700e6bd55cb7252f391cd694bbc9fa3152d137e46b29  node_aware.py
